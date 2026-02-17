@@ -1,9 +1,9 @@
 build_package:
-  image: registry.plmlab.math.cnrs.fr/docker-images/rocker-r-ver/rmd:4.1.2
+  image: ghcr.io/rocker-org/devcontainer/tidyverse:4.5
   stage: build
   script:
-    - apt-get update --fix-missing
-    - apt-get install -y build-essential libfontconfig1-dev libcurl4-gnutls-dev libxml2-dev libssl-dev libharfbuzz-dev libfribidi-dev libfreetype6-dev libpng-dev libtiff5-dev libjpeg-dev
+    - apt update
+    - apt install -y build-essential libfontconfig1-dev libcurl4-gnutls-dev libxml2-dev libssl-dev libharfbuzz-dev libfribidi-dev libfreetype6-dev libpng-dev libtiff5-dev libjpeg-dev
     - R -e 'install.packages(c("seqinr", "rmarkdown", "utils", "stats", "parallel", "future", "doParallel", "foreach", "dplyr", "reshape2", "Rdpack", "pkgdown", "devtools", "BiocManager"))'
     - R -e 'BiocManager::install("Biostrings")'
     - R -e 'devtools::document()'
@@ -15,7 +15,7 @@ build_package:
     paths:
       - docs
 pages:
-  image: registry.plmlab.math.cnrs.fr/docker-images/rocker-r-ver/rmd:4.1.2
+  image: registry.plmlab.math.cnrs.fr/docker-images/rocker-r-ver/r-rmd:latest
   stage: deploy
   script:
     - mkdir public

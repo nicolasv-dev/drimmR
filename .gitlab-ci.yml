@@ -2,8 +2,10 @@ build_package:
   image: registry.plmlab.math.cnrs.fr/docker-images/rocker-r-ver/rmd:4.1.2
   stage: build
   script:
-    - sed -i '/experimental/d' /etc/apt/sources.list
-    - sed -i '/eddelbuettel.github.io/d' /etc/apt/sources.list
+    # Désactiver les dépôts problématiques
+    - echo "deb http://deb.debian.org/debian bullseye main" > /etc/apt/sources.list
+    - echo "deb http://security.debian.org/debian-security bullseye-security main" >> /etc/apt/sources.list
+    - echo "deb http://deb.debian.org/debian bullseye-updates main" >> /etc/apt/sources.list
     - apt update
     - apt install -y build-essential libfontconfig1-dev libcurl4-gnutls-dev libxml2-dev libssl-dev libharfbuzz-dev libfribidi-dev libfreetype6-dev libpng-dev libtiff5-dev libjpeg-dev
     - R -e 'install.packages(c("seqinr", "rmarkdown", "utils", "stats", "parallel", "future", "doParallel", "foreach", "dplyr", "reshape2", "Rdpack", "pkgdown", "devtools", "BiocManager"))'

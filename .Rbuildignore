@@ -10,7 +10,6 @@ CONTRIBUTING\.md
 ^papers$
 
 \.gitignore
-\.gitlab-ci\.yml
 
 ^_pkgdown\.yml$
 ^docs$
@@ -23,3 +22,6 @@ check\.log
 ^.*\.tar\.gz
 ^doc$
 ^Meta$
+^\.git$
+^\.gitlab-ci\.yml$
+^Thumbs\.db$

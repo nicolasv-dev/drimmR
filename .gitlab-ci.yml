@@ -1,25 +1,100 @@
-build_package:
-  image: ghcr.io/rocker-org/devcontainer/tidyverse:4.5
+# Pour suivre les versions correctives de 4.5, remplacer par `:4.5`.
+# https://rocker-project.org/images/versioned/
+image: ghcr.io/rocker-org/verse:4.5.3
+
+stages:
+  - build
+  - deploy
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+      when: never
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+variables:
+  _R_CHECK_CRAN_INCOMING_: "false"
+  _R_CHECK_SYSTEM_CLOCK_: "0"
+
+.r_env:
+  before_script:
+    # pkgdown pour les figures
+    # curl/xml2/ssl pour les téléchargements)
+    # tidy/libv8-dev servent à la validation du manuel HTML
+    - apt-get update -qq
+    - apt-get install -y -qq --no-install-recommends build-essential
+        libcurl4-gnutls-dev libxml2-dev libssl-dev
+        libfontconfig1-dev libharfbuzz-dev libfribidi-dev libfreetype6-dev
+        libpng-dev libtiff5-dev libjpeg-dev tidy libv8-dev
+    # Imports du paquet + Suggests utiles pour la vignette, le site et les tests.
+    - R -q -e 'install.packages(c("seqinr", "Rdpack", "reshape2", "doParallel",
+        "foreach", "parallelly", "V8"), Ncpus = 4, ask = FALSE)'
+
+build_site:
+  extends: .r_env
   stage: build
+  interruptible: true
   script:
-    - apt update
-    - apt install -y build-essential libfontconfig1-dev libcurl4-gnutls-dev libxml2-dev libssl-dev libharfbuzz-dev libfribidi-dev libfreetype6-dev libpng-dev libtiff5-dev libjpeg-dev
-    - R -e 'install.packages(c("seqinr", "rmarkdown", "utils", "stats", "parallel", "future", "doParallel", "foreach", "dplyr", "reshape2", "Rdpack", "pkgdown", "devtools", "BiocManager"))'
-    - R -e 'BiocManager::install("Biostrings")'
-    - R -e 'devtools::document()'
-    - R -e 'devtools::build()'
-    - R -e 'devtools::install_local()'
-    - R -e 'pkgdown::build_site(devel=TRUE, preview=FALSE)'
-    - R -e 'devtools::check(env_vars = c("_R_CHECK_SYSTEM_CLOCK_" = 0))'
+    - R -q -e 'devtools::document()'
+    - R -q -e 'devtools::install(build_vignettes = FALSE)'
+    - R -q -e 'pkgdown::build_site(devel = TRUE, preview = FALSE)'
   artifacts:
+    name: "drimmR-$CI_COMMIT_SHORT_SHA-site"
+    expire_in: 2 weeks
     paths:
       - docs
+
+check_package:
+  extends: .r_env
+  stage: build
+  interruptible: true
+  script:
+    - tlmgr install amsfonts
+    - R CMD build .
+    - R CMD check --as-cran drimmR_*.tar.gz
+  artifacts:
+    name: "drimmR-$CI_COMMIT_SHORT_SHA-check"
+    expire_in: 2 weeks
+    when: always
+    paths:
+      - drimmR.Rcheck
+      - drimmR_*.tar.gz
+
+check_devel:
+  stage: build
+  image: docker.io/rocker/r-ver:devel
+  allow_failure: true
+  interruptible: true
+  before_script:
+    - apt-get update -qq
+    - apt-get install -y -qq --no-install-recommends build-essential pandoc
+        libcurl4-gnutls-dev libxml2-dev libssl-dev libuv1-dev
+        libfontconfig1-dev libharfbuzz-dev libfribidi-dev libfreetype6-dev
+        libpng-dev libtiff5-dev libjpeg-dev
+    - R -q -e 'install.packages(c("seqinr", "Rdpack", "reshape2", "doParallel",
+        "foreach", "parallelly", "ggplot2", "dplyr", "knitr", "rmarkdown"),
+        Ncpus = 4, ask = FALSE)'
+  script:
+    - R CMD build .
+    - R CMD check --as-cran --no-manual drimmR_*.tar.gz
+  artifacts:
+    name: "drimmR-$CI_COMMIT_SHORT_SHA-check-devel"
+    expire_in: 1 week
+    when: always
+    paths:
+      - drimmR.Rcheck
+
 pages:
-  image: registry.plmlab.math.cnrs.fr/docker-images/rocker-r-ver/r-rmd:latest
   stage: deploy
   script:
-    - mkdir public
+    - mkdir -p public
     - mv docs/* public
+  needs:
+    - build_site
+    - check_package
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   artifacts:
     paths:
       - public

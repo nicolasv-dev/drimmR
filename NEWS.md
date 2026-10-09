@@ -1,4 +1,4 @@
-# drimmR 1.0.4 (development version)
+# drimmR 1.0.4 (2026-10-09)
 
 ## Bug Fixes
 

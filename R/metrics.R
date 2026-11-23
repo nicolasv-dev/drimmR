@@ -246,7 +246,7 @@ availability <- function(x, k1=0L,k2, upstates, output_file=NULL, plot=FALSE, nc
   order <- x$order
   mod.length <- x$length
   states <- x$states
-  init.law <- x$init.estim
+  init.law <- x$init
 
 
   getA <- matrix(NA, nrow=k2, ncol=1)
@@ -306,10 +306,10 @@ availability <- function(x, k1=0L,k2, upstates, output_file=NULL, plot=FALSE, nc
 
 
     grep.multpat <- Vectorize(grep, vectorize.args = "pattern")
-    working.states <- names(x$init.estim)[!(names(x$init.estim) %in% unique(c(grep.multpat(x$states[!(x$states %in% x$states[x$states %in% unlist(strsplit(upstates, split=""))])], names(x$init.estim),value=TRUE))))]
+    working.states <- names(x$init)[!(names(x$init) %in% unique(c(grep.multpat(x$states[!(x$states %in% x$states[x$states %in% unlist(strsplit(upstates, split=""))])], names(x$init),value=TRUE))))]
 
     `%nin%` <- Negate(`%in%`)
-    failure.states <- subset(names(x$init.estim), subset=names(x$init.estim) %nin% working.states)
+    failure.states <- subset(names(x$init), subset=names(x$init) %nin% working.states)
 
     Pit <- list()
     for(i in 1:k2){
@@ -442,7 +442,7 @@ reliability <- function(x, k1=0L,k2, upstates, output_file=NULL, plot=FALSE, ncp
     # upstates index of subspace of working states
 
     working.states <- states[states %in% unlist(strsplit(upstates, split=""))]
-    init.law_u <- x$init.estim[names(x$init.estim) %in% working.states]
+    init.law_u <- x$init[names(x$init) %in% working.states]
 
     # warning : pos=0 added further in the code. (k2-1)^th list of matrix corresponds to pos=k2
     Pit <- lapply(c(1:k2),getTransitionMatrix, x=x)
@@ -487,9 +487,9 @@ reliability <- function(x, k1=0L,k2, upstates, output_file=NULL, plot=FALSE, ncp
 
     grep.multpat <- Vectorize(grep, vectorize.args = "pattern")
 
-    working.states <- names(x$init.estim)[!(names(x$init.estim) %in% unique(c(grep.multpat(x$states[!(x$states %in% x$states[x$states %in% unlist(strsplit(upstates, split=""))])], names(x$init.estim),value=TRUE))))]
+    working.states <- names(x$init)[!(names(x$init) %in% unique(c(grep.multpat(x$states[!(x$states %in% x$states[x$states %in% unlist(strsplit(upstates, split=""))])], names(x$init),value=TRUE))))]
 
-    init.law_u <- x$init.estim[working.states]
+    init.law_u <- x$init[working.states]
     Pit <- list()
     for(i in 1:k2){
       Pit[[i]] <- .overlap_states(getTransitionMatrix(x,pos=i))
@@ -632,7 +632,7 @@ maintainability <- function(x, k1=0L,k2, upstates, output_file=NULL, plot=FALSE,
     `%nin%` <- Negate(`%in%`)
     working.states <- states[states %in% unlist(strsplit(upstates, split=""))]
     failure.states <- subset(states, subset=states%nin% working.states)
-    init.law_d <- x$init.estim[failure.states]
+    init.law_d <- x$init[failure.states]
 
     Pit <- lapply(c(1:k2),getTransitionMatrix, x=x)
     Pit_dd <- lapply(Pit, function(x) {x[ failure.states, failure.states]})
@@ -676,11 +676,11 @@ maintainability <- function(x, k1=0L,k2, upstates, output_file=NULL, plot=FALSE,
   if(order>1L){
 
     grep.multpat <- Vectorize(grep, vectorize.args = "pattern")
-    working.states <- names(x$init.estim)[!(names(x$init.estim) %in% unique(c(grep.multpat(x$states[!(x$states %in% x$states[x$states %in% unlist(strsplit(upstates, split=""))])], names(x$init.estim),value=TRUE))))]
+    working.states <- names(x$init)[!(names(x$init) %in% unique(c(grep.multpat(x$states[!(x$states %in% x$states[x$states %in% unlist(strsplit(upstates, split=""))])], names(x$init),value=TRUE))))]
 
     `%nin%` <- Negate(`%in%`)
-    failure.states <- subset(names(x$init.estim), subset=names(x$init.estim)%nin% working.states)
-    init.law_d <- x$init.estim[failure.states]
+    failure.states <- subset(names(x$init), subset=names(x$init)%nin% working.states)
+    init.law_d <- x$init[failure.states]
 
     Pit <- list()
     for(i in 1:k2){
@@ -801,6 +801,7 @@ failureRate <- function(x, k1=0L,k2, upstates,failure.rate=c("BMP","RG"), output
     # BMP failure rate as default method
     failure.rate <- "BMP"
   }
+  failure.rate <- match.arg(failure.rate)
 
   if (missing(k2)) {
     stop("<End> not specified.")

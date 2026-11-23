@@ -1,3 +1,23 @@
+# drimmR (development version)
+
+## New Features
+
+- Added `dmm()` to create a `dmm` object from parameters given by the user (points of support transition matrices, initial law, order, degree and length), like `smmparametric()` and `smmnonparametric()` in `smmR`.
+
+## Breaking Changes
+
+- The initial law of a `dmm` object is now stored in `x$init` (instead of `x$init.estim`). It is always a named numeric vector, in the same order as the rows of the transition matrices. The argument `init.estim` of `fitdmm()` is unchanged.
+- `simulate()` and `simulate.dmm()` no longer have an `ncpu` argument, since the simulation is sequential.
+
+## Bug Fixes
+
+- `getTransitionMatrix()` now always returns a stochastic matrix: negative probabilities, which can occur when `degree > 1` (negative Lagrange coefficients), are set to 0 and each row is normalized. `simulate.dmm()` uses the same normalization.
+- `simulate.dmm()` now draws each state conditionally on the `order` previous states of the simulated sequence. It previously used the first `order` states for every position, so the simulated sequences were not drifting Markov chains.
+- `simulate.dmm()` now draws the `order` first states according to the initial law `x$init` (they were previously drawn independently from the stationary law).
+- `fitdmm()` and `failureRate()` can be called without `init.estim` and `failure.rate`: the defaults (`"mle"` and `"BMP"`) failed with "the condition has length > 1".
+
+---
+
 # drimmR 1.0.4 (2026-10-09)
 
 ## Bug Fixes

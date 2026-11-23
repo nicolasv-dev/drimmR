@@ -13,6 +13,13 @@ Several statistical frameworks are taken into account (one or several samples, c
 of the same length). Computation of probabilities of appearance of a word along a sequence
 under a given model are also considered.
 }
+\seealso{
+Useful links:
+\itemize{
+  \item \url{https://plmlab.math.cnrs.fr/lmrs/statistique/drimmR}
+}
+
+}
 \author{
 \strong{Maintainer}: Nicolas Vergne \email{nicolas.vergne@univ-rouen.fr} (<nicolas.vergne@univ-rouen.fr>)
 

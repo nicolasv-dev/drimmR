@@ -4,7 +4,7 @@
 \alias{simulate.dmm}
 \title{Simulate a sequence under a drifting Markov model}
 \usage{
-\method{simulate}{dmm}(x, output_file = NULL, model_size = NULL, ncpu = 2)
+\method{simulate}{dmm}(x, output_file = NULL, model_size = NULL)
 }
 \arguments{
 \item{x}{An object of class \code{dmm}}
@@ -12,14 +12,16 @@
 \item{output_file}{(Optional) File containing the simulated sequence (e.g, "C:/.../SIM.txt")}
 
 \item{model_size}{Size of the model}
-
-\item{ncpu}{Default=2. Represents the number of cores used to parallelized computation. If ncpu=-1, then it uses all available cores.}
 }
 \value{
 the vector of simulated sequence
 }
 \description{
 Simulate a sequence under a k-th order DMM.
+}
+\details{
+The \code{order} first states are drawn according to the initial law \code{x$init};
+  then each state is drawn conditionally on the \code{order} previous states.
 }
 \examples{
 data(lambda, package = "drimmR")

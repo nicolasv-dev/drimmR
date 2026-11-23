@@ -249,7 +249,7 @@ fitdmm <- function(sequences, order, degree, states,  init.estim = c("mle", "fre
         if(length(X_list) == 0) X_list <- X_s
         else X_list <- X_list + X_s
       }
-      # Calculer la moyenne des solutions X_s
+      # Compute the mean of the solutions X_s
       X <- X_list / length(listS)
     }
     return(X)
@@ -298,6 +298,9 @@ fitdmm <- function(sequences, order, degree, states,  init.estim = c("mle", "fre
                    matrices = matrices)
   class(temp.res) <- c("dmm")
 
+  # default (or partial) method name; a numeric vector is a custom initial law
+  if (is.character(init.estim)) init.estim <- match.arg(init.estim)
+
   if(order==0L){init <-NULL}
     else if (init.estim == "mle" && order!=0L) {
     Nstart <- seqinr::count(seq = unlist(lapply(sequences, function(x) x[1:order])), wordsize = order, by = order, alphabet = states)
@@ -322,6 +325,13 @@ fitdmm <- function(sequences, order, degree, states,  init.estim = c("mle", "fre
       init <- init.estim
   }
 
+  # initial law as a named vector, in the same order as the rows of the matrices
+  if (order != 0L) {
+    init <- c(init)
+    if (is.null(names(init))) names(init) <- rownames(matrices$Pi0)
+    else init <- init[rownames(matrices$Pi0)]
+  }
+
 
 
 
@@ -330,11 +340,197 @@ fitdmm <- function(sequences, order, degree, states,  init.estim = c("mle", "fre
 
   res <- list(states = states, order = as.integer(order),
               degree = as.integer(degree), Polynomials = pCoef, length = as.integer(model.length),
-              matrices = matrices, init.estim=init)
+              matrices = matrices, init = init)
   class(res) <- c("dmm")
 
   return(res)
   }
+
+
+
+
+#' Drifting Markov model specification
+#'
+#' @description Creates a drifting Markov model object \code{dmm} from parameters given by the user.
+#'
+#' @details This function creates a drifting Markov model object \code{dmm} without estimation,
+#' starting from the points of support transition matrices and the initial law specified by the user.
+#' The resulting object has the same structure as the one returned by \link[drimmR]{fitdmm}, so that
+#' it can be used with all the functions of the package (e.g., \link[drimmR]{simulate},
+#' \link[drimmR]{getTransitionMatrix}, \link[drimmR]{reliability}, etc.).
+#'
+#' A polynomial drifting Markov chain of order \eqn{k}, degree \eqn{d} and length \eqn{n}
+#' is defined by \eqn{d+1} Markov transition matrices (of order \eqn{k})
+#' \eqn{\Pi_{\frac{i}{d}}}, \eqn{i = 0, \ldots, d}, called points of support. The transition matrix
+#' at position \eqn{t}, \eqn{t = 1, \ldots, n}, is
+#' \eqn{\Pi_{\frac{t}{n}} = \sum_{i=0}^d A_i(t) \Pi_{\frac{i}{d}}}, where \eqn{A_i} are the Lagrange
+#' polynomials of degree \eqn{d} such that \eqn{A_i(\frac{nj}{d}) = 1_{\{i=j\}}}.
+#' For a linear drifting Markov chain (\eqn{d = 1}), we have
+#' \eqn{\Pi_{\frac{t}{n}} = ( 1 - \frac{t}{n}) \Pi_0 + \frac{t}{n} \Pi_1}.
+#'
+#' Each matrix of `matrices` has \eqn{s^k} rows (one for each word of length \eqn{k}) and
+#' \eqn{s} columns (one for each state). If the matrices have no row names, the rows are taken in
+#' the alphabetical order of the words of length \eqn{k} (as in \link[drimmR]{fitdmm}); otherwise the
+#' rows are reordered according to their names. The same applies to the columns and `states`.
+#'
+#' @param states Vector of states space of length s > 1
+#' @param init Initial law of the \eqn{k} first states: a numeric vector of length \eqn{s^k}
+#'   (named or in the alphabetical order of the words of length \eqn{k}), or "unif" for the uniform
+#'   law, or "stationary" for the stationary law of \eqn{\Pi_{\frac{k-1}{n}}}.
+#' @param matrices A list of \code{degree}+1 transition matrices of dimension \eqn{(s^k, s)}
+#'   (the points of support \eqn{\Pi_0, \ldots, \Pi_1})
+#' @param order Order of the Markov chain
+#' @param degree Default=\code{length(matrices) - 1}. Degree of the polynomials (e.g., linear drifting if \code{degree}=1, etc.)
+#' @param length Length \eqn{n} of the drifting Markov chain (the sequence is \eqn{X_0, \ldots, X_n})
+#' @author Georges Sadaka
+#'
+#' @return An object of class \code{dmm}
+#' @export
+#' @importFrom Rdpack reprompt
+#' @references
+#' \insertRef{BaVe2018}{drimmR}
+#' \insertRef{Ver08}{drimmR}
+#' @seealso \link[drimmR]{fitdmm}, \link[drimmR]{simulate}, \link[drimmR]{getTransitionMatrix}
+#' @examples
+#' states <- c("a", "c", "g", "t")
+#'
+#' # Points of support transition matrices
+#' Pi0 <- matrix(c(0.25, 0.25, 0.25, 0.25,
+#'                 0.10, 0.40, 0.40, 0.10,
+#'                 0.30, 0.20, 0.20, 0.30,
+#'                 0.40, 0.10, 0.10, 0.40),
+#'               nrow = 4, byrow = TRUE)
+#' Pi1 <- matrix(c(0.70, 0.10, 0.10, 0.10,
+#'                 0.10, 0.70, 0.10, 0.10,
+#'                 0.10, 0.10, 0.70, 0.10,
+#'                 0.10, 0.10, 0.10, 0.70),
+#'               nrow = 4, byrow = TRUE)
+#'
+#' model <- dmm(states = states, init = c(0.25, 0.25, 0.25, 0.25),
+#'              matrices = list(Pi0, Pi1), order = 1, degree = 1, length = 1000)
+#' getTransitionMatrix(model, pos = 500)
+
+dmm <- function(states, init, matrices, order, degree = length(matrices) - 1, length) {
+
+  ############################
+  # Checking parameter states
+  ############################
+
+  if (is.null(states) | !is.character(states))
+    stop("The state space states is a character vector with no default value")
+
+  s <- length(states)
+  if (!(is.vector(states) && (length(unique(states)) == s) && s > 1)) {
+    stop("The state space states is not a vector of unique elements of length s > 1")
+  }
+
+  ############################
+  # Checking parameters order, degree and length
+  ############################
+
+  if (!(is.numeric(order) && length(order) == 1L && .is_valid_integer(order)))
+    stop("'order' must be a non-negative integer")
+
+  if (!(is.numeric(degree) && length(degree) == 1L && .is_valid_integer(degree)))
+    stop("'degree' must be a non-negative integer")
+
+  if (degree == 0L)
+    stop("DMM of degree 0 not allowed")
+
+  if (!(is.numeric(length) && length(length) == 1L && .is_valid_integer(length) && length > 0))
+    stop("'length' must be a positive integer")
+
+  ############################
+  # Checking parameter matrices
+  ############################
+
+  if (is.matrix(matrices) || !is.list(matrices))
+    stop("'matrices' must be a list of transition matrices")
+
+  if (length(matrices) != degree + 1)
+    stop("'matrices' must contain degree + 1 transition matrices")
+
+  # words of length order, in the same order as in fitdmm
+  rows <- NULL
+  if (order > 0L) {
+    mers <- .get_mers(order + 1, states)
+    mers <- mers[order(mers)]
+    rows <- unique(sapply(mers, function(word, size) {
+      splt <- unlist(strsplit(word, ""))[1:size]
+      return(paste(splt, collapse = ""))
+    }, size = order))
+  }
+
+  matrices <- lapply(seq_along(matrices), function(i) {
+    mat <- matrices[[i]]
+    if (order == 0L && is.vector(mat)) mat <- matrix(mat, nrow = 1L)
+    if (!(is.numeric(mat) && is.matrix(mat) && !anyNA(mat)))
+      stop(paste0("'matrices[[", i, "]]' is not a matrix with numeric values"))
+    if (!(nrow(mat) == s^order && ncol(mat) == s))
+      stop(paste0("The dimension of 'matrices[[", i, "]]' must be equal to (s^order, s)"))
+    if (!(all(mat >= 0) && all(mat <= 1)))
+      stop(paste0("Probabilities in 'matrices[[", i, "]]' must be between [0, 1]"))
+    if (!all(abs(rowSums(mat) - 1) <= sqrt(.Machine$double.eps)))
+      stop(paste0("'matrices[[", i, "]]' is not a stochastic matrix (the sum of each row must be equal to one)"))
+
+    if (!is.null(colnames(mat))) {
+      if (!setequal(colnames(mat), states))
+        stop(paste0("The column names of 'matrices[[", i, "]]' must be the states"))
+      mat <- mat[, states, drop = FALSE]
+    }
+    if (order > 0L) {
+      if (!is.null(rownames(mat))) {
+        if (!setequal(rownames(mat), rows))
+          stop(paste0("The row names of 'matrices[[", i, "]]' must be the words of length order"))
+        mat <- mat[rows, , drop = FALSE]
+      }
+      rownames(mat) <- rows
+      colnames(mat) <- states
+    } else {
+      mat <- as.vector(mat)
+      names(mat) <- states
+    }
+    return(mat)
+  })
+  names(matrices) <- paste0("Pi", 0:(length(matrices) - 1))
+
+  res <- list(states = states, order = as.integer(order),
+              degree = as.integer(degree), Polynomials = .Polynomials_coeff(degree),
+              length = as.integer(length), matrices = matrices)
+  class(res) <- c("dmm")
+
+  ############################
+  # Checking parameter init
+  ############################
+
+  if (order == 0L) {
+    init <- NULL
+  } else if (identical(init, "unif")) {
+    init <- rep(1 / s^order, s^order)
+    names(init) <- rows
+  } else if (identical(init, "stationary")) {
+    init <- getStationaryLaw(res, pos = c(order - 1), all.pos = FALSE, internal = TRUE)
+  } else {
+    # a table is converted to a named vector
+    if (is.numeric(init) && is.table(init)) init <- c(init)
+    if (!(is.numeric(init) && is.vector(init) && !anyNA(init) && length(init) == s^order))
+      stop("'init' must be \"unif\", \"stationary\" or a numeric vector of length s^order")
+    if (!(all(init >= 0) && all(init <= 1)))
+      stop("Probabilities in 'init' must be between [0, 1]")
+    if (abs(sum(init) - 1) > sqrt(.Machine$double.eps))
+      stop("The sum of 'init' is not equal to one")
+    if (!is.null(names(init))) {
+      if (!setequal(names(init), rows))
+        stop("The names of 'init' must be the words of length order")
+      init <- init[rows]
+    }
+    names(init) <- rows
+  }
+
+  res$init <- init
+
+  return(res)
+}
 
 
 
@@ -384,6 +580,9 @@ getTransitionMatrix.dmm <- function(x, pos) {
   for (i in 1:length(coefs)) {
     matrix <- matrix + .get_support_matrices(x, i) * coefs[i]
   }
+  # negative probabilities (possible when degree > 1) are set to 0, then each row is normalized
+  matrix <- pmax(matrix, 0)
+  matrix <- matrix / rowSums(matrix)
   getTransitionMatrix <- matrix
   return(getTransitionMatrix)
 }
@@ -580,7 +779,7 @@ getDistribution.dmm <- function(x, pos, all.pos=FALSE, internal=FALSE, ncpu=2){
 
   order <- x$order
   states <- x$states
-  init.law <- x$init.estim
+  init.law <- x$init
   mod.length <- x$length
 
 
@@ -943,7 +1142,8 @@ return(bic)
 #' @param x An object of class \code{dmm}
 #' @param output_file (Optional) File containing the simulated sequence (e.g, "C:/.../SIM.txt")
 #' @param model_size Size of the model
-#' @param ncpu Default=2. Represents the number of cores used to parallelized computation. If ncpu=-1, then it uses all available cores.
+#' @details The \code{order} first states are drawn according to the initial law \code{x$init};
+#'   then each state is drawn conditionally on the \code{order} previous states.
 #' @author  Annthomy Gilles, Alexandre Seiller
 #' @import doParallel seqinr
 #' @export
@@ -958,7 +1158,7 @@ return(bic)
 #' dmm <- fitdmm(lambda, 1, 1, c('a','c','g','t'), init.estim = "freq", fit.method="sum")
 #' simulate(dmm, model_size=100)
 
-simulate.dmm <- function(x, output_file=NULL, model_size=NULL, ncpu=2) {
+simulate.dmm <- function(x, output_file=NULL, model_size=NULL) {
 
   if(isFALSE(inherits(x, "dmm"))){stop("'x' parameter must be of class 'dmm'")}
 
@@ -966,11 +1166,6 @@ simulate.dmm <- function(x, output_file=NULL, model_size=NULL, ncpu=2) {
 
   states <- x$states
   order <- x$order
-
-  # if ncpu is -1, we use all available cores
-  if(ncpu==-1){
-    ncpu = parallelly::availableCores()
-  }
 
   if(is.null(model_size)){
     model_size <- x$length
@@ -985,48 +1180,49 @@ simulate.dmm <- function(x, output_file=NULL, model_size=NULL, ncpu=2) {
   }
 
 
-  dist <- NULL
+  #  first k states : a word of length k drawn according to the initial law
+
   first_order_nucleotides <- NULL
 
-  for (k in 1:order) {
-    law <- getStationaryLaw(x, k,all.pos=FALSE)
-
-    if(order==1) {
-      law_for_states <- matrix(law, byrow=TRUE, ncol = length(states))
-    }
-    else {
-      law_for_states <- colSums(matrix(law, byrow=TRUE, ncol = length(states)))
-    }
-    first_order_nucleotides[k]<- sample(states,1, prob=law_for_states)
+  if (order > 0L) {
+    # all words of length k, as vectors of states, indexed by the rows of the matrices
+    words <- as.matrix(rev(expand.grid(rep(list(states), order), stringsAsFactors = FALSE)))
+    rownames(words) <- apply(words, 1, paste, collapse = '')
+    first_word <- sample(rownames(x$matrices$Pi0), 1, prob = x$init[rownames(x$matrices$Pi0)])
+    first_order_nucleotides <- unname(words[first_word, ])
   }
 
 
-  #  other orders
+  #  other orders : each state depends on the k previous ones, so the
+  #  simulation is sequential (it cannot be parallelized over positions)
 
-  t <- seq(order+1, model_size)
-  s <- NULL
-  simulated_sequence <- NULL
+  simulated_sequence <- character(model_size)
+  simulated_sequence[seq_len(min(order, model_size))] <- first_order_nucleotides[seq_len(min(order, model_size))]
 
+  if (model_size > order) {
+    t <- seq(order+1, model_size)
 
-  cl <- parallel::makeCluster(ncpu, type = "PSOCK")
-  parallel::clusterExport(cl=cl, varlist=c("t","first_order_nucleotides"),envir=environment())
+    # polynomial coefficients A_i(pos) at every position, one column per position
+    coefs <- x$Polynomials %*% .powers_pos((t-1) / x$length, x$degree)
 
-  simulated_sequence <- unlist(parallel::parLapply(cl, X=t, function(pos) {
-    dist <- getTransitionMatrix(x, pos-1)
-    dist_transition <- dist[paste(first_order_nucleotides,collapse = ''),]
-    s <-  sample(states,1, prob=abs(dist_transition))
-    return(s)
-  }))
-
-  if(model_size==1L){simulated_sequence <- first_order_nucleotides}
-  else{
-  simulated_sequence <- c(first_order_nucleotides, simulated_sequence)}
+    for (j in seq_along(t)) {
+      pos <- t[j]
+      if (order == 0L) {
+        dist_transition <- Reduce(`+`, Map(`*`, x$matrices, coefs[, j]))
+      } else {
+        context <- paste(simulated_sequence[(pos-order):(pos-1)], collapse = '')
+        dist_transition <- Reduce(`+`, Map(function(mat, coef) mat[context, ] * coef,
+                                           x$matrices, coefs[, j]))
+      }
+      # same normalization as getTransitionMatrix : max(x,0) / sum (done by sample)
+      simulated_sequence[pos] <- sample(states, 1, prob=pmax(dist_transition, 0))
+    }
+  }
 
   if(!is.null(output_file)){
   seqinr::write.fasta(sequences = simulated_sequence, names = names(simulated_sequence),
                       nbchar = 80, file.out = output_file)}
 
-  parallel::stopCluster(cl)
   return(simulated_sequence)
 }
 

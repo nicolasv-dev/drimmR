@@ -47,7 +47,7 @@
   S <- length(states)
   i<-mat[mat<0]
   if(sum(i) != 0) {
-    warning(paste0("Negative probabilities were normalized as abs(x[i,j])/sum(x[i,].
+    warning(paste0(" Negative probabilities were normalized as max(x[i,j],0)/sum(x[i,]).
                      Error in model : ",mat[mat<0]))
   }
 

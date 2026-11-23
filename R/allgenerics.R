@@ -77,7 +77,6 @@ bic <- function(x, sequences, ncpu=2) {
 #' @param x  An object for which simulated sequences of the DMM can be computed.
 #' @param output_file (Optional) File containing the simulated sequence (e.g, "C:/.../SIM.txt")
 #' @param model_size Size of the model
-#' @param ncpu Default=2. Represents the number of cores used to parallelized computation. If ncpu=-1, then it uses all available cores.
 #' @author  Annthomy Gilles, Alexandre Seiller
 #' @return the vector of simulated sequence
 
@@ -87,7 +86,7 @@ bic <- function(x, sequences, ncpu=2) {
 #' \insertRef{BaVe2018}{drimmR}
 #' \insertRef{Ver08}{drimmR}
 #' @export
-simulate <- function(x, output_file, model_size=100000, ncpu=2) {
+simulate <- function(x, output_file, model_size=100000) {
   UseMethod("simulate", x)
 }
 

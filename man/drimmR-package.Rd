@@ -25,6 +25,7 @@ Useful links:
 
 Authors:
 \itemize{
+  \item Nicolas Vergne \email{nicolas.vergne@univ-rouen.fr} (<nicolas.vergne@univ-rouen.fr>)
   \item Corentin Lothodé (<corentin.lothode@univ-angers.fr>)
   \item Alexandre Seiller
   \item Vlad Stefan Barbu (<vladstefan.barbu@univ-rouen.fr>)

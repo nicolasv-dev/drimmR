@@ -118,7 +118,9 @@
   R <- sapply(pos, function(p, degree, coef, model.length) {
     if (length(p) == 0) return(rep(0, degree + 1))
     # Get Polynomials for every positions
-    p <- p / c(model.length-1)
+    # p is the R index of the last letter of the word, i.e. t + 1 for X_t:
+    # position of X_t normalized as t / n, as in getTransitionMatrix()
+    p <- (p - 1) / model.length
     Polynomials <- coef %*% .powers_pos(p, degree)
     # Return sums
     return(rowSums(Polynomials))
@@ -132,8 +134,7 @@
 .coef_matrix<-function(pos, degree, coef, model.length) {
 
   # Get all order mers
-  pos <- (unlist(pos)) / c(model.length -1)
-
+  pos <- (unlist(pos) - 1) / model.length
   # If some are found
   if(length(pos) != 0) {
     M <- coef %*% .powers_pos(pos, degree)

@@ -6,7 +6,6 @@
 *.Rcheck
 
 inst/doc
-man
 
 *.tar.gz
 

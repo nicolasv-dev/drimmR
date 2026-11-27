@@ -16,7 +16,7 @@
 - `simulate.dmm()` now draws the `order` first states according to the initial law `x$init` (they were previously drawn independently from the stationary law).
 - `fitdmm()` and `failureRate()` can be called without `init.estim` and `failure.rate`: the defaults (`"mle"` and `"BMP"`) failed with "the condition has length > 1".
 - `fitdmm()` now normalizes the position of `X_t` as `t / n`, as `getTransitionMatrix()` and `simulate.dmm()` do. It previously used `(t + 1) / (n - 1)`, so that the normalized positions exceeded 1 at the end of the sequence (differences of order `1/n` on the estimates).
-- The flowchart of the vignette (`vignettes/fig.jpg`) is displayed again: in 1.0.4 the file was a Git LFS pointer instead of the image.
+- The vignette no longer contains the flowchart `fig.jpg`: it described the C++ program DRIMM (configuration files, spline estimators) rather than this package, and in 1.0.4 the file was a Git LFS pointer displayed as a broken image. It is replaced by a table of the functions by task. Duplicated section anchors of the vignette are fixed.
 
 ---
 

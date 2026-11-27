@@ -1,6 +1,6 @@
-# Pour suivre les versions correctives de 4.5, remplacer par `:4.5`.
+# R release (4.6). Pour suivre les versions correctives de 4.6, remplacer par `:4.6`.
 # https://rocker-project.org/images/versioned/
-image: ghcr.io/rocker-org/verse:4.5.3
+image: docker.io/rocker/verse:4.6.2
 
 stages:
   - build
@@ -14,7 +14,8 @@ workflow:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
 variables:
-  _R_CHECK_CRAN_INCOMING_: "false"
+  # Vérifications faites par le CRAN à la réception (version déjà publiée, URL, ...).
+  _R_CHECK_CRAN_INCOMING_: "true"
   _R_CHECK_SYSTEM_CLOCK_: "0"
 
 .r_env:
@@ -51,6 +52,11 @@ check_package:
   interruptible: true
   script:
     - tlmgr install amsfonts
+    # Les images de la vignette doivent être de vraies images (en 1.0.4, fig.jpg
+    # était un pointeur Git LFS et le build ne le signalait pas).
+    - R -q -e 'for (f in list.files("vignettes", "[.]jpe?g$", full.names = TRUE))
+        if (!identical(readBin(f, "raw", 3L), as.raw(c(0xff, 0xd8, 0xff))))
+          stop(f, " is not a JPEG file (Git LFS pointer?)")'
     - R CMD build .
     - R CMD check --as-cran drimmR_*.tar.gz
   artifacts:

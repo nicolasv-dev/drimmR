@@ -13,6 +13,7 @@
 ## Other Changes
 
 - `DESCRIPTION`: Geoffray Brelurut (author) and Georges Sadaka (contributor) are added to `Authors@R`; the description is rewritten.
+- Vignette: the sections on the simulation and on the reliability measures use the names of the functions and arguments of the package (`simulate()`, `availability()`, `reliability()`, `maintainability()`, `failureRate()`, `upstates`, `failure.rate`), the arguments `fit.method` and `init.estim` of `fitdmm()` are described, and the formulas of the BMP and RG failure rates are displayed correctly.
 
 - Faster computations: the transition matrices of a range of positions are computed at once (vectorized), and the distributions, stationary laws, reliability measures, word probabilities and simulations use them. On the phage lambda (48 501 positions, order 1), `distributions()` over the whole sequence takes 0.3 s, `getStationaryLaw(all.pos = TRUE)` about 3 s instead of about 30 s, `words_probabilities()` and `word_probabilities()` are about 25 times faster and `simulate()` about 4 times faster.
 - The packages `parallel`, `parallelly`, `doParallel` and `foreach` are no longer used: the parallel computations cost more than they saved. The argument `ncpu` is kept for compatibility and has no effect.

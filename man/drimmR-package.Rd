@@ -29,6 +29,7 @@ Authors:
   \item Corentin Lothodé (<corentin.lothode@univ-angers.fr>)
   \item Alexandre Seiller
   \item Vlad Stefan Barbu (<vladstefan.barbu@univ-rouen.fr>)
+  \item Geoffray Brelurut
 }
 
 Other contributors:
@@ -36,6 +37,7 @@ Other contributors:
   \item Victor Mataigne [contributor]
   \item Arnaud Lefebvre [contributor]
   \item Annthomy Gilles [contributor]
+  \item Georges Sadaka [contributor]
 }
 
 }

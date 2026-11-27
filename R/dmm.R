@@ -348,7 +348,7 @@ fitdmm <- function(sequences, order, degree, states,  init.estim = c("mle", "fre
 #' @details This function creates a drifting Markov model object \code{dmm} without estimation,
 #' starting from the points of support transition matrices and the initial law specified by the user.
 #' The resulting object has the same structure as the one returned by \link[drimmR]{fitdmm}, so that
-#' it can be used with all the functions of the package (e.g., \link[drimmR]{simulate},
+#' it can be used with all the functions of the package (e.g., \link[drimmR]{simulate.dmm},
 #' \link[drimmR]{getTransitionMatrix}, \link[drimmR]{reliability}, etc.).
 #'
 #' A polynomial drifting Markov chain of order \eqn{k}, degree \eqn{d} and length \eqn{n}
@@ -384,7 +384,7 @@ fitdmm <- function(sequences, order, degree, states,  init.estim = c("mle", "fre
 #' @references
 #' \insertRef{BaVe2018}{drimmR}
 #' \insertRef{Ver08}{drimmR}
-#' @seealso \link[drimmR]{fitdmm}, \link[drimmR]{simulate}, \link[drimmR]{getTransitionMatrix}
+#' @seealso \link[drimmR]{fitdmm}, \link[drimmR]{simulate.dmm}, \link[drimmR]{getTransitionMatrix}
 #' @examples
 #' states <- c("a", "c", "g", "t")
 #'
@@ -979,48 +979,75 @@ bic.dmm <- function(x, sequences, ncpu=2) {
 
 #' Simulate a sequence under a drifting Markov model
 #'
-#' @description Simulate a sequence under a k-th order DMM.
+#' @description Simulate one or several sequences under a k-th order DMM
+#'   (method of \code{\link[stats]{simulate}}).
 #'
-#' @param x An object of class \code{dmm}
-#' @param output_file (Optional) File containing the simulated sequence (e.g, "C:/.../SIM.txt")
-#' @param model_size Size of the model
-#' @details The \code{order} first states are drawn according to the initial law \code{x$init};
+#' @param object An object of class \code{dmm}
+#' @param nsim Default=1. Number of sequences to simulate
+#' @param seed (Optional) Seed of the random number generator (passed to \code{\link[base]{set.seed}})
+#' @param output_file (Optional) File containing the simulated sequence(s) in FASTA format (e.g, "C:/.../SIM.txt")
+#' @param model_size Default=\code{object$length}. Length of the simulated sequence(s), at most \code{object$length + 1}
+#' @param ... Not used
+#' @details The \code{order} first states are drawn according to the initial law \code{object$init};
 #'   then each state is drawn conditionally on the \code{order} previous states.
+#'
+#'   The former call \code{simulate(x, output_file, model_size)}, with positional arguments, still works
+#'   but is deprecated: name the arguments \code{output_file} and \code{model_size}.
 #' @author  Annthomy Gilles, Alexandre Seiller
-#' @import doParallel seqinr
+#' @importFrom stats simulate
 #' @export
 #' @importFrom Rdpack reprompt
 #' @references
 #' \insertRef{BaVe2018}{drimmR}
 #' \insertRef{Ver08}{drimmR}
 #' @seealso \link[drimmR]{fitdmm}, \link[drimmR]{getTransitionMatrix}, \link[drimmR]{getStationaryLaw}
-#' @return the vector of simulated sequence
+#' @return The vector of the simulated sequence, or a list of \code{nsim} vectors if \code{nsim > 1}
 #' @examples
 #' data(lambda, package = "drimmR")
 #' dmm <- fitdmm(lambda, 1, 1, c('a','c','g','t'), init.estim = "freq", fit.method="sum")
-#' simulate(dmm, model_size=100)
+#' simulate(dmm, model_size = 100, seed = 1)
+#' simulate(dmm, nsim = 2, model_size = 50)
 
-simulate.dmm <- function(x, output_file=NULL, model_size=NULL) {
+simulate.dmm <- function(object, nsim = 1, seed = NULL, output_file = NULL, model_size = NULL, ...) {
 
-  if(isFALSE(inherits(x, "dmm"))){stop("'x' parameter must be of class 'dmm'")}
+  if(isFALSE(inherits(object, "dmm"))){stop("'object' parameter must be of class 'dmm'")}
 
-  print("Write a simulated file from the model")
-
-  states <- x$states
-  order <- x$order
-
-  if(is.null(model_size)){
-    model_size <- x$length
+  # former call simulate(x, output_file, model_size) with positional arguments
+  if (is.character(nsim) || is.null(nsim)) {
+    warning("simulate(x, output_file, model_size) is deprecated: use simulate(x, output_file = ..., model_size = ...)")
+    output_file <- nsim
+    if (!is.null(seed)) model_size <- seed
+    nsim <- 1
+    seed <- NULL
   }
+  if (!(.is_count(nsim) && nsim >= 1)) stop("'nsim' must be a positive integer")
+  if (!is.null(seed)) set.seed(seed)
 
-  if (model_size>x$length +1){
+  if (is.null(model_size)) model_size <- object$length
+  if (!(.is_count(model_size) && model_size >= 1)) stop("'model_size' must be a positive integer")
+  if (model_size > object$length + 1) {
     stop("Simulated sequence is greater than model size")
   }
-
   if (model_size > 100000) {
     warning("The model size is greater than 100000. The simulate function could be time consuming!")
   }
 
+  sims <- lapply(seq_len(nsim), function(i) .simulate_one(object, model_size))
+
+  if(!is.null(output_file)){
+    seqinr::write.fasta(sequences = sims, names = paste0("simulation_", seq_len(nsim)),
+                        nbchar = 80, file.out = output_file)
+  }
+
+  if (nsim == 1L) sims[[1L]] else sims
+}
+
+
+# One sequence of length model_size simulated under the model x
+.simulate_one <- function(x, model_size) {
+
+  states <- x$states
+  order <- x$order
 
   #  first k states : a word of length k drawn according to the initial law
 
@@ -1060,10 +1087,6 @@ simulate.dmm <- function(x, output_file=NULL, model_size=NULL) {
       simulated_sequence[pos] <- sample(states, 1, prob=pmax(dist_transition, 0))
     }
   }
-
-  if(!is.null(output_file)){
-  seqinr::write.fasta(sequences = simulated_sequence, names = names(simulated_sequence),
-                      nbchar = 80, file.out = output_file)}
 
   return(simulated_sequence)
 }

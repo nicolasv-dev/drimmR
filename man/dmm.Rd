@@ -32,7 +32,7 @@ Creates a drifting Markov model object \code{dmm} from parameters given by the u
 This function creates a drifting Markov model object \code{dmm} without estimation,
 starting from the points of support transition matrices and the initial law specified by the user.
 The resulting object has the same structure as the one returned by \link[drimmR]{fitdmm}, so that
-it can be used with all the functions of the package (e.g., \link[drimmR]{simulate},
+it can be used with all the functions of the package (e.g., \link[drimmR]{simulate.dmm},
 \link[drimmR]{getTransitionMatrix}, \link[drimmR]{reliability}, etc.).
 
 A polynomial drifting Markov chain of order \eqn{k}, degree \eqn{d} and length \eqn{n}
@@ -75,7 +75,7 @@ getTransitionMatrix(model, pos = 500)
 \insertRef{Ver08}{drimmR}
 }
 \seealso{
-\link[drimmR]{fitdmm}, \link[drimmR]{simulate}, \link[drimmR]{getTransitionMatrix}
+\link[drimmR]{fitdmm}, \link[drimmR]{simulate.dmm}, \link[drimmR]{getTransitionMatrix}
 }
 \author{
 Georges Sadaka

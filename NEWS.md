@@ -8,6 +8,11 @@
 
 - The initial law of a `dmm` object is now stored in `x$init` (instead of `x$init.estim`). It is always a named numeric vector, in the same order as the rows of the transition matrices. The argument `init.estim` of `fitdmm()` is unchanged.
 - `simulate()` and `simulate.dmm()` no longer have an `ncpu` argument, since the simulation is sequential.
+- `simulate()` is now a method of `stats::simulate()` (`simulate(object, nsim = 1, seed = NULL, output_file = NULL, model_size = NULL, ...)`), so loading `drimmR` no longer masks `stats::simulate`. Several sequences can be simulated (`nsim`) and the seed can be given. The former call `simulate(x, output_file, model_size)` with positional arguments still works but is deprecated. `simulate()` no longer prints a message.
+
+## Other Changes
+
+- `DESCRIPTION`: Geoffray Brelurut (author) and Georges Sadaka (contributor) are added to `Authors@R`; the description is rewritten.
 
 ## Bug Fixes
 

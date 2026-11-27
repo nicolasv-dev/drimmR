@@ -544,7 +544,7 @@ The simulation of drifting Markov models is carried out by the function
 data(lambda, package = "drimmR")
 dmm <- fitdmm(lambda, 1, 1, c('a','c','g','t'), init.estim = "freq")
 # simulate a sequence of length 20 000 from dmm
-simulate(dmm, tempfile("drimmR"), 20000)
+simulate(dmm, output_file = tempfile("drimmR"), model_size = 20000)
 ```
 
 ## Reliability of drifting Markov models {#subsection_pack_reliab}

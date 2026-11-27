@@ -70,25 +70,6 @@ bic <- function(x, sequences, ncpu=2) {
 
 
 
-#' Simulate a sequence under a drifting Markov model
-#'
-#' @description Generic function simulating a sequence of length \code{model_size} under a model \code{x}
-#'
-#' @param x  An object for which simulated sequences of the DMM can be computed.
-#' @param output_file (Optional) File containing the simulated sequence (e.g, "C:/.../SIM.txt")
-#' @param model_size Size of the model
-#' @author  Annthomy Gilles, Alexandre Seiller
-#' @return the vector of simulated sequence
-
-#' @importFrom utils write.table
-#' @importFrom Rdpack reprompt
-#' @references
-#' \insertRef{BaVe2018}{drimmR}
-#' \insertRef{Ver08}{drimmR}
-#' @export
-simulate <- function(x, output_file, model_size=100000) {
-  UseMethod("simulate", x)
-}
 
 
 

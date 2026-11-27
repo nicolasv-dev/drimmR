@@ -71,7 +71,8 @@
 #' @param sequences A list of character vector(s) representing one (several) sequence(s)
 #' @param order Order of the Markov chain
 #' @param degree Degree of the polynomials (e.g., linear drifting if \code{degree}=1, etc.)
-#' @param states Vector of states space of length s > 1
+#' @param states Vector of states space of length s > 1. The states are sorted in alphabetical order
+#'   in the returned object (the rows and columns of the transition matrices follow this order).
 #' @param init.estim Default="mle". Method used to estimate the initial law.
 #'   If \code{init.estim} = "mle", then the classical Maximum Likelihood Estimator
 #'   is used, if \code{init.estim} = "freq", then, the initial distribution \code{init.estim}
@@ -83,10 +84,11 @@
 #'   matrices of each letter. If \code{init.estim} = "unif",
 #'   then, \code{init.estim} of each letter is estimated by using \eqn{\frac{1}{s}}. Or
 #'   `init.estim`= customisable vector of length \eqn{|E|^k}. See Details for the formulas.
-#' @param fit.method If \code{sequences} is a list of several character vectors of the same length,
-#'   the usual LSE over the sample paths is proposed when \code{fit.method}="sum" (a list of a single character vector
-#'   is its special case).
-#' @param ncpu Default=2. Represents the number of cores used to parallelized computation. If ncpu=-1, then it uses all available cores.
+#' @param fit.method Default="sum". If \code{sequences} is a list of several character vectors,
+#'   \code{fit.method}="sum" gives the usual LSE over all the sample paths (a list of a single character
+#'   vector is its special case) and \code{fit.method}="mean" gives the mean of the estimators
+#'   computed on each sequence.
+#' @param ncpu Default=2. Kept for compatibility: the estimation is sequential.
 #' @author  Geoffray Brelurut, Alexandre Seiller
 #'
 #' @return An object of class \code{dmm}
@@ -104,7 +106,7 @@
 #' degree <- 1
 #' fitdmm(lambda,order,degree,states, init.estim = "freq",fit.method="sum")
 
-fitdmm <- function(sequences, order, degree, states,  init.estim = c("mle", "freq", "prod", "stationary", "unif"), fit.method=c("sum"), ncpu=2){
+fitdmm <- function(sequences, order, degree, states,  init.estim = c("mle", "freq", "prod", "stationary", "unif"), fit.method=c("sum", "mean"), ncpu=2){
 
 
   # ----------------------------------------------------------- Test input parameters
@@ -113,38 +115,35 @@ fitdmm <- function(sequences, order, degree, states,  init.estim = c("mle", "fre
     # default fit method
     fit.method <- "sum"
   }
-
-  # if ncpu is -1, we use all available cores
-  if(ncpu==-1){
-    ncpu = parallelly::availableCores()
-  }
-
-  # sum counts of the sequences of the same length
+  fit.method <- match.arg(fit.method)
 
   ############################
   # Test input sequences
   ############################
 
-  if(class(sequences) %in% c("matrix","array")) stop("The parameter 'sequences' should be a list of character vector(s), not a string of character, matrix or array")
-
-  # convert one sequence character vector into a list
-  if(typeof(sequences) == "character" & any(sapply(sequences, is.character))){sequences <- list(sequences)}
-
-  if(typeof(sequences) != "list"| any(! sapply(sequences, is.character))) stop("The parameter sequences should be a list")
-
-
+  sequences <- .check_sequences(sequences)
 
   ############################
   # Checking parameter states
   ############################
 
-  if (is.null(states) | !is.character(states))
+  if (is.null(states) || !is.character(states))
     stop("The state space states is a character vector with no default value")
 
   s <- length(states)
   if (!(is.vector(states) && (length(unique(states)) == s))) {
     stop("The state space states is not a vector of unique elements")
   }
+
+  # the rows and columns of the transition matrices follow the alphabetical
+  # order of the states (the estimation below relies on it)
+  states <- sort(states)
+
+  if (!all(unlist(sequences) %in% states))
+    stop("The sequences contain states that are not in 'states'")
+
+  if (!(.is_count(order) && .is_count(degree)))
+    stop("'order' and 'degree' must be non-negative integers")
 
 
   # ----------------------------------------------------------- Set model
@@ -164,12 +163,6 @@ fitdmm <- function(sequences, order, degree, states,  init.estim = c("mle", "fre
 
   # model size = length of the sequence - 1 since the model if of length n and starts at (X_0, ..., X_n)
   model.length<-max(sapply(sequences, length))-1
-
-  #####################
-  # Test integer values
-  #####################
-  if (!(.is_valid_integer(order) | .is_valid_integer(degree) | .is_valid_integer(model.length)))
-    stop("Order, degree, or length must not have decimal parts")
 
 
 
@@ -195,12 +188,9 @@ fitdmm <- function(sequences, order, degree, states,  init.estim = c("mle", "fre
 
 
   ## Solve by row == for each order mer
-  #
-  cl <- parallel::makeCluster(ncpu, type = "PSOCK")
-  doParallel::registerDoParallel(cl)
   # Get all order mers + 1 positions
 
-  output <- foreach(i=seq(from = 1, to = length(mers), by = length(states)),.packages = c("doParallel"), .combine = "c") %do% {
+  output <- foreach(i=seq(from = 1, to = length(mers), by = length(states)), .combine = "c") %do% {
     if(fit.method=="sum"){
       R<-NULL
       M<-NULL
@@ -286,9 +276,6 @@ fitdmm <- function(sequences, order, degree, states,  init.estim = c("mle", "fre
   names(matrices) <- paste0("Pi", 0:(length(matrices) - 1))
 
 
-  parallel::stopCluster(cl)
-
-
 
   # ----------------------------------------------------------- initial law
 
@@ -299,29 +286,34 @@ fitdmm <- function(sequences, order, degree, states,  init.estim = c("mle", "fre
   class(temp.res) <- c("dmm")
 
   # default (or partial) method name; a numeric vector is a custom initial law
-  if (is.character(init.estim)) init.estim <- match.arg(init.estim)
+  if (is.character(init.estim)) {
+    init.estim <- match.arg(init.estim)
+    init.method <- init.estim
+  } else {
+    init.method <- "custom"
+  }
 
   if(order==0L){init <-NULL}
-    else if (init.estim == "mle" && order!=0L) {
+    else if (init.method == "mle") {
     Nstart <- seqinr::count(seq = unlist(lapply(sequences, function(x) x[1:order])), wordsize = order, by = order, alphabet = states)
     init <- Nstart / sum(Nstart)
-  } else if (init.estim == "freq" && order!=0L) {
+  } else if (init.method == "freq") {
     Nstart <- seqinr::count(seq = unlist(sequences), wordsize = order, alphabet = states)
     init <- Nstart / sum(Nstart)
-  } else if (init.estim == "stationary" && order!=0L) {
+  } else if (init.method == "stationary") {
     init <- getStationaryLaw(temp.res, pos=c(order-1), all.pos=FALSE, internal=TRUE)
-  } else if (init.estim == "prod" && order!=0L){
+  } else if (init.method == "prod"){
     Nstart <- seqinr::count(seq = unlist(sequences), wordsize = 1, alphabet = states)
     prob <- Nstart / sum(Nstart)
     init <- .productProb(length = order, prob = prob)
     names(init) <- rownames(temp.res$matrices$Pi0)
-  }  else if (init.estim=="unif"  && order!=0L){
+  }  else if (init.method=="unif"){
     init <- rep(1/c(length(states)^order), length(states)^order)
   } else {  # custom initial law
-    if(is.numeric(init.estim) & length(init.estim) != length(states)^order){stop("Length of 'init.estim' is not equal to : number of states ^ order")}
-    if (!is.numeric(init.estim)){stop("'init.estim' must be a numeric vector")}
-    if (order!=0L && sum(init.estim)!=1){ stop("The sum of 'init.estim' is not equal to one")}
+    if (!is.numeric(init.estim) || anyNA(init.estim)){stop("'init.estim' must be a numeric vector")}
+    if (length(init.estim) != length(states)^order){stop("Length of 'init.estim' is not equal to : number of states ^ order")}
     if (!(all(init.estim >= 0) && all(init.estim <= 1))) {stop("Probabilities in 'init.estim' must be between [0, 1]")}
+    if (abs(sum(init.estim) - 1) > sqrt(.Machine$double.eps)){ stop("The sum of 'init.estim' is not equal to one")}
       init <- init.estim
   }
 
@@ -371,7 +363,9 @@ fitdmm <- function(sequences, order, degree, states,  init.estim = c("mle", "fre
 #' Each matrix of `matrices` has \eqn{s^k} rows (one for each word of length \eqn{k}) and
 #' \eqn{s} columns (one for each state). If the matrices have no row names, the rows are taken in
 #' the alphabetical order of the words of length \eqn{k} (as in \link[drimmR]{fitdmm}); otherwise the
-#' rows are reordered according to their names. The same applies to the columns and `states`.
+#' rows are reordered according to their names. The columns are in the order of `states` (or
+#' reordered according to their names). In the returned object, the states are sorted in alphabetical
+#' order, as in \link[drimmR]{fitdmm}.
 #'
 #' @param states Vector of states space of length s > 1
 #' @param init Initial law of the \eqn{k} first states: a numeric vector of length \eqn{s^k}
@@ -428,16 +422,16 @@ dmm <- function(states, init, matrices, order, degree = length(matrices) - 1, le
   # Checking parameters order, degree and length
   ############################
 
-  if (!(is.numeric(order) && length(order) == 1L && .is_valid_integer(order)))
+  if (!.is_count(order))
     stop("'order' must be a non-negative integer")
 
-  if (!(is.numeric(degree) && length(degree) == 1L && .is_valid_integer(degree)))
+  if (!.is_count(degree))
     stop("'degree' must be a non-negative integer")
 
   if (degree == 0L)
     stop("DMM of degree 0 not allowed")
 
-  if (!(is.numeric(length) && length(length) == 1L && .is_valid_integer(length) && length > 0))
+  if (!(.is_count(length) && length > 0))
     stop("'length' must be a positive integer")
 
   ############################
@@ -449,6 +443,10 @@ dmm <- function(states, init, matrices, order, degree = length(matrices) - 1, le
 
   if (length(matrices) != degree + 1)
     stop("'matrices' must contain degree + 1 transition matrices")
+
+  # states sorted as in fitdmm; columns given without names follow the user's order
+  user.states <- states
+  states <- sort(states)
 
   # words of length order, in the same order as in fitdmm
   rows <- NULL
@@ -473,11 +471,10 @@ dmm <- function(states, init, matrices, order, degree = length(matrices) - 1, le
     if (!all(abs(rowSums(mat) - 1) <= sqrt(.Machine$double.eps)))
       stop(paste0("'matrices[[", i, "]]' is not a stochastic matrix (the sum of each row must be equal to one)"))
 
-    if (!is.null(colnames(mat))) {
-      if (!setequal(colnames(mat), states))
-        stop(paste0("The column names of 'matrices[[", i, "]]' must be the states"))
-      mat <- mat[, states, drop = FALSE]
-    }
+    if (is.null(colnames(mat))) colnames(mat) <- user.states
+    if (!setequal(colnames(mat), states))
+      stop(paste0("The column names of 'matrices[[", i, "]]' must be the states"))
+    mat <- mat[, states, drop = FALSE]
     if (order > 0L) {
       if (!is.null(rownames(mat))) {
         if (!setequal(rownames(mat), rows))
@@ -747,11 +744,13 @@ getStationaryLaw.dmm <- function(x, pos, all.pos=FALSE, internal=FALSE, ncpu=2){
 #' @param x An object of class \code{dmm}
 #' @param pos A positive integer giving the position along the sequence on which the distribution of the DMM should be computed
 #' @param all.pos `FALSE` (default, evaluation at position index) ; `TRUE` (evaluation for all position indices)
-#' @param internal `FALSE` (default) ; `TRUE` (for internal use of \link[drimmR]{distributions} function)
-#' @param ncpu Default=2. Represents the number of cores used to parallelized computation. If ncpu=-1, then it uses all available cores.
+#' @param internal `FALSE` (default) ; `TRUE` (only the product of the transition matrices from position k to \code{pos}, without the initial law)
+#' @param ncpu Default=2. Kept for compatibility: the computation is sequential.
 #' @author Alexandre Seiller
 #'
-#' @return A vector or matrix of distribution probabilities
+#' @return With \code{all.pos = FALSE}, the law at position \code{pos} of the state (order 1) or of the
+#'   word of length k ending at \code{pos} (order k > 1). With \code{all.pos = TRUE}, a matrix giving
+#'   the law of the state at each position from k to n.
 #' @import doParallel
 #' @importFrom parallelly availableCores
 #' @importFrom Rdpack reprompt
@@ -770,48 +769,32 @@ getDistribution.dmm <- function(x, pos, all.pos=FALSE, internal=FALSE, ncpu=2){
 
   if(isFALSE(inherits(x, "dmm"))){stop("'x' parameter must be of class 'dmm'")}
 
-  # if ncpu is -1, we use all available cores
-  if(ncpu==-1){
-    ncpu = parallelly::availableCores()
-  }
-
-  seq.from <- Vectorize(seq.default, vectorize.args = c("from"))
-
   order <- x$order
   states <- x$states
   init.law <- x$init
   mod.length <- x$length
 
-
   # Treating order 0
-  if (order == 0L)
+  if (order == 0L) {
+    if (isTRUE(all.pos)) {
+      res <- t(vapply(0:mod.length, function(t) as.vector(getTransitionMatrix(x, t)), numeric(length(states))))
+      colnames(res) <- states
+      rownames(res) <- paste0("pos ", 0:mod.length)
+      return(res)
+    }
     return(getTransitionMatrix(x, pos))
-
+  }
 
   if(isFALSE(all.pos)){
 
+    if (!.is_count(pos)) stop("'pos' must be a non-negative integer")
     if(order>pos){stop("Order> position")}
+    if(pos>mod.length){stop("Position outside model size")}
 
     if(order>4L){warning("The getDistribution function is time consuming beyond order 4")}
 
-    cl <- parallel::makeCluster(ncpu, type = "PSOCK")
-    parallel::clusterExport(cl=cl,varlist=c(),envir=environment())
-
-    # DMM order 1
-    if(order==1L){
-
-      output <- parallel::parLapply(cl, X=c(order:pos), function(i) {
-        Pit <- getTransitionMatrix(x, pos=i)
-      })
-    }
-
-    # DMM order > 1
-    if(order>1L){
-      output <- parallel::parLapply(cl, X=c(order:pos), function(i) {
-        Pit <- .overlap_states(getTransitionMatrix(x, pos=i))
-      })
-
-    }
+    # transition matrices on the words of length k, from position k to pos
+    output <- lapply(order:pos, .word_transition_matrix, x = x)
 
     # get distribution (product with initial law of k first states)
 
@@ -819,92 +802,36 @@ getDistribution.dmm <- function(x, pos, all.pos=FALSE, internal=FALSE, ncpu=2){
       getDistribution <- init.law %*% Reduce(`%*%`, output)
 
       # set names
-      if(order==1L){colnames(getDistribution) <- states
-      rownames(getDistribution) <- paste0("pos ", pos)}
-      else{colnames(getDistribution) <- names(init.law)
-      rownames(getDistribution) <- paste0("pos ", pos)}
-
-
-      # stochasticity condition
-
-      if (any(sum(getDistribution)< 0.99)){
-        warning("Non-stochasticity. Sum of distributions must be equal to 1")}
-
+      if(order==1L){colnames(getDistribution) <- states}
+      else{colnames(getDistribution) <- names(init.law)}
+      rownames(getDistribution) <- paste0("pos ", pos)
     }
 
-    # get distritution from the kth state onwards
-    # (product with stationary law of k first states made in distributions function)
-
+    # recursive product of the transition matrices only (no initial law)
     if(isTRUE(internal)){
       getDistribution <-  Reduce(`%*%`, output)
     }
-
-
-    parallel::stopCluster(cl)
   }
 
 
   if(isTRUE(all.pos)){
 
-
-    getDistribution <-  matrix(NA, nrow=length(seq(from = order, to = mod.length, by = 1)),ncol=length(states))
-
-
-    # DMM order 1
-    if(order==1L){
-
-      cl <- parallel::makeCluster(ncpu, type = "PSOCK")
-      doParallel::registerDoParallel(cl)
-
-
-      output <- foreach(i=seq(from = order, to = mod.length, by = 1),.packages = c("doParallel"), .combine = "c") %dopar% {
-
-        Pit <- lapply(i,getTransitionMatrix,x=x)
-
-      }
-      parallel::stopCluster(cl)
-
-
-      for(j in seq_along(seq(from = order, to = mod.length, by = 1))){
-        getDistribution[j,] <- init.law %*% Reduce(`%*%`, output[c(order:seq(from = order, to = mod.length, by = 1)[j])])
-      }
-
-
-    }
-
-    # DMM order > 1
-    if(order > 1L){
-
-      cl <- parallel::makeCluster(ncpu, type = "PSOCK")
-      doParallel::registerDoParallel(cl)
-
-
-      output <- foreach(i=seq(from = order, to = mod.length, by = 1),.packages = c("doParallel"), .combine = "c") %dopar% {
-
-        Pit <- lapply(i,.overlap_states(getTransitionMatrix),x=x)
-
-      }
-      parallel::stopCluster(cl)
-
-
-      for(j in seq_along(seq(from = order, to = mod.length, by = 1))){
-        getDistribution[j,] <- init.law %*% Reduce(`%*%`, output[c(order:seq(from = order, to = mod.length, by = 1)[j])])
-      }
-
-
+    # law of the states at positions k, ..., n (marginal of the last state of
+    # the word of length k), computed recursively
+    positions <- order:mod.length
+    last <- .last_state_index(length(states), order)
+    getDistribution <- matrix(NA_real_, nrow = length(positions), ncol = length(states))
+    v <- matrix(init.law, nrow = 1L)
+    for (j in seq_along(positions)) {
+      v <- v %*% .word_transition_matrix(x, positions[j])
+      getDistribution[j, ] <- as.vector(rowsum(as.vector(v), last, reorder = TRUE))
     }
     colnames(getDistribution) <- states
-    rownames(getDistribution) <- paste0("pos ",c(1:mod.length))
+    rownames(getDistribution) <- paste0("pos ", positions)
   }
-
-
 
   return(getDistribution)
 }
-
-
-
-
 
 
 
@@ -913,10 +840,13 @@ getDistribution.dmm <- function(x, pos, all.pos=FALSE, internal=FALSE, ncpu=2){
 #'
 #' @param x An object of class \code{dmm}
 #' @param sequences A character vector or a list of character vectors representing the sequence
-#' @param ncpu Default=2. Represents the number of cores used to parallelized computation. If ncpu=-1, then it uses all available cores.
+#' @param ncpu Default=2. Kept for compatibility: the computation is sequential.
+#' @details The log-likelihood of a sequence \eqn{X_0, \ldots, X_{L-1}} is
+#'   \eqn{\log \mu(X_0 \ldots X_{k-1}) + \sum_{t=k}^{L-1} \log \Pi_{\frac{t}{n}}(X_{t-k} \ldots X_{t-1}, X_t)},
+#'   where \eqn{\mu} is the initial law \code{x$init}.
 #' @author Annthomy Gilles, Alexandre Seiller
 #'
-#' @return A list of log-likelihood (numeric)
+#' @return A list of log-likelihood (numeric), one for each sequence
 #' @export
 #' @import parallel
 #' @importFrom parallelly availableCores
@@ -933,74 +863,55 @@ getDistribution.dmm <- function(x, pos, all.pos=FALSE, internal=FALSE, ncpu=2){
 
 loglik.dmm <- function(x, sequences, ncpu=2){
 
-  ################################################
-  # Test input sequences
-  ################################################
-
   if(isFALSE(inherits(x, "dmm"))){stop("'x' parameter must be of class 'dmm'")}
 
-  # if ncpu is -1, we use all available cores
-  if(ncpu==-1){
-    ncpu = parallelly::availableCores()
-  }
-
-  if(class(sequences) %in% c("matrix","array")) stop("The parameter 'sequences' should be a list of character vector(s), not a string of character, matrix or array")
-
-  # convert one sequence character vector into a list
-  if(typeof(sequences) == "character" & any(sapply(sequences, is.character))){sequences <- list(sequences)}
-
-
-  if (!is.list(sequences)) {
-    stop("The parameter sequences should be a list")
-  }
+  sequences <- .check_sequences(sequences)
 
   if(max(sapply(sequences, length)) > x$length +1){
     stop("Length of parameter sequences > Model length +1")
   }
 
-  if(max(sapply(sequences, length))==1){
-    H <- 1
+  lapply(sequences, function(seq) .loglik_sequence(x, seq))
+}
+
+
+# Log-likelihood of one sequence X_0, ..., X_{L-1} (seq[t+1] = X_t):
+# log mu(X_0 ... X_{k-1}) + sum_{t=k}^{L-1} log Pi_{t/n}(X_{t-k} ... X_{t-1}, X_t)
+.loglik_sequence <- function(x, seq) {
+  k <- x$order
+  states <- x$states
+  L <- length(seq)
+  if (!all(seq %in% states)) stop("The sequence contains states that are not in the model")
+  if (L < max(k, 1L)) stop("The sequence is shorter than the order of the model")
+
+  ll <- 0
+  if (k > 0L) {
+    first <- paste(seq[seq_len(k)], collapse = "")
+    ll <- log(unname(x$init[first]))
   }
-  else{
-    H <- length(sequences)
+  if (L == k) return(ll)
+
+  t <- k:(L - 1L)
+  col <- match(seq[t + 1L], states)
+  if (k > 0L) {
+    ctx <- vapply(t, function(i) paste(seq[(i - k + 1L):i], collapse = ""), character(1))
+    row <- match(ctx, rownames(x$matrices$Pi0))
+  } else {
+    row <- rep(1L, length(t))
   }
+  coefs <- .Polynomials_coeff(x$degree) %*% .powers_pos(t / x$length, x$degree)
 
-
-  llfunc <- function(x, sequences){
-    k <- x$order
-    states <- x$states
-    ll <- 0
-
-    # from the kth state onwards
-
-    cl <- parallel::makeCluster(ncpu, type = "PSOCK")
-    parallel::clusterExport(cl=cl, varlist=c("x","ll","sequences","k","states"),envir=environment())
-    ll <- unlist(parallel::parLapply(cl, X=c(k:((length(sequences) - k) + 1)), function(i) {
-      Pest <- getTransitionMatrix(x, i-1)
-      window <- paste(sequences[((i - k) + 1):i], collapse = "")
-      if(i!=length(sequences)){
-        ll <- ll + log(Pest[window, sequences[(i + 1)]])
-      }
-    }))
-    parallel::stopCluster(cl)
-    ll <- sum(ll)
-
-    # initial law for the k first states
-
-    for (i in 1:k) {
-      proba1 <- getStationaryLaw(x, i,all.pos=FALSE, ncpu=ncpu)
-      names(proba1) <- NULL
-      ll <- ll + log(proba1[which(states == sequences[i])])
-    }
-
-    res <- ll
-
-    return(res)
+  # rows of Pi_{t/n} for the observed contexts, as in getTransitionMatrix():
+  # negative values set to 0, then each row normalized
+  rowsP <- 0
+  for (i in seq_len(x$degree + 1L)) {
+    M <- matrix(.get_support_matrices(x, i), ncol = length(states))
+    rowsP <- rowsP + M[row, , drop = FALSE] * coefs[i, ]
   }
+  rowsP <- pmax(rowsP, 0)
+  p <- rowsP[cbind(seq_along(t), col)] / rowSums(rowsP)
 
-  loglik <- lapply(c(1:H), function(h) llfunc(x,sequences[[h]]))
-
-  return(loglik)
+  ll + sum(log(p))
 }
 
 
@@ -1027,43 +938,11 @@ loglik.dmm <- function(x, sequences, ncpu=2){
 
 aic.dmm <- function(x, sequences, ncpu=2) {
 
-  ################################################
-  # Test input sequences
-  ################################################
-
   if(isFALSE(inherits(x, "dmm"))){stop("'x' parameter must be of class 'dmm'")}
 
-  if(class(sequences) %in% c("matrix","array")) stop("The parameter 'sequences' should be a list of character vector(s), not a string of character, matrix or array")
-
-  # convert one sequence character vector into a list
-  if(typeof(sequences) == "character" & any(sapply(sequences, is.character))){sequences <- list(sequences)}
-
-
-  if (!is.list(sequences)) {
-    stop("The parameter sequences should be a list")
-  }
-
-  if(max(sapply(sequences, length)) > x$length +1){
-    stop("Length of parameter sequences > Model length +1")
-  }
-
-  if(max(sapply(sequences, length))==1){
-    H <- 1
-  }
-  else{
-    H <- length(sequences)
-  }
-
-  aicfunc <- function(x, sequences){
-  nb.param <- (x$degree+1) * (length(x$states)^x$order) * (length(x$states) -
-                                              1)
-  res <- -2 * unlist(loglik(x, sequences, ncpu=ncpu)) + 2 * nb.param
-  return(res)
-  }
-
-  aic <- lapply(c(1:H), function(h) aicfunc(x,sequences[[h]]))
-  return(aic)
-
+  sequences <- .check_sequences(sequences)
+  nb.param <- (x$degree+1) * (length(x$states)^x$order) * (length(x$states) - 1)
+  lapply(loglik(x, sequences), function(ll) -2 * ll + 2 * nb.param)
 }
 
 #' Evaluate the BIC of a drifting Markov Model
@@ -1089,49 +968,12 @@ aic.dmm <- function(x, sequences, ncpu=2) {
 
 bic.dmm <- function(x, sequences, ncpu=2) {
 
-  ################################################
-  # Test input sequences
-  ################################################
-
   if(isFALSE(inherits(x, "dmm"))){stop("'x' parameter must be of class 'dmm'")}
 
-  if(class(sequences) %in% c("matrix","array")) stop("The parameter 'sequences' should be a list of character vector(s), not a string of character, matrix or array")
-
-  # convert one sequence character vector into a list
-  if(typeof(sequences) == "character" & any(sapply(sequences, is.character))){sequences <- list(sequences)}
-
-
-  if (!is.list(sequences)) {
-    stop("The parameter sequences should be a list")
-  }
-
-  if(max(sapply(sequences, length)) > x$length +1){
-    stop("Length of parameter sequences > Model length +1")
-  }
-
-  if(max(sapply(sequences, length))==1){
-    H <- 1
-  }
-  else{
-    H <- length(sequences)
-  }
-
-
-  bicfunc <- function(x, sequences) {
-
-  nb.param <- (x$degree+1) * (length(x$states)^x$order) * (length(x$states) -
-                                              1)
-  if(max(sapply(sequences, length))==1){
-  res <- -2 * unlist(loglik(x, sequences, ncpu=ncpu)) + nb.param * log(length(sequences))
-  }
-  else{
-    res <- -2 * unlist(loglik(x, sequences, ncpu=ncpu)) + nb.param * log(max(sapply(sequences, length)))
-  }
-
-  return(res)
-}
-bic <- lapply(c(1:H), function(h) bicfunc(x,sequences[[h]]))
-return(bic)
+  sequences <- .check_sequences(sequences)
+  nb.param <- (x$degree+1) * (length(x$states)^x$order) * (length(x$states) - 1)
+  ll <- loglik(x, sequences)
+  lapply(seq_along(sequences), function(h) -2 * ll[[h]] + nb.param * log(length(sequences[[h]])))
 }
 
 

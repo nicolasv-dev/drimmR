@@ -16,6 +16,17 @@
 - `simulate.dmm()` now draws the `order` first states according to the initial law `x$init` (they were previously drawn independently from the stationary law).
 - `fitdmm()` and `failureRate()` can be called without `init.estim` and `failure.rate`: the defaults (`"mle"` and `"BMP"`) failed with "the condition has length > 1".
 - `fitdmm()` now normalizes the position of `X_t` as `t / n`, as `getTransitionMatrix()` and `simulate.dmm()` do. It previously used `(t + 1) / (n - 1)`, so that the normalized positions exceeded 1 at the end of the sequence (differences of order `1/n` on the estimates).
+- `fitdmm()`: a custom initial law (numeric vector `init.estim`) failed with "'length = 4' in coercion to 'logical(1)'"; its sum is now compared to 1 with a tolerance.
+- `fitdmm()` and `dmm()`: the states are sorted in alphabetical order in the returned object. With states given in another order, `fitdmm()` labelled the columns of the transition matrices with the wrong states (and `word_probability()` used the wrong rows).
+- `fitdmm()` now rejects a non-integer `order` or `degree` (`order = 1.5` led to an infinite recursion), sequences given as a matrix (with the intended message), states absent from `states` and an unknown `fit.method`. The documented `fit.method = "mean"` is now described.
+- `loglik()` (and therefore `aic()` and `bic()`) now computes the log-likelihood of the model: initial law `x$init` for the `order` first states (instead of stationary laws), transition matrix at position `t` for `X_t` (instead of `t - 1`) and all the transitions for orders >= 3.
+- `getDistribution(all.pos = TRUE)` and `distributions()` work for orders >= 2; `distributions()` uses the initial law `x$init` (instead of the stationary law at `start + order - 1`).
+- `distributions()` and `stationary_distributions()` can be called without `step` (default 1; `step = NULL` failed).
+- `reliability()` and `maintainability()` were shifted by one position: they returned 1 (resp. 0) at position 0 and the value of position `k - 1` at position `k`. Now `R(k) = P(X_0, ..., X_k in U)` and `M(k) = 1 - P(X_0, ..., X_k in D)` (for order k > 1, the `k` first states are those of the initial word). `failureRate()` is computed from the corrected reliability, with `R(-1) = 1`.
+- `availability()`, `reliability()`, `maintainability()` and `failureRate()` check `k2` (the end of the frame was not checked) and compute the products of matrices recursively.
+- `lengthWord_probabilities()` returns numeric `position` and `probability` columns (all the columns were character strings), and the word beginning at `sequence[i]` is studied at position `i - 1` of the model (`sequence[i]` is `X_{i-1}`).
+- `word_probability()`: words shorter than the order are handled (sum over the words of length `order` beginning with the word).
+- Unit tests (`tests/testthat`): exact laws, log-likelihood and reliability measures computed by enumeration of all the sequences of small models.
 - The vignette no longer contains the flowchart `fig.jpg`: it described the C++ program DRIMM (configuration files, spline estimators) rather than this package, and in 1.0.4 the file was a Git LFS pointer displayed as a broken image. It is replaced by a table of the functions by task. Duplicated section anchors of the vignette are fixed.
 
 ---

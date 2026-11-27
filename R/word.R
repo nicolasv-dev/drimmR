@@ -1,11 +1,13 @@
 #' Probability of a word at a position t of a DMM
 #'
 #' @param word A subsequence (string of characters)
-#' @param pos A position (numeric)
+#' @param pos A position (numeric): the word starts at \eqn{X_{pos}}, the first \eqn{k} states being
+#'   drawn from the stationary law of \eqn{\Pi_{\frac{pos}{n}}} and the next ones with the transition matrices
+#'   at their positions
 #' @param x An object of class \code{dmm}
 #' @param output_file (Optional) A file containing the probability (e.g,"C:/.../PROB.txt")
 #' @param internal \code{FALSE} (default) ; \code{TRUE} (for internal use of word applications)
-#' @param ncpu Default=2. Represents the number of cores used to parallelized computation. If ncpu=-1, then it uses all available cores.
+#' @param ncpu Default=2. Kept for compatibility: the computation is sequential.
 #' @author Victor Mataigne, Alexandre Seiller
 #'
 #' @return A numeric, probability of \code{word}
@@ -22,59 +24,49 @@
 
 word_probability <-function(word, pos, x, output_file=NULL, internal=FALSE, ncpu=2){
 
-  if (!(.is_valid_integer(pos) )){stop("Position must not have decimal parts")}
-
   if (missing(pos)) {
     stop("Error : positions not specified.")
   }
+  if (!.is_count(pos)) {stop("Position must be a non-negative integer")}
 
   word_c <- unlist(strsplit(word, split=""))
   word_length <- length(word_c)
   order <- x$order
 
-  for (i in 1:word_length) {
-    if (!(word_c[i] %in% x$states)) stop("State is not in the state space")
-  }
+  if (!all(word_c %in% x$states)) stop("State is not in the state space")
 
-  # ex : word = "aatcgt"
-  res <- getStationaryLaw(x, pos, all.pos=FALSE, internal=TRUE, ncpu=ncpu)
+  # stationary law at pos of the words of length k (named by the rows of the matrices)
+  res <- getStationaryLaw(x, pos, all.pos=FALSE, internal=TRUE)
+  if (order > 0L) names(res) <- rownames(x$matrices$Pi0)
 
-  p <- 0.0
-
-  if (word_length >= order) {
-    mers <- .get_mers(order, x$states)
-    # First order letters of word : "aa"
-    p <- res[which(mers==paste(unlist(strsplit(word_c, split=""))[1:order], collapse=''))]
-    # Rest of the word (if any): "tcgt"
+  if (order == 0L) {
+    p <- 1
+    for (j in seq_len(word_length)) {
+      p <- p * getTransitionMatrix(x, pos + j - 1L)[1, match(word_c[j], x$states)]
+    }
+  } else if (word_length >= order) {
+    # First order letters of the word, then the rest of the word
+    p <- res[[paste(word_c[1:order], collapse="")]]
     if (word_length > order) {
-      pos <- pos+order;
       for (j in (order+1):word_length) {
-        p <- p * getTransitionMatrix(x, pos)[which(mers==paste(unlist(strsplit(word_c, split=""))[(j-order):(j-1)], collapse='')),
-                                           which(x$states==word_c[j])]
-        pos <- pos+1;
+        P <- getTransitionMatrix(x, pos + j - 1L)
+        p <- p * P[paste(word_c[(j-order):(j-1)], collapse=''), word_c[j]]
       }
     }
-  } else { # if word_length < order
-    al <- x$states
-    for (i in 1:(word_length)) {
-      if (i == 1) {
-        p <- res[which(al==paste(unlist(strsplit(word_c, split="")))[i])]
-      } else {
-        p <- p * res[which(al==paste(unlist(strsplit(word_c, split="")))[i])]
-      }
-    }
+  } else { # word shorter than the order: words of length k beginning with the word
+    p <- sum(res[substr(names(res), 1, word_length) == word])
   }
-  word_proba <- p
-  names(word_proba) <- NULL
+  word_proba <- unname(p)
 
   if(isFALSE(internal)){names(word_proba) <- word}
 
   if (!is.null(output_file))
-    write.table(data.frame(word_proba), file=output_file, sep=",", col.names= paste0(word, " position = ", pos))
+    utils::write.table(data.frame(word_proba), file=output_file, sep=",", col.names= paste0(word, " position = ", pos))
 
 
   return(word_proba)
 }
+
 
 #' Probabilities of a word at several positions of a DMM
 #'
@@ -218,7 +210,8 @@ words_probabilities <- function(words, pos, x, output_file=NULL, plot=FALSE) {
 #'
 #' @param m An integer, the length word
 #' @param sequence A vector of characters
-#' @param pos A vector of integer positions
+#' @param pos A vector of two indices of \code{sequence} (start and end): the word beginning at
+#'   \code{sequence[i]} = \eqn{X_{i-1}} is studied at position \eqn{i-1} of the model
 #' @param x An object of class \code{dmm}
 #' @param output_file (Optional) A file containing the vector of probabilities (e.g,"C:/.../PROB.txt")
 #' @param plot \code{FALSE} (default); \code{TRUE} (display figure plots of probabilities of occurrence of the observed word of size \code{m} by position)
@@ -252,19 +245,16 @@ lengthWord_probabilities <- function(m, sequence, pos, x, output_file=NULL, plot
     stop("Wrong arguments : start >= end")
   }
 
-  probabilities <- data.frame(matrix(0, nrow=length(pos[1]:pos[2]), ncol=3), row.names=(pos[1]:pos[2]))
-  #probabilities <- matrix(0, nrow=length(pos[1]:pos[2]), ncol=3)
-
+  positions <- pos[1]:pos[2]
+  if (pos[2] + m - 1 > length(sequence)) stop("The words go beyond the end of the sequence")
 
   # probabilities computation
-  j <- 1
-  for (i in pos[1]:pos[2]) {
-    word <- sequence[i:(i+m-1)]
-    probabilities[j,] <- c(i, paste(word, collapse=""), word_probability(word, i, x, internal=TRUE))
-    j <- j+1
-  }
-
-  colnames(probabilities) <- c("position", "word", "probability")
+  words <- vapply(positions, function(i) paste(sequence[i:(i+m-1)], collapse=""), character(1))
+  probabilities <- data.frame(position = positions, word = words,
+                              # sequence[i] is X_{i-1}: the word starts at position i - 1 of the model
+                              probability = vapply(seq_along(positions), function(j)
+                                word_probability(words[j], positions[j] - 1L, x, internal=TRUE), numeric(1)),
+                              row.names = positions)
 
   ##################### output file
 

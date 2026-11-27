@@ -47,7 +47,9 @@ For a linear drifting Markov chain (\eqn{d = 1}), we have
 Each matrix of `matrices` has \eqn{s^k} rows (one for each word of length \eqn{k}) and
 \eqn{s} columns (one for each state). If the matrices have no row names, the rows are taken in
 the alphabetical order of the words of length \eqn{k} (as in \link[drimmR]{fitdmm}); otherwise the
-rows are reordered according to their names. The same applies to the columns and `states`.
+rows are reordered according to their names. The columns are in the order of `states` (or
+reordered according to their names). In the returned object, the states are sorted in alphabetical
+order, as in \link[drimmR]{fitdmm}.
 }
 \examples{
 states <- c("a", "c", "g", "t")

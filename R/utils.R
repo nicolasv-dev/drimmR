@@ -4,6 +4,35 @@
   return(num >= 0 & (num - as.integer(num)) == 0)
 }
 
+# TRUE for a single non-negative integer value
+.is_count <- function(num) {
+  is.numeric(num) && length(num) == 1L && !is.na(num) && num >= 0 && num == round(num)
+}
+
+# Check the parameter 'sequences' and return a list of character vectors
+.check_sequences <- function(sequences) {
+  if (is.matrix(sequences) || is.array(sequences))
+    stop("The parameter 'sequences' should be a list of character vector(s), not a matrix or an array")
+  if (is.character(sequences)) sequences <- list(sequences)
+  if (!is.list(sequences) || length(sequences) == 0L ||
+      !all(vapply(sequences, is.character, logical(1))))
+    stop("The parameter 'sequences' should be a character vector or a list of character vectors")
+  sequences
+}
+
+# Index of the last state of each word of length k (words in the order of the
+# rows of the transition matrices, states sorted)
+.last_state_index <- function(s, k) {
+  ((seq_len(s^k) - 1L) %% s) + 1L
+}
+
+# Transition matrix on the words of length k (order 1 matrix) at position pos
+.word_transition_matrix <- function(x, pos) {
+  P <- getTransitionMatrix(x, pos)
+  if (x$order > 1L) P <- .overlap_states(P)
+  P
+}
+
 # Function testing square matrices Author : Geoffray Brelurut
 .is_square <- function(matrix) {
   if ( !is.matrix( matrix ) )
@@ -92,7 +121,7 @@
 .get_pos <- function(word, sequence, size = NULL) {
   if (is.null(size))
     size <- nchar(word)
-  pos <- grep(word, sequence)
+  pos <- which(sequence == word)
   pos <- pos + size - 1
   return(pos)
 }

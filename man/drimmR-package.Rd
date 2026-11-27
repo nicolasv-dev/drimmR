@@ -30,6 +30,7 @@ Authors:
   \item Alexandre Seiller
   \item Vlad Stefan Barbu (<vladstefan.barbu@univ-rouen.fr>)
   \item Geoffray Brelurut
+  \item Georges Sadaka
 }
 
 Other contributors:
@@ -37,7 +38,6 @@ Other contributors:
   \item Victor Mataigne [contributor]
   \item Arnaud Lefebvre [contributor]
   \item Annthomy Gilles [contributor]
-  \item Georges Sadaka [contributor]
 }
 
 }

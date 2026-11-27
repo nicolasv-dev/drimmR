@@ -32,7 +32,7 @@ Authors@R: c(person(given = "Nicolas",
                     role = "aut"),
              person(given = "Georges",
                     family = "Sadaka",
-                    role = "ctb"))
+                    role = "aut"))
 Description: Estimation, simulation and exact computation of reliability
     measures (reliability, availability, maintainability, failure rates) of
     drifting Markov models (DMM), which are non-homogeneous Markov models

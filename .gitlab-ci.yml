@@ -16,6 +16,11 @@ workflow:
 variables:
   # Vérifications faites par le CRAN à la réception (version déjà publiée, URL, ...).
   _R_CHECK_CRAN_INCOMING_: "true"
+  # Les images rocker installent les paquets depuis le miroir binaire de Posit,
+  # qui ne fournit pas les métadonnées du CRAN (Meta/current.rds) lues par ces
+  # vérifications : on les lit sur le CRAN lui-même.
+  R_CRAN_SRC: "https://cloud.r-project.org"
+  R_CRAN_WEB: "https://cloud.r-project.org"
   _R_CHECK_SYSTEM_CLOCK_: "0"
 
 .r_env:
@@ -29,8 +34,8 @@ variables:
         libfontconfig1-dev libharfbuzz-dev libfribidi-dev libfreetype6-dev
         libpng-dev libtiff5-dev libjpeg-dev tidy libv8-dev
     # Imports du paquet + Suggests utiles pour la vignette, le site et les tests.
-    - R -q -e 'install.packages(c("seqinr", "Rdpack", "reshape2", "doParallel",
-        "foreach", "parallelly", "V8"), Ncpus = 4, ask = FALSE)'
+    - R -q -e 'install.packages(c("seqinr", "Rdpack", "reshape2", "testthat",
+        "V8"), Ncpus = 4, ask = FALSE)'
 
 build_site:
   extends: .r_env
@@ -78,8 +83,8 @@ check_devel:
         libcurl4-gnutls-dev libxml2-dev libssl-dev libuv1-dev
         libfontconfig1-dev libharfbuzz-dev libfribidi-dev libfreetype6-dev
         libpng-dev libtiff5-dev libjpeg-dev
-    - R -q -e 'install.packages(c("seqinr", "Rdpack", "reshape2", "doParallel",
-        "foreach", "parallelly", "ggplot2", "dplyr", "knitr", "rmarkdown"),
+    - R -q -e 'install.packages(c("seqinr", "Rdpack", "reshape2", "testthat",
+        "ggplot2", "dplyr", "knitr", "rmarkdown"),
         Ncpus = 4, ask = FALSE)'
   script:
     - R CMD build .

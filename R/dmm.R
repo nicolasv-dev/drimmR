@@ -93,8 +93,7 @@
 #'
 #' @return An object of class \code{dmm}
 #' @export
-#' @import doParallel seqinr foreach
-#' @importFrom parallelly availableCores
+#' @import seqinr
 #' @importFrom Rdpack reprompt
 #' @references
 #' \insertRef{BaVe2018}{drimmR}
@@ -190,60 +189,36 @@ fitdmm <- function(sequences, order, degree, states,  init.estim = c("mle", "fre
   ## Solve by row == for each order mer
   # Get all order mers + 1 positions
 
-  output <- foreach(i=seq(from = 1, to = length(mers), by = length(states)), .combine = "c") %do% {
+  output <- unlist(lapply(seq(from = 1, to = length(mers), by = length(states)), function(i) {
+    row.mers <- mers[i:(i + length(states) - 1)]
     if(fit.method=="sum"){
-      R<-NULL
-      M<-NULL
-      ## Get Result and Coefficient matrices for each sequence
-      foreach(s=listS, .combine = "c") %do% {
-        
-        pos <- lapply(mers[i:(i + length(states) - 1)], .get_pos, sequence = s,
-                      size = order + 1)
-
-        # Calculate Result matrix
-        R_s <- .result_matrix(pos, degree, pCoef, model.length)
-        colnames(R_s) <- states
-        if(is.null(R)) R <- R_s
-        else R <- R + R_s
-
-        # Calculate Coeff matrix
-        M_s <- .coef_matrix(pos, degree, pCoef, model.length)
-        rm(pos)
-
-        if(is.null(M)) M <- M_s
-        else M <- M + M_s
+      R <- 0
+      M <- 0
+      ## Sum the Result and Coefficient matrices of the sequences
+      for (seq.mers in listS) {
+        pos <- lapply(row.mers, .get_pos, sequence = seq.mers, size = order + 1)
+        R <- R + .result_matrix(pos, degree, pCoef, model.length)
+        M <- M + .coef_matrix(pos, degree, pCoef, model.length)
       }
+      colnames(R) <- states
       # Calculate result probabilities
-      X <- solve(M, R)
-      X <- .correct(X, degree, states)
+      X <- .correct(solve(M, R), degree, states)
     }
     if(fit.method=="mean"){
-      # List to store X the solution for each sequence
-      X_list <- list()
-      foreach(s=listS, .combine = "c") %do% {
-        ## Get Result and Coefficient matrices for each sequence
-        pos <- lapply(mers[i:(i + length(states) - 1)], .get_pos, sequence = s,
-                      size = order + 1)
-        model.length<-length(s)-1
-        
-        # Calculate Result matrix
-        R <- .result_matrix(pos, degree, pCoef, model.length)
+      # mean of the solutions computed on each sequence (with its own length)
+      X <- 0
+      for (h in seq_along(listS)) {
+        pos <- lapply(row.mers, .get_pos, sequence = listS[[h]], size = order + 1)
+        seq.length <- length(sequences[[h]]) - 1
+        R <- .result_matrix(pos, degree, pCoef, seq.length)
         colnames(R) <- states
-        
-        # Calculate Coeff matrix
-        M <- .coef_matrix(pos, degree, pCoef, model.length)
-        rm(pos)
-        # Calculate result probabilities
-        X_s <- solve(M, R)
-        X_s <- .correct(X_s, degree, states)
-        if(length(X_list) == 0) X_list <- X_s
-        else X_list <- X_list + X_s
+        M <- .coef_matrix(pos, degree, pCoef, seq.length)
+        X <- X + .correct(solve(M, R), degree, states)
       }
-      # Compute the mean of the solutions X_s
-      X <- X_list / length(listS)
+      X <- X / length(listS)
     }
-    return(X)
-  }
+    X
+  }))
 
 
   # Distribute results on corresponding matrices
@@ -570,17 +545,10 @@ getTransitionMatrix.dmm <- function(x, pos) {
   # model size  is of length n :
   if(pos>x$length){stop("Position outside model size")}
 
-  matrix <- matrix(0, nrow = length(x$states)^x$order,
-                   ncol = length(x$states))
-  coefs <- .Polynomials_coeff(x$degree) %*% .powers_pos(pos / x$length,
-                                                     x$degree)
-  for (i in 1:length(coefs)) {
-    matrix <- matrix + .get_support_matrices(x, i) * coefs[i]
-  }
   # negative probabilities (possible when degree > 1) are set to 0, then each row is normalized
-  matrix <- pmax(matrix, 0)
-  matrix <- matrix / rowSums(matrix)
-  getTransitionMatrix <- matrix
+  getTransitionMatrix <- matrix(.transition_array(x, pos)[1, , ], ncol = length(x$states))
+  if (x$order > 0L) rownames(getTransitionMatrix) <- rownames(x$matrices$Pi0)
+  colnames(getTransitionMatrix) <- x$states
   return(getTransitionMatrix)
 }
 
@@ -601,12 +569,10 @@ getTransitionMatrix.dmm <- function(x, pos) {
 #' @param pos A positive integer giving the position along the sequence on which the stationary law of the DMM should be computed
 #' @param all.pos `FALSE` (default, evaluation at position index) ; `TRUE` (evaluation for all position indices)
 #' @param internal `FALSE` (default) ; `TRUE` (for internal use of th initial law of \link[drimmR]{fitdmm} and word applications)
-#' @param ncpu Default=2. Represents the number of cores used to parallelized computation. If ncpu=-1, then it uses all available cores.
+#' @param ncpu Default=2. Kept for compatibility: the computation is sequential.
 #' @author Alexandre Seiller
 
 #' @return A vector or matrix of stationary law probabilities
-#' @import doParallel
-#' @importFrom parallelly availableCores
 #' @importFrom Rdpack reprompt
 #' @references
 #' \insertRef{BaVe2018}{drimmR}
@@ -623,21 +589,12 @@ getStationaryLaw.dmm <- function(x, pos, all.pos=FALSE, internal=FALSE, ncpu=2){
 
   if(isFALSE(inherits(x, "dmm"))){stop("'x' parameter must be of class 'dmm'")}
 
-  # if ncpu is -1, we use all available cores
-  if(ncpu==-1){
-    ncpu = parallelly::availableCores()
-  }
-
   seq.from <- Vectorize(seq.default, vectorize.args = c("from"))
 
   # Treating order 0
   if (x$order == 0L)
     return(getTransitionMatrix(x, pos))
 
-  # warning order > 1
-  if (x$order > 1L){
-   warning("The getStationaryLaw function could be time consuming for long sequences (> 50 000 model length) and higher orders (> 1) with Waiting time > 1 minute")
-  }
 
 
 
@@ -673,59 +630,9 @@ getStationaryLaw.dmm <- function(x, pos, all.pos=FALSE, internal=FALSE, ncpu=2){
   }
 
   if(isTRUE(all.pos)){
-
-    SL <-  matrix(NA, nrow=x$length,ncol=length(x$states), byrow=TRUE)
-
-    cl <- parallel::makeCluster(ncpu, type = "PSOCK")
-    doParallel::registerDoParallel(cl)
-
-
-    output <- foreach(i= c(1:x$length),.packages = c("doParallel"), .combine = "c") %dopar% {
-
-      # Get transition matrix
-      m <- getTransitionMatrix(x, i)
-      names_states <- colnames(m)
-
-      # Test if matrix is square
-      if (!.is_square(m))
-        m <- .overlap_states(m)
-
-      # Get coefficient matrix
-      size <- nrow(m)
-      M <- t(m) - diag(size)
-      M[size,] <- rep(1, size)
-
-      # Get result vector
-      R <- c(rep(0, size-1), 1)
-
-      # Get stationary law
-      res <- solve(M, R)
-
-      if(x$order==1L){
-        SL[i,] <- res
-      }
-
-      else if(x$order>1L){
-        SL[i,]<- apply(seq.from(from = c(1:length(x$states)), to = size, by = length(x$states)),2,function(j) sum(res[j]))
-      }
-
-    }
-
-    if(x$order==1L){
-      getStationaryLaw <- matrix(output, nrow=x$length,ncol=length(x$states), byrow=TRUE)
-
-    }
-
-    else if(x$order>1L){
-      getStationaryLaw <- matrix(output, nrow=x$length,ncol=length(x$states), byrow=TRUE)
-    }
-
-    getStationaryLaw <- matrix(output, nrow=x$length,ncol=length(x$states), byrow=TRUE)
+    getStationaryLaw <- .stationary_laws(x, seq_len(x$length))
     colnames(getStationaryLaw) <- x$states
     rownames(getStationaryLaw) <- paste0("pos ",c(1:x$length))
-
-    parallel::stopCluster(cl)
-
   }
 
   return(getStationaryLaw)
@@ -751,8 +658,6 @@ getStationaryLaw.dmm <- function(x, pos, all.pos=FALSE, internal=FALSE, ncpu=2){
 #' @return With \code{all.pos = FALSE}, the law at position \code{pos} of the state (order 1) or of the
 #'   word of length k ending at \code{pos} (order k > 1). With \code{all.pos = TRUE}, a matrix giving
 #'   the law of the state at each position from k to n.
-#' @import doParallel
-#' @importFrom parallelly availableCores
 #' @importFrom Rdpack reprompt
 #' @references
 #' \insertRef{BaVe2018}{drimmR}
@@ -819,13 +724,22 @@ getDistribution.dmm <- function(x, pos, all.pos=FALSE, internal=FALSE, ncpu=2){
     # law of the states at positions k, ..., n (marginal of the last state of
     # the word of length k), computed recursively
     positions <- order:mod.length
-    last <- .last_state_index(length(states), order)
-    getDistribution <- matrix(NA_real_, nrow = length(positions), ncol = length(states))
-    v <- matrix(init.law, nrow = 1L)
-    for (j in seq_along(positions)) {
-      v <- v %*% .word_transition_matrix(x, positions[j])
-      getDistribution[j, ] <- as.vector(rowsum(as.vector(v), last, reorder = TRUE))
-    }
+    s <- length(states)
+    last <- .last_state_index(s, order)
+    shift <- .shift_index(s, order)
+    getDistribution <- matrix(NA_real_, nrow = length(positions), ncol = s)
+    v <- as.vector(init.law)
+    j <- 0L
+    .for_positions(x, positions, function(P, p) {
+      j <<- j + 1L
+      if (order == 1L) {
+        v <<- as.vector(v %*% P)
+        getDistribution[j, ] <<- v
+      } else {
+        v <<- .word_step(v, matrix(P, s^order), shift)
+        getDistribution[j, ] <<- .last_state_law(v, s)
+      }
+    })
     colnames(getDistribution) <- states
     rownames(getDistribution) <- paste0("pos ", positions)
   }
@@ -848,8 +762,6 @@ getDistribution.dmm <- function(x, pos, all.pos=FALSE, internal=FALSE, ncpu=2){
 #'
 #' @return A list of log-likelihood (numeric), one for each sequence
 #' @export
-#' @import parallel
-#' @importFrom parallelly availableCores
 #' @importFrom Rdpack reprompt
 #' @references
 #' \insertRef{BaVe2018}{drimmR}
@@ -921,7 +833,7 @@ loglik.dmm <- function(x, sequences, ncpu=2){
 #'
 #' @param x An object of class \code{dmm}
 #' @param sequences A character vector or a list of character vector representing the sequences for which the AIC will be computed based on \code{x}.
-#' @param ncpu Default=2. Represents the number of cores used to parallelized computation. If ncpu=-1, then it uses all available cores.
+#' @param ncpu Default=2. Kept for compatibility: the computation is sequential.
 #' @author  Victor Mataigne, Alexandre Seiller
 #' @return A list of AIC (numeric)
 #' @export
@@ -951,7 +863,7 @@ aic.dmm <- function(x, sequences, ncpu=2) {
 #'
 #' @param x An object of class \code{dmm}
 #' @param sequences A character vector or a list of character vector representing the sequences for which the BIC will be computed based on \code{x}.
-#' @param ncpu Default=2. Represents the number of cores used to parallelized computation. If ncpu=-1, then it uses all available cores.
+#' @param ncpu Default=2. Kept for compatibility: the computation is sequential.
 #' @author  Victor Mataigne, Alexandre Seiller
 #' @return  A list of BIC (numeric).
 #' @export
@@ -1049,44 +961,32 @@ simulate.dmm <- function(object, nsim = 1, seed = NULL, output_file = NULL, mode
   states <- x$states
   order <- x$order
 
+  s <- length(states)
+  nbl <- s^order
+  simulated <- integer(model_size)
+
   #  first k states : a word of length k drawn according to the initial law
-
-  first_order_nucleotides <- NULL
-
+  ctx <- 1L
   if (order > 0L) {
-    # all words of length k, as vectors of states, indexed by the rows of the matrices
-    words <- as.matrix(rev(expand.grid(rep(list(states), order), stringsAsFactors = FALSE)))
-    rownames(words) <- apply(words, 1, paste, collapse = '')
-    first_word <- sample(rownames(x$matrices$Pi0), 1, prob = x$init[rownames(x$matrices$Pi0)])
-    first_order_nucleotides <- unname(words[first_word, ])
+    ctx <- sample.int(nbl, 1, prob = x$init[rownames(x$matrices$Pi0)])
+    first <- ((ctx - 1L) %/% s^((order - 1L):0)) %% s + 1L
+    simulated[seq_len(min(order, model_size))] <- first[seq_len(min(order, model_size))]
   }
 
-
-  #  other orders : each state depends on the k previous ones, so the
-  #  simulation is sequential (it cannot be parallelized over positions)
-
-  simulated_sequence <- character(model_size)
-  simulated_sequence[seq_len(min(order, model_size))] <- first_order_nucleotides[seq_len(min(order, model_size))]
-
+  #  other states : each state depends on the k previous ones (index ctx of
+  #  the word of length k), so the simulation is sequential
   if (model_size > order) {
-    t <- seq(order+1, model_size)
-
-    # polynomial coefficients A_i(pos) at every position, one column per position
-    coefs <- x$Polynomials %*% .powers_pos((t-1) / x$length, x$degree)
-
-    for (j in seq_along(t)) {
-      pos <- t[j]
-      if (order == 0L) {
-        dist_transition <- Reduce(`+`, Map(`*`, x$matrices, coefs[, j]))
-      } else {
-        context <- paste(simulated_sequence[(pos-order):(pos-1)], collapse = '')
-        dist_transition <- Reduce(`+`, Map(function(mat, coef) mat[context, ] * coef,
-                                           x$matrices, coefs[, j]))
-      }
-      # same normalization as getTransitionMatrix : max(x,0) / sum (done by sample)
-      simulated_sequence[pos] <- sample(states, 1, prob=pmax(dist_transition, 0))
-    }
+    idx <- seq(order + 1L, model_size)
+    j <- 0L
+    # X_t is simulated[t + 1], drawn with the transition matrix at position t
+    .for_positions(x, idx - 1L, function(P, p) {
+      j <<- j + 1L
+      st <- sample.int(s, 1, prob = matrix(P, nbl)[ctx, ])
+      simulated[idx[j]] <<- st
+      if (order > 0L) ctx <<- ((ctx - 1L) * s + st - 1L) %% nbl + 1L
+    })
   }
+  simulated_sequence <- states[simulated]
 
   return(simulated_sequence)
 }

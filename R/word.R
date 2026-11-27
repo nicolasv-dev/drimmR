@@ -29,34 +29,7 @@ word_probability <-function(word, pos, x, output_file=NULL, internal=FALSE, ncpu
   }
   if (!.is_count(pos)) {stop("Position must be a non-negative integer")}
 
-  word_c <- unlist(strsplit(word, split=""))
-  word_length <- length(word_c)
-  order <- x$order
-
-  if (!all(word_c %in% x$states)) stop("State is not in the state space")
-
-  # stationary law at pos of the words of length k (named by the rows of the matrices)
-  res <- getStationaryLaw(x, pos, all.pos=FALSE, internal=TRUE)
-  if (order > 0L) names(res) <- rownames(x$matrices$Pi0)
-
-  if (order == 0L) {
-    p <- 1
-    for (j in seq_len(word_length)) {
-      p <- p * getTransitionMatrix(x, pos + j - 1L)[1, match(word_c[j], x$states)]
-    }
-  } else if (word_length >= order) {
-    # First order letters of the word, then the rest of the word
-    p <- res[[paste(word_c[1:order], collapse="")]]
-    if (word_length > order) {
-      for (j in (order+1):word_length) {
-        P <- getTransitionMatrix(x, pos + j - 1L)
-        p <- p * P[paste(word_c[(j-order):(j-1)], collapse=''), word_c[j]]
-      }
-    }
-  } else { # word shorter than the order: words of length k beginning with the word
-    p <- sum(res[substr(names(res), 1, word_length) == word])
-  }
-  word_proba <- unname(p)
+  word_proba <- .word_probs_pairs(x, word, pos)
 
   if(isFALSE(internal)){names(word_proba) <- word}
 
@@ -102,9 +75,7 @@ word_probabilities <-function(word, pos, x,  output_file=NULL,plot=FALSE){
     stop("Wrong arguments : start > end")
   }
 
-  for (i in pos[1]:pos[2]){
-    proba <- c(proba, word_probability(word, i, x, internal=TRUE))
-  }
+  proba <- .word_probs_pairs(x, rep(word, length(pos[1]:pos[2])), pos[1]:pos[2])
 
   word_probabilities <- data.frame(cbind(c(pos[1]:pos[2]),proba))
   colnames(word_probabilities) <- c("position","probability")
@@ -168,14 +139,10 @@ words_probabilities <- function(words, pos, x, output_file=NULL, plot=FALSE) {
 
   probabilities <- matrix(0, nrow=length(pos[1]:pos[2]), ncol=length(words)+1)
 
-  row <- 1
-  for (i in pos[1]:pos[2]) {
-    probabilities[row,1] <- i
-    for (j in 2:ncol(probabilities)) {
-      probabilities[row,j] <- word_probability(words[j-1], i, x, internal=TRUE)
-    }
-    row <- row + 1
-  }
+  positions <- pos[1]:pos[2]
+  probabilities[, 1] <- positions
+  probabilities[, -1] <- .word_probs_pairs(x, rep(words, each = length(positions)),
+                                           rep(positions, times = length(words)))
   words_probabilities <- data.frame(probabilities)
   colnames(words_probabilities) <- c("position",paste0("probability word '",words[c(1:length(words))]," '") )
 
@@ -252,8 +219,7 @@ lengthWord_probabilities <- function(m, sequence, pos, x, output_file=NULL, plot
   words <- vapply(positions, function(i) paste(sequence[i:(i+m-1)], collapse=""), character(1))
   probabilities <- data.frame(position = positions, word = words,
                               # sequence[i] is X_{i-1}: the word starts at position i - 1 of the model
-                              probability = vapply(seq_along(positions), function(j)
-                                word_probability(words[j], positions[j] - 1L, x, internal=TRUE), numeric(1)),
+                              probability = .word_probs_pairs(x, words, positions - 1L),
                               row.names = positions)
 
   ##################### output file

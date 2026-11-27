@@ -5,7 +5,7 @@
 #'
 #' @param x An object for which the log-likelihood of the DMM can be computed.
 #' @param sequences A vector of character or list of vectors representing the sequences for which the
-#' @param ncpu Default=2. Represents the number of cores used to parallelized computation. If ncpu=-1, then it uses all available cores.
+#' @param ncpu Default=2. Kept for compatibility: the computation is sequential.
 #'   log-likelihood of the model must be computed.
 #' @author Annthomy Gilles, Alexandre Seiller
 #' @return A list of loglikelihood (numeric)
@@ -31,7 +31,7 @@ loglik <- function(x, sequences, ncpu=2) {
 #'
 #' @param x An object for which the log-likelihood of the DMM can be computed.
 #' @param sequences A vector of characters or a list of vector of characters representing the sequences for which the AIC will be computed based on \code{x}.
-#' @param ncpu Default=2. Represents the number of cores used to parallelized computation. If ncpu=-1, then it uses all available cores.
+#' @param ncpu Default=2. Kept for compatibility: the computation is sequential.
 #' @author  Victor Mataigne, Alexandre Seiller
 #' @return A list of AIC (numeric)
 #' @importFrom Rdpack reprompt
@@ -54,7 +54,7 @@ aic <- function(x, sequences, ncpu=2) {
 #'
 #' @param x An object for which the log-likelihood of the DMM can be computed.
 #' @param sequences A list of vectors representing the sequences for which the BIC will be computed based on \code{x}.
-#' @param ncpu Default=2. Represents the number of cores used to parallelized computation. If ncpu=-1, then it uses all available cores.
+#' @param ncpu Default=2. Kept for compatibility: the computation is sequential.
 #' @author  Victor Mataigne, Alexandre Seiller
 #' @return A list of BIC (numeric)
 #' @importFrom Rdpack reprompt
@@ -110,7 +110,7 @@ getTransitionMatrix <- function(x, pos) {
 #' @param pos A positive integer giving the position along the sequence on which the stationary law of the DMM should be computed
 #' @param all.pos `FALSE` (default, evaluation at position index) ; `TRUE` (evaluation for all position indices)
 #' @param internal `FALSE` (default) ; `TRUE` (for internal use of the initial law computation)
-#' @param ncpu Default=2. Represents the number of cores used to parallelized computation. If ncpu=-1, then it uses all available cores.
+#' @param ncpu Default=2. Kept for compatibility: the computation is sequential.
 #' @author Alexandre Seiller
 #'
 #' @return A vector or matrix of stationary law probabilities
@@ -139,7 +139,7 @@ getStationaryLaw <- function(x, pos, all.pos=FALSE, internal=FALSE, ncpu=2) {
 #' @param pos A positive integer giving the position along the sequence on which the distribution of the DMM should be computed
 #' @param all.pos `FALSE` (evaluation at position index) ; `TRUE` (evaluation for all position indices)
 #' @param internal `FALSE` (default) ; `TRUE` (for internal use of the \link[drimmR]{distributions} function)
-#' @param ncpu Default=2. Represents the number of cores used to parallelized computation. If ncpu=-1, then it uses all available cores.
+#' @param ncpu Default=2. Kept for compatibility: the computation is sequential.
 #' @author Alexandre Seiller
 #' @importFrom Rdpack reprompt
 #' @references

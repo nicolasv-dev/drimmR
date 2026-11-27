@@ -236,3 +236,146 @@
 
 
 
+
+
+## Vectorized transition matrices
+## ---------------------------------------------------------------------
+
+# Transition matrices at the given positions, as an array
+# [position, context (word of length k), state]: Pi_{t/n} = sum_i A_i(t/n) Pi_{i/d},
+# negative values set to 0, then each row normalized (as getTransitionMatrix).
+.transition_array <- function(x, positions) {
+  s <- length(x$states)
+  nbl <- s^x$order
+  S <- t(vapply(seq_len(x$degree + 1L), function(i) as.vector(.get_support_matrices(x, i)),
+                numeric(nbl * s)))
+  coefs <- .Polynomials_coeff(x$degree) %*% .powers_pos(positions / x$length, x$degree)
+  P <- pmax(crossprod(coefs, S), 0)
+  P <- array(P, c(length(positions), nbl, s))
+  P / as.vector(rowSums(P, dims = 2L))
+}
+
+# Apply f(P, position) to the transition matrices of the positions, computed by
+# blocks (to bound the memory used by the array)
+.for_positions <- function(x, positions, f) {
+  size <- length(x$states)^(x$order + 1)
+  block <- max(1L, floor(2e6 / size))
+  for (b in split(seq_along(positions), ceiling(seq_along(positions) / block))) {
+    A <- .transition_array(x, positions[b])
+    for (j in seq_along(b)) f(A[j, , ], positions[b[j]])
+  }
+  invisible(NULL)
+}
+
+# Index (in the words of length k) of the word obtained by shifting the word r
+# and adding the state c: used to build the order 1 matrix on the words
+.shift_index <- function(s, k) {
+  nbl <- s^k
+  r <- rep(seq_len(nbl) - 1L, times = s)
+  c <- rep(seq_len(s) - 1L, each = nbl)
+  (r * s + c) %% nbl + 1L
+}
+
+# One step of the law v of the words of length k with the transition matrix P
+# (rows: words of length k, columns: states)
+.word_step <- function(v, P, shift) {
+  s <- ncol(P)
+  m <- length(v) / s
+  # word r = (first state a, suffix u) -> word (u, c): sum over a of v[r] P[r, c]
+  contrib <- array(v * P, c(m, s, s))
+  out <- contrib[, 1, ]
+  for (a in seq_len(s)[-1]) out <- out + contrib[, a, ]
+  as.vector(t(matrix(out, m, s)))
+}
+
+# Law of the last state of the words of length k from the law v of the words
+.last_state_law <- function(v, s) {
+  rowSums(matrix(v, nrow = s))
+}
+
+# Order 1 transition matrix on the words of length k built from P (rows: words
+# of length k, columns: states), with the words as row and column names
+.word_matrix <- function(P, shift, rows) {
+  nbl <- length(rows)
+  Q <- matrix(0, nbl, nbl, dimnames = list(rows, rows))
+  Q[cbind(rep(seq_len(nbl), times = ncol(P)), shift)] <- as.vector(P)
+  Q
+}
+
+# Stationary law of the words of length k for the transition matrix P
+.stationary_words <- function(P, shift, nbl) {
+  Q <- .word_matrix(P, shift, seq_len(nbl))
+  M <- t(Q) - diag(nbl)
+  M[nbl, ] <- 1
+  solve(M, c(rep(0, nbl - 1), 1))
+}
+
+# Stationary laws at the given positions: of the words of length k
+# (words = TRUE) or of the states (marginal of the last state of the word)
+.stationary_laws <- function(x, positions, words = FALSE) {
+  s <- length(x$states)
+  k <- x$order
+  nbl <- s^k
+  shift <- .shift_index(s, k)
+  last <- .last_state_index(s, k)
+  res <- matrix(NA_real_, length(positions), if (words) nbl else s)
+  j <- 0L
+  .for_positions(x, positions, function(P, p) {
+    j <<- j + 1L
+    v <- .stationary_words(matrix(P, nbl), shift, nbl)
+    res[j, ] <<- if (words) v else as.vector(rowsum(v, last, reorder = TRUE))
+  })
+  res
+}
+
+# Probabilities of the words words[i] at the positions positions[i]: the k
+# first states are drawn from the stationary law of Pi_{p/n}, the next ones
+# with the transition matrices at their positions (as word_probability)
+.word_probs_pairs <- function(x, words, positions) {
+  k <- x$order
+  states <- x$states
+  s <- length(states)
+  lett <- strsplit(words, "")
+  L <- lengths(lett)
+  if (!all(unlist(lett) %in% states)) stop("State is not in the state space")
+  if (any(positions < 0)) stop("pos < 0 does not exist")
+  if (any(positions + pmax(L - 1L, 0L) > x$length)) stop("Position outside model size")
+  prob <- numeric(length(words))
+  # blocks of pairs, to bound the memory used by the arrays
+  for (b in split(seq_along(words), ceiling(seq_along(words) / 5000))) {
+    pb <- positions[b]
+    Lb <- L[b]
+    lb <- lett[b]
+    need <- sort(unique(unlist(lapply(seq_along(b), function(i) pb[i] + seq_len(max(Lb[i], 1L)) - 1L))))
+    A <- .transition_array(x, need)
+    at <- function(p) match(p, need)
+    letter_at <- function(sel, j) match(vapply(lb[sel], `[`, "", j), states)
+    if (k == 0L) {
+      pr <- rep(1, length(b))
+      for (j in seq_len(max(Lb))) {
+        sel <- Lb >= j
+        pr[sel] <- pr[sel] * A[cbind(at(pb[sel] + j - 1L), 1L, letter_at(sel, j))]
+      }
+    } else {
+      rows <- rownames(x$matrices$Pi0)
+      up <- unique(pb)
+      shift <- .shift_index(s, k)
+      stat <- t(vapply(up, function(p) .stationary_words(matrix(A[at(p), , ], s^k), shift, s^k),
+                       numeric(s^k)))
+      stat <- matrix(stat, ncol = s^k, dimnames = list(NULL, rows))
+      si <- match(pb, up)
+      pr <- numeric(length(b))
+      long <- Lb >= k
+      first <- vapply(lb, function(l) paste(l[seq_len(min(k, length(l)))], collapse = ""), "")
+      pr[long] <- stat[cbind(si[long], match(first[long], rows))]
+      for (i in which(!long)) pr[i] <- sum(stat[si[i], substr(rows, 1, Lb[i]) == first[i]])
+      if (max(Lb) > k) for (j in (k + 1):max(Lb)) {
+        sel <- Lb >= j
+        ctx <- vapply(lb[sel], function(l) paste(l[(j - k):(j - 1)], collapse = ""), "")
+        pr[sel] <- pr[sel] * A[cbind(at(pb[sel] + j - 1L), match(ctx, rows), letter_at(sel, j))]
+      }
+    }
+    prob[b] <- pr
+  }
+  prob
+}

@@ -40,8 +40,9 @@ stationary_distributions <- function(x, start = 1, end = NULL, step = 1, output_
   states <- x$states
   positions <- seq(from=start, to=end, by=step)
 
-  stat_law <- t(vapply(positions, function(p) as.vector(getStationaryLaw(x, pos=p, all.pos=FALSE)),
-                       numeric(length(states))))
+  stat_law <- if (x$order == 0L) {
+    t(vapply(positions, function(p) as.vector(getTransitionMatrix(x, p)), numeric(length(states))))
+  } else .stationary_laws(x, positions)
   stat_law <- cbind(positions, stat_law)
   colnames(stat_law) <-  c("position",states)
 
@@ -146,8 +147,7 @@ distributions <- function(x, start = 1, end = NULL, step = 1, output_file=NULL, 
 #' @author Alexandre Seiller
 #'
 #' @return A vector of length k+1 giving the values of the availability for the period \eqn{[0 \ldots k]}
-#' @import doParallel ggplot2
-#' @importFrom parallelly availableCores
+#' @import ggplot2
 #' @importFrom Rdpack reprompt
 #' @references
 #' \insertRef{BaVe2018}{drimmR}
@@ -200,8 +200,7 @@ availability <- function(x, k1=0L,k2, upstates, output_file=NULL, plot=FALSE, nc
 #' @author Alexandre Seiller
 #'
 #' @return A vector of length k + 1 giving the values of the reliability for the period \eqn{[0 \ldots k]}
-#' @import doParallel ggplot2
-#' @importFrom parallelly availableCores
+#' @import ggplot2
 #' @importFrom Rdpack reprompt
 #' @references
 #' \insertRef{BaVe2018}{drimmR}
@@ -254,8 +253,7 @@ reliability <- function(x, k1=0L,k2, upstates, output_file=NULL, plot=FALSE, ncp
 #' @author Alexandre Seiller
 #'
 #' @return A vector of length k + 1 giving the values of the maintainability for the period \eqn{[0 \ldots k]}
-#' @import doParallel ggplot2
-#' @importFrom parallelly availableCores
+#' @import ggplot2
 #' @importFrom Rdpack reprompt
 #' @references
 #' \insertRef{BaVe2018}{drimmR}
@@ -319,8 +317,7 @@ maintainability <- function(x, k1=0L,k2, upstates, output_file=NULL, plot=FALSE,
 #' @author Alexandre Seiller
 #'
 #' @return A vector of length k + 1 giving the values of the BMP (or RG) -failure rate for the period \eqn{[0 \ldots k]}
-#' @import doParallel ggplot2
-#' @importFrom parallelly availableCores
+#' @import ggplot2
 #' @importFrom Rdpack reprompt
 #' @references
 #' \insertRef{BaVe2018}{drimmR}
@@ -393,15 +390,19 @@ failureRate <- function(x, k1=0L,k2, upstates,failure.rate=c("BMP","RG"), output
 # the transition matrix on the words of length k that generates X_{t+k-1}.
 # Returns sum(v_t), or sum(v_t * f) when f is given.
 .measure_path <- function(x, k2, W, f = NULL) {
+  rows <- names(x$init)
+  shift <- .shift_index(length(x$states), x$order)
   v <- x$init[W]
   val <- function(v) if (is.null(f)) sum(v) else sum(v * f)
   out <- numeric(k2 + 1L)
   out[1L] <- val(v)
-  for (t in seq_len(k2)) {
-    P <- .word_transition_matrix(x, t + x$order - 1L)
-    v <- as.vector(v %*% P[W, W, drop = FALSE])
-    out[t + 1L] <- val(v)
-  }
+  t <- 0L
+  .for_positions(x, seq_len(k2) + x$order - 1L, function(P, p) {
+    t <<- t + 1L
+    Q <- .word_matrix(matrix(P, length(rows)), shift, rows)
+    v <<- as.vector(v %*% Q[W, W, drop = FALSE])
+    out[t + 1L] <<- val(v)
+  })
   out
 }
 

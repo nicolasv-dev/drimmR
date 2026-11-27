@@ -14,6 +14,11 @@
 
 - `DESCRIPTION`: Geoffray Brelurut (author) and Georges Sadaka (contributor) are added to `Authors@R`; the description is rewritten.
 
+- Faster computations: the transition matrices of a range of positions are computed at once (vectorized), and the distributions, stationary laws, reliability measures, word probabilities and simulations use them. On the phage lambda (48 501 positions, order 1), `distributions()` over the whole sequence takes 0.3 s, `getStationaryLaw(all.pos = TRUE)` about 3 s instead of about 30 s, `words_probabilities()` and `word_probabilities()` are about 25 times faster and `simulate()` about 4 times faster.
+- The packages `parallel`, `parallelly`, `doParallel` and `foreach` are no longer used: the parallel computations cost more than they saved. The argument `ncpu` is kept for compatibility and has no effect.
+- `getStationaryLaw()` no longer warns about the computation time for orders > 1.
+- `fitdmm(fit.method = "mean")` uses the length of each sequence for its own estimator without changing the length of the model (the last sequence could set it).
+
 ## Bug Fixes
 
 - `getTransitionMatrix()` now always returns a stochastic matrix: negative probabilities, which can occur when `degree > 1` (negative Lagrange coefficients), are set to 0 and each row is normalized. `simulate.dmm()` uses the same normalization.

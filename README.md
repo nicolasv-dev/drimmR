@@ -45,10 +45,6 @@ dmm <- fitdmm(lambda, 1, 1, c('a','c','g','t'), init.estim = "freq", fit.method=
 simulate(dmm, model_size=100)
 ```
 
-## Parallelisation
-
-You can use multiple processors for most functions. Add `ncpu=4` to run on 4 cores. If you want R to detect the number of available cores on your system, use `ncpu=-1`.
-
 ## License
 
 GPL v3

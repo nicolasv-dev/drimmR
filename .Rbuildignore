@@ -25,3 +25,4 @@ check\.log
 ^\.git$
 ^\.gitlab-ci\.yml$
 ^Thumbs\.db$
+^cran-comments\.md$

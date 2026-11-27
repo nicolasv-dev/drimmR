@@ -32,7 +32,7 @@ Creates a drifting Markov model object \code{dmm} from parameters given by the u
 This function creates a drifting Markov model object \code{dmm} without estimation,
 starting from the points of support transition matrices and the initial law specified by the user.
 The resulting object has the same structure as the one returned by \link[drimmR]{fitdmm}, so that
-it can be used with all the functions of the package (e.g., \link[drimmR]{simulate},
+it can be used with all the functions of the package (e.g., \link[drimmR]{simulate.dmm},
 \link[drimmR]{getTransitionMatrix}, \link[drimmR]{reliability}, etc.).
 
 A polynomial drifting Markov chain of order \eqn{k}, degree \eqn{d} and length \eqn{n}
@@ -47,7 +47,9 @@ For a linear drifting Markov chain (\eqn{d = 1}), we have
 Each matrix of `matrices` has \eqn{s^k} rows (one for each word of length \eqn{k}) and
 \eqn{s} columns (one for each state). If the matrices have no row names, the rows are taken in
 the alphabetical order of the words of length \eqn{k} (as in \link[drimmR]{fitdmm}); otherwise the
-rows are reordered according to their names. The same applies to the columns and `states`.
+rows are reordered according to their names. The columns are in the order of `states` (or
+reordered according to their names). In the returned object, the states are sorted in alphabetical
+order, as in \link[drimmR]{fitdmm}.
 }
 \examples{
 states <- c("a", "c", "g", "t")
@@ -73,7 +75,7 @@ getTransitionMatrix(model, pos = 500)
 \insertRef{Ver08}{drimmR}
 }
 \seealso{
-\link[drimmR]{fitdmm}, \link[drimmR]{simulate}, \link[drimmR]{getTransitionMatrix}
+\link[drimmR]{fitdmm}, \link[drimmR]{simulate.dmm}, \link[drimmR]{getTransitionMatrix}
 }
 \author{
 Georges Sadaka

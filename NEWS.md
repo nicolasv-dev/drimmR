@@ -10,6 +10,12 @@
 - The column names of `words_probabilities()` no longer contain a trailing space (`"probability word 'cgt'"` instead of `"probability word 'cgt '"`).
 - The warning given by `fitdmm()` when negative estimated probabilities are set to 0 is clearer (number of such probabilities and their minimum, instead of "Error in model").
 - The argument `internal` of `getStationaryLaw()`, `getDistribution()` and `word_probability()` is documented as being for internal use only.
+- `getStationaryLaw(all.pos = TRUE)` gives the stationary laws at the positions 0 to n (previously 1 to n, the position 0 being omitted), and works for models of order 0 (it failed).
+
+## Bug Fixes
+
+- `plot()` failed for models of order 0.
+- The graphics of `lengthWord_probabilities()` no longer contain a spurious label (`fill = "Package :"`).
 
 ## Other Changes
 
@@ -18,7 +24,7 @@
 - `citation("drimmR")` gives the package and the two articles describing the methods (`inst/CITATION`).
 - The documentation of the data `lambda` gives its format, its source (GenBank J02459) and a reference.
 - The reference index of the pkgdown site groups the functions by task.
-- More unit tests: `fit.method = "mean"` with sequences of different lengths, the checks of `dmm()`, the default length of `simulate()`, the names of the outputs and the citation.
+- More unit tests (coverage from 74% to 88%): the estimators `"mle"`, `"prod"`, `"stationary"` and `"unif"` of the initial law, models of order 0, output files and graphics, `fit.method = "mean"` with sequences of different lengths, the checks of `dmm()`, the default length of `simulate()`, the names of the outputs and the citation.
 
 ---
 

@@ -19,7 +19,9 @@ notice): returns the stationary law of the words of length \code{order} instead 
 \item{ncpu}{Default=2. Kept for compatibility: the computation is sequential.}
 }
 \value{
-A vector or matrix of stationary law probabilities
+With \code{all.pos = FALSE}, the stationary law at position \code{pos}; with
+  \code{all.pos = TRUE}, a matrix giving the stationary law of the states at each position
+  from 0 to n (for order 0, the law of the state at each position)
 }
 \description{
 Evaluate the stationary law of the DMM at a given position or at every position

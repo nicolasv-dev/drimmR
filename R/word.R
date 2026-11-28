@@ -249,7 +249,7 @@ lengthWord_probabilities <- function(m, sequence, pos, x, output_file=NULL, plot
         geom_line() + geom_point() + theme_bw() + theme(panel.spacing.y=unit(1,"cm")) +
         guides(shape=guide_legend(title=NULL, override.aes = list(alpha = 1))) + scale_x_continuous(name= "Position",breaks = c(pos[1],pos[2])) +
         theme(axis.title.x = element_text(size=10, face="bold"), legend.title =element_text(size=10, face="bold" ), axis.text =element_text(size=10, face="bold" ),legend.text=element_text(size=10)) +
-        facet_wrap(.~word, scales = "free_y") + labs(x = "Position", y = "Probability",title=paste0("Words ending with '",x$states[o],"'"), fill="Package :") +
+        facet_wrap(.~word, scales = "free_y") + labs(x = "Position", y = "Probability",title=paste0("Words ending with '",x$states[o],"'")) +
         theme(title=element_text(size=15,face="bold"))
     }
     fig <-  append(list(fig1),fig2)

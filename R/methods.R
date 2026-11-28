@@ -152,7 +152,8 @@ plot.dmm <- function(x, what = c("transition", "stationary"), contexts = NULL,
   }
 
   values <- .transition_array(x, positions)
-  rows <- if (x$order == 0L) "" else rownames(x$matrices$Pi0)
+  # order 0: a single "context" (the law of the next state does not depend on the past)
+  rows <- if (x$order == 0L) "(none)" else rownames(x$matrices$Pi0)
   dimnames(values) <- list(NULL, rows, x$states)
   if (is.null(contexts)) {
     contexts <- utils::head(rows, 16)

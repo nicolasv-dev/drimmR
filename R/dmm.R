@@ -573,7 +573,9 @@ getTransitionMatrix.dmm <- function(x, pos) {
 #' @param ncpu Default=2. Kept for compatibility: the computation is sequential.
 #' @author Alexandre Seiller
 
-#' @return A vector or matrix of stationary law probabilities
+#' @return With \code{all.pos = FALSE}, the stationary law at position \code{pos}; with
+#'   \code{all.pos = TRUE}, a matrix giving the stationary law of the states at each position
+#'   from 0 to n (for order 0, the law of the state at each position)
 #' @importFrom Rdpack reprompt
 #' @references
 #' \insertRef{BaVe2018}{drimmR}
@@ -592,12 +594,15 @@ getStationaryLaw.dmm <- function(x, pos, all.pos=FALSE, internal=FALSE, ncpu=2){
 
   seq.from <- Vectorize(seq.default, vectorize.args = c("from"))
 
-  # Treating order 0
-  if (x$order == 0L)
+  # Treating order 0: the law of the next state does not depend on the past
+  if (x$order == 0L) {
+    if (isTRUE(all.pos)) {
+      res <- matrix(.transition_array(x, 0:x$length)[, 1, ], ncol = length(x$states),
+                    dimnames = list(paste0("pos ", 0:x$length), x$states))
+      return(res)
+    }
     return(getTransitionMatrix(x, pos))
-
-
-
+  }
 
   if(isFALSE(all.pos)){
 
@@ -631,9 +636,9 @@ getStationaryLaw.dmm <- function(x, pos, all.pos=FALSE, internal=FALSE, ncpu=2){
   }
 
   if(isTRUE(all.pos)){
-    getStationaryLaw <- .stationary_laws(x, seq_len(x$length))
+    getStationaryLaw <- .stationary_laws(x, 0:x$length)
     colnames(getStationaryLaw) <- x$states
-    rownames(getStationaryLaw) <- paste0("pos ",c(1:x$length))
+    rownames(getStationaryLaw) <- paste0("pos ", 0:x$length)
   }
 
   return(getStationaryLaw)

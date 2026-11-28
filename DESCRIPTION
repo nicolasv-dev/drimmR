@@ -41,7 +41,9 @@ Description: Estimation, simulation and exact computation of reliability
     appearance of words along a sequence are also computed. The methods are
     described in Vergne (2008) <doi:10.2202/1544-6115.1326> and Barbu and
     Vergne (2019) <doi:10.1007/s11009-018-9682-8>.
-URL: https://plmlab.math.cnrs.fr/lmrs/statistique/drimmR
+URL: https://plmlab.math.cnrs.fr/lmrs/statistique/drimmR,
+    https://github.com/nicolasv-dev/drimmR
+BugReports: https://github.com/nicolasv-dev/drimmR/issues
 License: GPL-3
 Depends: R (>= 2.10)
 Encoding: UTF-8

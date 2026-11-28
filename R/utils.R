@@ -74,7 +74,8 @@
 .correct <- function(mat, degree, states){
   d <- degree
   S <- length(states)
-  neg <- mat[mat < 0]
+  # values below 0 only by rounding errors are set to 0 without warning
+  neg <- mat[mat < -sqrt(.Machine$double.eps)]
   if (length(neg) > 0) {
     warning(sprintf(paste0("%d negative estimated probabilit%s (minimum %.4g) set to 0; ",
                            "the rows of the transition matrices were normalized"),

@@ -83,7 +83,8 @@
 #'   estimated by using the stationary law of the point of support transition
 #'   matrices of each letter. If \code{init.estim} = "unif",
 #'   then, \code{init.estim} of each letter is estimated by using \eqn{\frac{1}{s}}. Or
-#'   `init.estim`= customisable vector of length \eqn{|E|^k}. See Details for the formulas.
+#'   `init.estim`= customisable vector of length \eqn{|E|^k} (named, or in the order of the words of
+#'   length k built from `states` as given). See Details for the formulas.
 #' @param fit.method Default="sum". If \code{sequences} is a list of several character vectors,
 #'   \code{fit.method}="sum" gives the usual LSE over all the sample paths (a list of a single character
 #'   vector is its special case) and \code{fit.method}="mean" gives the mean of the estimators
@@ -136,6 +137,7 @@ fitdmm <- function(sequences, order, degree, states,  init.estim = c("mle", "fre
 
   # the rows and columns of the transition matrices follow the alphabetical
   # order of the states (the estimation below relies on it)
+  user.states <- states
   states <- sort(states)
 
   if (!all(unlist(sequences) %in% states))
@@ -290,6 +292,8 @@ fitdmm <- function(sequences, order, degree, states,  init.estim = c("mle", "fre
     if (!(all(init.estim >= 0) && all(init.estim <= 1))) {stop("Probabilities in 'init.estim' must be between [0, 1]")}
     if (abs(sum(init.estim) - 1) > sqrt(.Machine$double.eps)){ stop("The sum of 'init.estim' is not equal to one")}
       init <- init.estim
+      # without names, the law follows the words built from the user's order of the states
+      if (order > 0L && is.null(names(init))) names(init) <- .get_mers(order, user.states)
   }
 
   # initial law as a named vector, in the same order as the rows of the matrices
@@ -336,15 +340,16 @@ fitdmm <- function(sequences, order, degree, states,  init.estim = c("mle", "fre
 #' \eqn{\Pi_{\frac{t}{n}} = ( 1 - \frac{t}{n}) \Pi_0 + \frac{t}{n} \Pi_1}.
 #'
 #' Each matrix of `matrices` has \eqn{s^k} rows (one for each word of length \eqn{k}) and
-#' \eqn{s} columns (one for each state). If the matrices have no row names, the rows are taken in
-#' the alphabetical order of the words of length \eqn{k} (as in \link[drimmR]{fitdmm}); otherwise the
-#' rows are reordered according to their names. The columns are in the order of `states` (or
-#' reordered according to their names). In the returned object, the states are sorted in alphabetical
-#' order, as in \link[drimmR]{fitdmm}.
+#' \eqn{s} columns (one for each state). Without names, the columns are in the order of `states`
+#' and the rows are the words of length \eqn{k} built from `states` in this order (for
+#' \code{states = c("u", "d")} and \eqn{k = 2}: uu, ud, du, dd); with names, they are reordered
+#' according to their names. The same applies to `init`. In the returned object, the states are
+#' sorted in alphabetical order, as in \link[drimmR]{fitdmm}, and the rows of the matrices and the
+#' initial law are reordered accordingly.
 #'
 #' @param states Vector of states space of length s > 1
 #' @param init Initial law of the \eqn{k} first states: a numeric vector of length \eqn{s^k}
-#'   (named or in the alphabetical order of the words of length \eqn{k}), or "unif" for the uniform
+#'   (named, or in the order of the words of length \eqn{k} built from `states`), or "unif" for the uniform
 #'   law, or "stationary" for the stationary law of \eqn{\Pi_{\frac{k-1}{n}}}.
 #' @param matrices A list of \code{degree}+1 transition matrices of dimension \eqn{(s^k, s)}
 #'   (the points of support \eqn{\Pi_0, \ldots, \Pi_1})
@@ -451,11 +456,12 @@ dmm <- function(states, init, matrices, order, degree = length(matrices) - 1, le
       stop(paste0("The column names of 'matrices[[", i, "]]' must be the states"))
     mat <- mat[, states, drop = FALSE]
     if (order > 0L) {
-      if (!is.null(rownames(mat))) {
-        if (!setequal(rownames(mat), rows))
-          stop(paste0("The row names of 'matrices[[", i, "]]' must be the words of length order"))
-        mat <- mat[rows, , drop = FALSE]
-      }
+      # without row names, the rows follow the order of the words of length order
+      # built from the states in the order given by the user (as the columns)
+      if (is.null(rownames(mat))) rownames(mat) <- .get_mers(order, user.states)
+      if (!setequal(rownames(mat), rows))
+        stop(paste0("The row names of 'matrices[[", i, "]]' must be the words of length order"))
+      mat <- mat[rows, , drop = FALSE]
       rownames(mat) <- rows
       colnames(mat) <- states
     } else {
@@ -491,11 +497,11 @@ dmm <- function(states, init, matrices, order, degree = length(matrices) - 1, le
       stop("Probabilities in 'init' must be between [0, 1]")
     if (abs(sum(init) - 1) > sqrt(.Machine$double.eps))
       stop("The sum of 'init' is not equal to one")
-    if (!is.null(names(init))) {
-      if (!setequal(names(init), rows))
-        stop("The names of 'init' must be the words of length order")
-      init <- init[rows]
-    }
+    # without names, init follows the order of the words built from the user's states
+    if (is.null(names(init))) names(init) <- .get_mers(order, user.states)
+    if (!setequal(names(init), rows))
+      stop("The names of 'init' must be the words of length order")
+    init <- init[rows]
     names(init) <- rows
   }
 

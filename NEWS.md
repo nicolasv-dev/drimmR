@@ -7,8 +7,9 @@
 ## Changes
 
 - `simulate()` now simulates by default a complete sequence `X_0, ..., X_n` of the model, that is `model_size = n + 1` states (previously `n`).
+- `dmm()`: without names, the rows of the transition matrices and the initial law follow the order of `states` given by the user, as the columns already did (previously, the rows and the initial law were read in the alphabetical order of the states while the columns followed `states`, so that a model given with `states = c("u", "d")` was silently misread). The same rule applies to an unnamed initial law given to `fitdmm()`.
 - The column names of `words_probabilities()` no longer contain a trailing space (`"probability word 'cgt'"` instead of `"probability word 'cgt '"`).
-- The warning given by `fitdmm()` when negative estimated probabilities are set to 0 is clearer (number of such probabilities and their minimum, instead of "Error in model").
+- The warning given by `fitdmm()` when negative estimated probabilities are set to 0 is clearer (number of such probabilities and their minimum, instead of "Error in model"), and is no longer given for values that are negative only by rounding errors.
 - The argument `internal` of `getStationaryLaw()`, `getDistribution()` and `word_probability()` is documented as being for internal use only.
 - `getStationaryLaw(all.pos = TRUE)` gives the stationary laws at the positions 0 to n (previously 1 to n, the position 0 being omitted), and works for models of order 0 (it failed).
 

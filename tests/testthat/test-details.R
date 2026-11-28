@@ -40,3 +40,28 @@ test_that("names, data and citation", {
   expect_length(lambda, 48502)
   expect_length(citation("drimmR"), 3)
 })
+
+test_that("unnamed rows and initial law follow the order of the states given by the user", {
+  # states given as ("u", "d"): rows, columns and initial law in this order
+  P <- matrix(c(0.95, 0.05,
+                0.60, 0.40), 2, byrow = TRUE)
+  x <- dmm(c("u", "d"), init = c(0.9, 0.1), matrices = list(P, P), order = 1, length = 10)
+  expect_equal(x$states, c("d", "u"))
+  expect_equal(x$matrices$Pi0["u", "u"], 0.95)
+  expect_equal(x$matrices$Pi0["d", "u"], 0.60)
+  expect_equal(x$init[["u"]], 0.9)
+  # the same model given with sorted states
+  y <- dmm(c("d", "u"), init = c(0.1, 0.9),
+           matrices = rep(list(matrix(c(0.40, 0.60, 0.05, 0.95), 2, byrow = TRUE)), 2),
+           order = 1, length = 10)
+  expect_equal(x$matrices, y$matrices)
+  expect_equal(x$init, y$init)
+  # order 2: words built from ("u", "d") are uu, ud, du, dd
+  x2 <- dmm(c("u", "d"), init = c(0.4, 0.3, 0.2, 0.1),
+            matrices = list(matrix(c(0.9, 0.1), 4, 2, byrow = TRUE),
+                            matrix(c(0.9, 0.1), 4, 2, byrow = TRUE)), order = 2, length = 10)
+  expect_equal(x2$init[c("uu", "ud", "du", "dd")], c(uu = 0.4, ud = 0.3, du = 0.2, dd = 0.1))
+  # unnamed custom initial law in fitdmm
+  s <- c("u", "d", "u", "u", "d", "d", "u", "u", "u", "d")
+  expect_equal(fitdmm(s, 1, 1, c("u", "d"), init.estim = c(0.7, 0.3))$init[["u"]], 0.7)
+})

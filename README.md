@@ -17,7 +17,7 @@ of drifting Markov models. The implemented methods are described in:
 
 ## Contribute
 
-The official repository is at [PLMLab](https://plmlab.math.cnrs.fr/lmrs/statistique/drimmR/). But to help with issues and contributions, a mirror has been setup at [Github](https://github.com/corentin-dev/drimmR).
+The reference repository is at [PLMLab](https://plmlab.math.cnrs.fr/lmrs/statistique/drimmR/). It is mirrored on [GitHub](https://github.com/nicolasv-dev/drimmR), where anyone can [open an issue](https://github.com/nicolasv-dev/drimmR/issues) to report a problem, ask a question or propose a change. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Install
 

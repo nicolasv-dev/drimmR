@@ -13,5 +13,7 @@ check.*
 
 *.swp
 /docs/
-/papers/
+/papers/*
+!/papers/joss/
+!/papers/README.md
 /Meta/

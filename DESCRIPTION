@@ -1,7 +1,7 @@
 Type: Package
 Package: drimmR
 Title: Estimation, Simulation and Reliability of Drifting Markov Models
-Version: 1.1.0
+Version: 1.2.0
 Authors@R: c(person(given = "Nicolas",
                     family = "Vergne",
                     role = c("aut", "cre"),
@@ -49,7 +49,7 @@ Depends: R (>= 2.10)
 Encoding: UTF-8
 LazyData: true
 Suggests: knitr, rmarkdown, testthat (>= 3.0.0)
-Imports: seqinr, ggplot2, dplyr, Rdpack, reshape2, stats
+Imports: seqinr, ggplot2, dplyr, Rdpack, reshape2, stats, graphics, utils
 VignetteBuilder: knitr
 Config/testthat/edition: 3
 RdMacros: Rdpack

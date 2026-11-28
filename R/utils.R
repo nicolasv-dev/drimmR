@@ -379,3 +379,8 @@
   }
   prob
 }
+
+# Number of free parameters of a drifting Markov model (without the initial law)
+.nb_param <- function(x) {
+  (x$degree + 1) * length(x$states)^x$order * (length(x$states) - 1)
+}

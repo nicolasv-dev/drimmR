@@ -1,3 +1,11 @@
+# drimmR 1.2.0
+
+## New Features
+
+- Standard S3 methods for the class `dmm`: `print()` shows the characteristics of the model (order, degree, length, states, number of parameters, initial law and points of support) instead of the whole list; `summary()` adds the stationary laws of the states at the beginning, in the middle and at the end of the sequence and, for given sequences, their length, log-likelihood, AIC and BIC; `plot()` draws the transition probabilities (one panel per context) or the stationary laws along the sequence.
+
+---
+
 # drimmR 1.1.0
 
 ## New Features

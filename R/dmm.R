@@ -853,7 +853,7 @@ aic.dmm <- function(x, sequences, ncpu=2) {
   if(isFALSE(inherits(x, "dmm"))){stop("'x' parameter must be of class 'dmm'")}
 
   sequences <- .check_sequences(sequences)
-  nb.param <- (x$degree+1) * (length(x$states)^x$order) * (length(x$states) - 1)
+  nb.param <- .nb_param(x)
   lapply(loglik(x, sequences), function(ll) -2 * ll + 2 * nb.param)
 }
 
@@ -883,7 +883,7 @@ bic.dmm <- function(x, sequences, ncpu=2) {
   if(isFALSE(inherits(x, "dmm"))){stop("'x' parameter must be of class 'dmm'")}
 
   sequences <- .check_sequences(sequences)
-  nb.param <- (x$degree+1) * (length(x$states)^x$order) * (length(x$states) - 1)
+  nb.param <- .nb_param(x)
   ll <- loglik(x, sequences)
   lapply(seq_along(sequences), function(h) -2 * ll[[h]] + nb.param * log(length(sequences[[h]])))
 }

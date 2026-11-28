@@ -74,10 +74,12 @@
 .correct <- function(mat, degree, states){
   d <- degree
   S <- length(states)
-  i<-mat[mat<0]
-  if(sum(i) != 0) {
-    warning(paste0(" Negative probabilities were normalized as max(x[i,j],0)/sum(x[i,]).
-                     Error in model : ",mat[mat<0]))
+  neg <- mat[mat < 0]
+  if (length(neg) > 0) {
+    warning(sprintf(paste0("%d negative estimated probabilit%s (minimum %.4g) set to 0; ",
+                           "the rows of the transition matrices were normalized"),
+                    length(neg), if (length(neg) > 1) "ies" else "y", min(neg)),
+            call. = FALSE)
   }
 
   seq.from <- Vectorize(seq.default, vectorize.args = c("from","to"))

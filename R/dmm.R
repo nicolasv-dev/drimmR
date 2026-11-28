@@ -568,7 +568,8 @@ getTransitionMatrix.dmm <- function(x, pos) {
 #' @param x An object of class \code{dmm}
 #' @param pos A positive integer giving the position along the sequence on which the stationary law of the DMM should be computed
 #' @param all.pos `FALSE` (default, evaluation at position index) ; `TRUE` (evaluation for all position indices)
-#' @param internal `FALSE` (default) ; `TRUE` (for internal use of th initial law of \link[drimmR]{fitdmm} and word applications)
+#' @param internal `FALSE` (default). For internal use only (the value \code{TRUE} may change without
+#'   notice): returns the stationary law of the words of length \code{order} instead of that of the states
 #' @param ncpu Default=2. Kept for compatibility: the computation is sequential.
 #' @author Alexandre Seiller
 
@@ -651,7 +652,8 @@ getStationaryLaw.dmm <- function(x, pos, all.pos=FALSE, internal=FALSE, ncpu=2){
 #' @param x An object of class \code{dmm}
 #' @param pos A positive integer giving the position along the sequence on which the distribution of the DMM should be computed
 #' @param all.pos `FALSE` (default, evaluation at position index) ; `TRUE` (evaluation for all position indices)
-#' @param internal `FALSE` (default) ; `TRUE` (only the product of the transition matrices from position k to \code{pos}, without the initial law)
+#' @param internal `FALSE` (default). For internal use only (the value \code{TRUE} may change without
+#'   notice): returns only the product of the transition matrices from position k to \code{pos}
 #' @param ncpu Default=2. Kept for compatibility: the computation is sequential.
 #' @author Alexandre Seiller
 #'
@@ -898,7 +900,8 @@ bic.dmm <- function(x, sequences, ncpu=2) {
 #' @param nsim Default=1. Number of sequences to simulate
 #' @param seed (Optional) Seed of the random number generator (passed to \code{\link[base]{set.seed}})
 #' @param output_file (Optional) File containing the simulated sequence(s) in FASTA format (e.g, "C:/.../SIM.txt")
-#' @param model_size Default=\code{object$length}. Length of the simulated sequence(s), at most \code{object$length + 1}
+#' @param model_size Default=\code{object$length + 1}. Length of the simulated sequence(s), that is the
+#'   number of states \eqn{X_0, \ldots, X_n} of a complete sequence; at most \code{object$length + 1}
 #' @param ... Not used
 #' @details The \code{order} first states are drawn according to the initial law \code{object$init};
 #'   then each state is drawn conditionally on the \code{order} previous states.
@@ -935,7 +938,7 @@ simulate.dmm <- function(object, nsim = 1, seed = NULL, output_file = NULL, mode
   if (!(.is_count(nsim) && nsim >= 1)) stop("'nsim' must be a positive integer")
   if (!is.null(seed)) set.seed(seed)
 
-  if (is.null(model_size)) model_size <- object$length
+  if (is.null(model_size)) model_size <- object$length + 1L
   if (!(.is_count(model_size) && model_size >= 1)) stop("'model_size' must be a positive integer")
   if (model_size > object$length + 1) {
     stop("Simulated sequence is greater than model size")

@@ -5,3 +5,55 @@ home:
   links:
   - text: LMRS website
     href: https://lmrs.univ-rouen.fr
+
+reference:
+- title: Package
+  contents:
+  - drimmR-package
+- title: Create a model
+  desc: Specify a drifting Markov model or estimate it from sequences.
+  contents:
+  - dmm
+  - fitdmm
+- title: Display a model
+  contents:
+  - print.dmm
+  - summary.dmm
+  - plot.dmm
+- title: Goodness of fit
+  contents:
+  - loglik
+  - loglik.dmm
+  - aic
+  - aic.dmm
+  - bic
+  - bic.dmm
+- title: Transition matrices and laws
+  desc: Transition matrices, stationary laws and laws of the states along the sequence.
+  contents:
+  - getTransitionMatrix
+  - getTransitionMatrix.dmm
+  - getStationaryLaw
+  - getStationaryLaw.dmm
+  - getDistribution
+  - getDistribution.dmm
+  - stationary_distributions
+  - distributions
+- title: Word probabilities
+  contents:
+  - word_probability
+  - word_probabilities
+  - words_probabilities
+  - lengthWord_probabilities
+- title: Reliability measures
+  contents:
+  - reliability
+  - availability
+  - maintainability
+  - failureRate
+- title: Simulation
+  contents:
+  - simulate.dmm
+- title: Data
+  contents:
+  - lambda

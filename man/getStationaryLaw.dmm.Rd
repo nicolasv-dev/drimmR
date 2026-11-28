@@ -13,7 +13,8 @@
 
 \item{all.pos}{`FALSE` (default, evaluation at position index) ; `TRUE` (evaluation for all position indices)}
 
-\item{internal}{`FALSE` (default) ; `TRUE` (for internal use of th initial law of \link[drimmR]{fitdmm} and word applications)}
+\item{internal}{`FALSE` (default). For internal use only (the value \code{TRUE} may change without
+notice): returns the stationary law of the words of length \code{order} instead of that of the states}
 
 \item{ncpu}{Default=2. Kept for compatibility: the computation is sequential.}
 }

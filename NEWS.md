@@ -4,6 +4,22 @@
 
 - Standard S3 methods for the class `dmm`: `print()` shows the characteristics of the model (order, degree, length, states, number of parameters, initial law and points of support) instead of the whole list; `summary()` adds the stationary laws of the states at the beginning, in the middle and at the end of the sequence and, for given sequences, their length, log-likelihood, AIC and BIC; `plot()` draws the transition probabilities (one panel per context) or the stationary laws along the sequence.
 
+## Changes
+
+- `simulate()` now simulates by default a complete sequence `X_0, ..., X_n` of the model, that is `model_size = n + 1` states (previously `n`).
+- The column names of `words_probabilities()` no longer contain a trailing space (`"probability word 'cgt'"` instead of `"probability word 'cgt '"`).
+- The warning given by `fitdmm()` when negative estimated probabilities are set to 0 is clearer (number of such probabilities and their minimum, instead of "Error in model").
+- The argument `internal` of `getStationaryLaw()`, `getDistribution()` and `word_probability()` is documented as being for internal use only.
+
+## Other Changes
+
+- `R (>= 3.5.0)` is required (the code uses `isFALSE()`; `R (>= 2.10)` was declared).
+- The packages `dplyr` and `reshape2` are no longer used: the graphics of `words_probabilities()` and `lengthWord_probabilities()` are built with base R.
+- `citation("drimmR")` gives the package and the two articles describing the methods (`inst/CITATION`).
+- The documentation of the data `lambda` gives its format, its source (GenBank J02459) and a reference.
+- The reference index of the pkgdown site groups the functions by task.
+- More unit tests: `fit.method = "mean"` with sequences of different lengths, the checks of `dmm()`, the default length of `simulate()`, the names of the outputs and the citation.
+
 ---
 
 # drimmR 1.1.0

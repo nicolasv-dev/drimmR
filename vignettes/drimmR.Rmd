@@ -87,8 +87,8 @@ we present deals with different problems:
 
 We would like to mention that a web interface called `WebDRIMM` has been
 also developed [cf. **@web2018**] for simulating and estimating drifting
-Markov models, as well as associated reliability indicators; it is
-available at `http://bioinfo.univ-rouen.fr/WebDRIMM`\
+Markov models, as well as associated reliability indicators; its source
+code is available at <https://github.com/nicolasv-dev/webdrimm>.\
 The paper is organized as follows. Section
 [2](#section_DMM){reference-type="ref" reference="section_DMM"}
 describes the drifting Markov models used in this package, present

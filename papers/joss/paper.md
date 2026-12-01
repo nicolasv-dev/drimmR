@@ -28,7 +28,7 @@ affiliations:
    index: 2
  - name: Université Grenoble Alpes (UGA), Grenoble, France
    index: 3
-date: 28 November 2026
+date: 1 December 2026
 year: 2026
 citation_author: Barbu et al.
 journal: JOSS
@@ -51,6 +51,7 @@ Drifting Markov models are estimated by using the function `fitdmm()`, which als
 Based on a specified or estimated model (an object of class `dmm`), it is possible to:
 
 * simulate one or several sequences with the method `simulate()` (of the generic function `stats::simulate()`), the $k$ first states being drawn according to the initial law;
+* display the model with `print()`, summarize it with `summary()` (stationary laws at the beginning, in the middle and at the end of the sequence and, for given sequences, log-likelihood, AIC and BIC) and plot the transition probabilities or the stationary laws along the sequence with `plot()`;
 * compute log-likelihood, AIC and BIC criteria (methods `loglik()`, `aic()`, `bic()`);
 * evaluate the transition matrix, the stationary law and the distribution of the chain at a given position or along the whole sequence (methods `getTransitionMatrix()`, `getStationaryLaw()`, `getDistribution()`, and functions `stationary_distributions()`, `distributions()`);
 * compute the probabilities of appearance of one or several words along a sequence (functions `word_probability()`, `word_probabilities()`, `words_probabilities()`, `lengthWord_probabilities()`);
@@ -70,7 +71,7 @@ Few `R` packages have been developed to handle models of Markov, semi-Markov or 
 
 Some `R` packages are also dedicated to hidden semi-Markov models, implementing estimation and prediction methods. Among them, we can cite the `hsmm` `R` package [@Bulla:2010] and the `mhsmm` `R` package [@OConnell:2011].
 
-None of these packages deals with drifting Markov models. A web interface called `WebDRIMM` has also been developed [@WebDRIMM:2018] for simulating and estimating drifting Markov models, as well as associated reliability indicators.
+None of these packages deals with drifting Markov models. Outside `R`, the `C++` command-line software DRIMM [@DRIMM] and the web interface `WebDRIMM` [@WebDRIMM; @WebDRIMM:2018] simulate and estimate drifting Markov models and compute associated reliability indicators, but they cannot be used from `R` scripts.
 
 # Software design
 
@@ -78,14 +79,15 @@ None of these packages deals with drifting Markov models. A web interface called
 
 Three design choices keep the code short and generic. First, the transition matrix at position $t$ is always obtained from the points of support and the Lagrange polynomials, with negative entries set to 0 and rows normalized, so that the model is defined for any degree. Second, a chain of order $k$ is treated as a chain of order 1 on the words of length $k$: distributions, stationary laws and the reliability measures of @Barbu:2019 are then computed by the same matrix recursions for every order. Third, the transition matrices of a range of positions are computed at once, by one matrix product between the polynomial coefficients and the points of support; this vectorization replaced the former parallel computations and removed four dependencies, while computing, e.g., the distributions along the 48,502 positions of the `lambda` sequence in less than a second.
 
-The results are checked by unit tests against exact values obtained by enumerating all the sequences of small models, and they agree with those of the `C++` software DRIMM up to its printing precision.
+The results are checked by unit tests against exact values obtained by enumerating all the sequences of small models, and they agree with those of the `C++` software DRIMM [@DRIMM] up to its printing precision.
 
 # Example
 
-The package is installed from CRAN:
+This paper describes version 1.2.0 of `drimmR`, which adds the methods `print()`, `summary()` and `plot()` and is installed from its GitHub repository (version 1.1.0 is on CRAN); the outputs below were obtained with this version:
 
 ```r
-install.packages('drimmR')
+# install.packages("remotes")
+remotes::install_github("nicolasv-dev/drimmR")
 ```
 
 Load the library:
@@ -166,15 +168,39 @@ reliability(dmm, k1 = 0, k2 = 5, upstates = c("a", "c"))[[1]]
 
 $R(0)$ is the probability that the system starts in a working state.
 
+The fitted model is displayed with `print(dmm)`. Its summary gives the stationary laws at the beginning, in the middle and at the end of the sequence and, for the given sequences, the log-likelihood, AIC and BIC:
+
+```r
+summary(dmm, lambda)
+```
+
+```
+Drifting Markov model of order 1 and degree 1 (length n = 48501)
+States: a c g t 
+Number of parameters: 24 
+
+Stationary laws of the states:
+               a      c      g      t
+pos 0     0.2180 0.2586 0.3196 0.2038
+pos 24250 0.2540 0.2340 0.2647 0.2472
+pos 48501 0.2919 0.2105 0.2071 0.2904
+
+Goodness of fit:
+           length    loglik      AIC      BIC
+sequence 1  48502 -66482.78 133013.6 133224.5
+```
+
+`plot(dmm)` draws the transition probabilities along the sequence, one panel per starting state, and `plot(dmm, what = "stationary")` the stationary laws.
+
 The availability, maintainability and failure rates are obtained in the same way with `availability()`, `maintainability()` and `failureRate()`.
 
 # Research impact statement
 
-`drimmR` implements the drifting Markov models of @Vergne:2008 and the reliability measures of @Barbu:2019, and is the `R` counterpart of the `C++` software DRIMM and of the web interface `WebDRIMM` [@WebDRIMM:2018]. It has been available on CRAN since 2021 and was downloaded more than 17,000 times from the RStudio CRAN mirror between 2021 and November 2026. Drifting Markov models estimated with `drimmR` have been used to study the acquisition of motor skills: the narrowing of the coordination solution space during motor learning [@Komar:2023], the persistent dynamics of visual-motor skill [@Kalligeris:2024] and, more generally, the dynamics of skill acquisition [@Seifert:2025].
+`drimmR` implements the drifting Markov models of @Vergne:2008 and the reliability measures of @Barbu:2019, and is the `R` counterpart of the `C++` software DRIMM [@DRIMM] and of the web interface `WebDRIMM` [@WebDRIMM]. It has been available on CRAN since 2021 and was downloaded more than 17,000 times from the RStudio CRAN mirror between 2021 and November 2026. Drifting Markov models estimated with `drimmR` have been used to study the acquisition of motor skills: the narrowing of the coordination solution space during motor learning [@Komar:2023], the persistent dynamics of visual-motor skill [@Kalligeris:2024] and, more generally, the dynamics of skill acquisition [@Seifert:2025].
 
 # AI usage disclosure
 
-Generative AI was used for version 1.1.0 of the package and for the revision of this paper. Claude (Anthropic, model Claude Opus 5.5, used through Claude Code) helped to identify and fix bugs (initial law, order of the states, log-likelihood, distributions of order $k \geq 2$, reliability measures), to write the unit tests, to vectorize the computations, to update the vignette, and to draft the sections "Software design", "Research impact statement" and this section of the paper. Earlier versions (1.0.x) were developed without generative AI. The authors reviewed, modified and validated all AI-generated content and made the design decisions; the changes were checked with the unit tests, `R CMD check` on several platforms and a comparison with the `C++` software DRIMM.
+Generative AI was used for versions 1.1.0 and 1.2.0 of the package and for the revision of this paper. Claude (Anthropic, model Claude Opus 5.5, used through Claude Code) helped to identify and fix bugs (initial law, order of the states, log-likelihood, distributions of order $k \geq 2$, reliability measures), to write the unit tests, to vectorize the computations, to write the methods `print()`, `summary()` and `plot()`, to update the vignette, and to draft the sections "Software design", "Research impact statement" and this section of the paper. Earlier versions (1.0.x) were developed without generative AI. The authors reviewed, modified and validated all AI-generated content and made the design decisions; the changes were checked with the unit tests, `R CMD check` on several platforms and a comparison with the `C++` software DRIMM.
 
 # Acknowledgements
 

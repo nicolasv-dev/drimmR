@@ -28,7 +28,7 @@ affiliations:
    index: 2
  - name: Université Grenoble Alpes (UGA), Grenoble, France
    index: 3
-date: 1 December 2026
+date: 2 December 2026
 year: 2026
 citation_author: Barbu et al.
 journal: JOSS
@@ -83,11 +83,10 @@ The results are checked by unit tests against exact values obtained by enumerati
 
 # Example
 
-This paper describes version 1.2.0 of `drimmR`, which adds the methods `print()`, `summary()` and `plot()` and is installed from its GitHub repository (version 1.1.0 is on CRAN); the outputs below were obtained with this version:
+This paper describes version 1.2.0 of `drimmR`, which adds the methods `print()`, `summary()` and `plot()`. It is installed from CRAN:
 
 ```r
-# install.packages("remotes")
-remotes::install_github("nicolasv-dev/drimmR")
+install.packages("drimmR")
 ```
 
 Load the library:

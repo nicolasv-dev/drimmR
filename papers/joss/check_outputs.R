@@ -25,3 +25,5 @@ data(lambda, package = "drimmR")
 dmm <- fitdmm(sequences = lambda, order = 1, degree = 1, states = states,
               init.estim = "freq", fit.method = "sum")
 print(reliability(dmm, k1 = 0, k2 = 5, upstates = c("a", "c"))[[1]])
+print(dmm)
+print(summary(dmm, lambda))

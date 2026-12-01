@@ -24,6 +24,7 @@
 - The packages `dplyr` and `reshape2` are no longer used: the graphics of `words_probabilities()` and `lengthWord_probabilities()` are built with base R.
 - `citation("drimmR")` gives the package and the two articles describing the methods (`inst/CITATION`).
 - The documentation of the data `lambda` gives its format, its source (GenBank J02459) and a reference.
+- Vignette: the link to the former WebDRIMM server, which no longer exists, is replaced by the source code repository of WebDRIMM (<https://github.com/nicolasv-dev/webdrimm>).
 - The reference index of the pkgdown site groups the functions by task.
 - More unit tests (coverage from 74% to 88%): the estimators `"mle"`, `"prod"`, `"stationary"` and `"unif"` of the initial law, models of order 0, output files and graphics, `fit.method = "mean"` with sequences of different lengths, the checks of `dmm()`, the default length of `simulate()`, the names of the outputs and the citation.
 

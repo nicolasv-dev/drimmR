@@ -1,19 +1,21 @@
 ## Release summary
 
-drimmR 1.1.0 is a bug-fix and maintenance release (see NEWS.md):
+drimmR 1.2.0 comes soon after 1.1.0 (2026-11-27). We apologize for the short
+interval: the new standard S3 methods are required for the submission of an
+article describing the package to the Journal of Statistical Software, whose
+software requirements ask for print(), summary() and plot() methods for the
+classes of the package, and whose reviewers use the CRAN version.
 
-* bug fixes in `fitdmm()` (custom initial law, order of the states),
-  `loglik()`/`aic()`/`bic()`, `distributions()`/`getDistribution()` for
-  orders >= 2, and in the reliability measures (`reliability()` and
-  `maintainability()` were shifted by one position);
-* `simulate()` is now a method of `stats::simulate()`, so that loading the
-  package no longer masks `stats::simulate`;
-* new function `dmm()` to specify a model;
-* unit tests added (`tests/testthat`);
-* the computations are vectorized and the dependencies on `parallel`,
-  `parallelly`, `doParallel` and `foreach` are removed;
-* the vignette is updated; its figure, which was broken in 1.0.4, is
-  replaced by a table.
+Changes (see NEWS.md):
+
+* new S3 methods `print()`, `summary()` and `plot()` for the class `dmm`;
+* `simulate()` simulates by default a complete sequence X_0, ..., X_n;
+* `dmm()`: unnamed rows and initial law follow the order of `states`;
+* `getStationaryLaw(all.pos = TRUE)` covers the positions 0 to n and works
+  for models of order 0;
+* the packages `dplyr` and `reshape2` are no longer used; R (>= 3.5.0) is
+  required; `inst/CITATION` added;
+* more unit tests (coverage from 74% to 88%).
 
 ## Test environments
 
@@ -23,7 +25,9 @@ drimmR 1.1.0 is a bug-fix and maintenance release (see NEWS.md):
 
 ## R CMD check results
 
-0 errors | 0 warnings | 0 notes
+0 errors | 0 warnings | 1 note
+
+* "Days since last update": see the release summary above.
 
 ## Reverse dependencies
 

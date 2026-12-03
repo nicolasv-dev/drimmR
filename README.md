@@ -42,7 +42,7 @@ devtools::install_git("https://plmlab.math.cnrs.fr/lmrs/statistique/drimmR", dep
 library("drimmR")
 data(lambda, package = "drimmR")
 dmm <- fitdmm(lambda, 1, 1, c('a','c','g','t'), init.estim = "freq", fit.method="sum")
-simulate(dmm, model_size=100)
+simulate(dmm, sequence_size = 100)
 ```
 
 ## License

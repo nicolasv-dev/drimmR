@@ -911,14 +911,21 @@ bic.dmm <- function(x, sequences, ncpu=2) {
 #' @param nsim Default=1. Number of sequences to simulate
 #' @param seed (Optional) Seed of the random number generator (passed to \code{\link[base]{set.seed}})
 #' @param output_file (Optional) File containing the simulated sequence(s) in FASTA format (e.g, "C:/.../SIM.txt")
-#' @param model_size Default=\code{object$length + 1}. Length of the simulated sequence(s), that is the
-#'   number of states \eqn{X_0, \ldots, X_n} of a complete sequence; at most \code{object$length + 1}
+#' @param sequence_size Default=\code{object$length + 1}. Length of the simulated sequence(s), that is
+#'   the number of simulated states: \code{sequence_size = m + 1} gives \eqn{X_0, \ldots, X_m}. A complete
+#'   sequence \eqn{X_0, \ldots, X_n} of a model of length \eqn{n} has \eqn{n + 1} states, which is the
+#'   maximum
+#' @param model_size Deprecated: former name of \code{sequence_size}, with the same meaning
+#'   (number of simulated states, not the length \eqn{n} of the model)
 #' @param ... Not used
 #' @details The \code{order} first states are drawn according to the initial law \code{object$init};
 #'   then each state is drawn conditionally on the \code{order} previous states.
 #'
-#'   The former call \code{simulate(x, output_file, model_size)}, with positional arguments, still works
-#'   but is deprecated: name the arguments \code{output_file} and \code{model_size}.
+#'   The argument \code{model_size} is deprecated since drimmR 1.2.0.9000, because its name suggested
+#'   the length \eqn{n} of the model while it is the number of simulated states (at most \eqn{n + 1}):
+#'   use \code{sequence_size}, which has exactly the same meaning. The former call
+#'   \code{simulate(x, output_file, size)}, with positional arguments, still works but is deprecated:
+#'   name the arguments \code{output_file} and \code{sequence_size}.
 #' @author  Annthomy Gilles, Alexandre Seiller
 #' @importFrom stats simulate
 #' @export
@@ -931,34 +938,43 @@ bic.dmm <- function(x, sequences, ncpu=2) {
 #' @examples
 #' data(lambda, package = "drimmR")
 #' dmm <- fitdmm(lambda, 1, 1, c('a','c','g','t'), init.estim = "freq", fit.method="sum")
-#' simulate(dmm, model_size = 100, seed = 1)
-#' simulate(dmm, nsim = 2, model_size = 50)
+#' simulate(dmm, sequence_size = 100, seed = 1)
+#' simulate(dmm, nsim = 2, sequence_size = 50)
 
-simulate.dmm <- function(object, nsim = 1, seed = NULL, output_file = NULL, model_size = NULL, ...) {
+simulate.dmm <- function(object, nsim = 1, seed = NULL, output_file = NULL, sequence_size = NULL,
+                         model_size = NULL, ...) {
 
   if(isFALSE(inherits(object, "dmm"))){stop("'object' parameter must be of class 'dmm'")}
 
-  # former call simulate(x, output_file, model_size) with positional arguments
+  # former name of sequence_size
+  if (!is.null(model_size)) {
+    if (!is.null(sequence_size)) stop("give 'sequence_size' only ('model_size' is its deprecated name)")
+    warning("'model_size' is deprecated: use 'sequence_size' (same meaning: number of simulated states, ",
+            "at most n + 1)", call. = FALSE)
+    sequence_size <- model_size
+  }
+  # former call simulate(x, output_file, size) with positional arguments
   if (is.character(nsim) || is.null(nsim)) {
-    warning("simulate(x, output_file, model_size) is deprecated: use simulate(x, output_file = ..., model_size = ...)")
+    warning("simulate(x, output_file, size) is deprecated: use simulate(x, output_file = ..., sequence_size = ...)")
     output_file <- nsim
-    if (!is.null(seed)) model_size <- seed
+    if (!is.null(seed)) sequence_size <- seed
     nsim <- 1
     seed <- NULL
   }
   if (!(.is_count(nsim) && nsim >= 1)) stop("'nsim' must be a positive integer")
   if (!is.null(seed)) set.seed(seed)
 
-  if (is.null(model_size)) model_size <- object$length + 1L
-  if (!(.is_count(model_size) && model_size >= 1)) stop("'model_size' must be a positive integer")
-  if (model_size > object$length + 1) {
-    stop("Simulated sequence is greater than model size")
+  if (is.null(sequence_size)) sequence_size <- object$length + 1L
+  if (!(.is_count(sequence_size) && sequence_size >= 1)) stop("'sequence_size' must be a positive integer")
+  if (sequence_size > object$length + 1) {
+    stop("'sequence_size' must be at most n + 1 = ", object$length + 1,
+         " (the states X_0, ..., X_n of a model of length n)")
   }
-  if (model_size > 100000) {
-    warning("The model size is greater than 100000. The simulate function could be time consuming!")
+  if (sequence_size > 100000) {
+    warning("The sequence size is greater than 100000. The simulate function could be time consuming!")
   }
 
-  sims <- lapply(seq_len(nsim), function(i) .simulate_one(object, model_size))
+  sims <- lapply(seq_len(nsim), function(i) .simulate_one(object, sequence_size))
 
   if(!is.null(output_file)){
     seqinr::write.fasta(sequences = sims, names = paste0("simulation_", seq_len(nsim)),
@@ -969,28 +985,28 @@ simulate.dmm <- function(object, nsim = 1, seed = NULL, output_file = NULL, mode
 }
 
 
-# One sequence of length model_size simulated under the model x
-.simulate_one <- function(x, model_size) {
+# One sequence of length sequence_size simulated under the model x
+.simulate_one <- function(x, sequence_size) {
 
   states <- x$states
   order <- x$order
 
   s <- length(states)
   nbl <- s^order
-  simulated <- integer(model_size)
+  simulated <- integer(sequence_size)
 
   #  first k states : a word of length k drawn according to the initial law
   ctx <- 1L
   if (order > 0L) {
     ctx <- sample.int(nbl, 1, prob = x$init[rownames(x$matrices$Pi0)])
     first <- ((ctx - 1L) %/% s^((order - 1L):0)) %% s + 1L
-    simulated[seq_len(min(order, model_size))] <- first[seq_len(min(order, model_size))]
+    simulated[seq_len(min(order, sequence_size))] <- first[seq_len(min(order, sequence_size))]
   }
 
   #  other states : each state depends on the k previous ones (index ctx of
   #  the word of length k), so the simulation is sequential
-  if (model_size > order) {
-    idx <- seq(order + 1L, model_size)
+  if (sequence_size > order) {
+    idx <- seq(order + 1L, sequence_size)
     j <- 0L
     # X_t is simulated[t + 1], drawn with the transition matrix at position t
     .for_positions(x, idx - 1L, function(P, p) {

@@ -9,6 +9,7 @@
   nsim = 1,
   seed = NULL,
   output_file = NULL,
+  sequence_size = NULL,
   model_size = NULL,
   ...
 )
@@ -22,8 +23,13 @@
 
 \item{output_file}{(Optional) File containing the simulated sequence(s) in FASTA format (e.g, "C:/.../SIM.txt")}
 
-\item{model_size}{Default=\code{object$length + 1}. Length of the simulated sequence(s), that is the
-number of states \eqn{X_0, \ldots, X_n} of a complete sequence; at most \code{object$length + 1}}
+\item{sequence_size}{Default=\code{object$length + 1}. Length of the simulated sequence(s), that is
+the number of simulated states: \code{sequence_size = m + 1} gives \eqn{X_0, \ldots, X_m}. A complete
+sequence \eqn{X_0, \ldots, X_n} of a model of length \eqn{n} has \eqn{n + 1} states, which is the
+maximum}
+
+\item{model_size}{Deprecated: former name of \code{sequence_size}, with the same meaning
+(number of simulated states, not the length \eqn{n} of the model)}
 
 \item{...}{Not used}
 }
@@ -38,14 +44,17 @@ Simulate one or several sequences under a k-th order DMM
 The \code{order} first states are drawn according to the initial law \code{object$init};
   then each state is drawn conditionally on the \code{order} previous states.
 
-  The former call \code{simulate(x, output_file, model_size)}, with positional arguments, still works
-  but is deprecated: name the arguments \code{output_file} and \code{model_size}.
+  The argument \code{model_size} is deprecated since drimmR 1.2.0.9000, because its name suggested
+  the length \eqn{n} of the model while it is the number of simulated states (at most \eqn{n + 1}):
+  use \code{sequence_size}, which has exactly the same meaning. The former call
+  \code{simulate(x, output_file, size)}, with positional arguments, still works but is deprecated:
+  name the arguments \code{output_file} and \code{sequence_size}.
 }
 \examples{
 data(lambda, package = "drimmR")
 dmm <- fitdmm(lambda, 1, 1, c('a','c','g','t'), init.estim = "freq", fit.method="sum")
-simulate(dmm, model_size = 100, seed = 1)
-simulate(dmm, nsim = 2, model_size = 50)
+simulate(dmm, sequence_size = 100, seed = 1)
+simulate(dmm, nsim = 2, sequence_size = 50)
 }
 \references{
 \insertRef{BaVe2018}{drimmR}

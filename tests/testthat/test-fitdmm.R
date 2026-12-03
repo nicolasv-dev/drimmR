@@ -38,7 +38,7 @@ test_that("dmm keeps the user's order of unnamed rows and columns", {
 test_that("fitdmm estimates the transition matrices of a simulated model", {
   set.seed(1)
   x <- model_ab1(length = 20000)
-  s <- simulate(x, model_size = 20001)
+  s <- simulate(x, sequence_size = 20001)
   fit <- fitdmm(s, 1, 1, ab, init.estim = "freq")
   expect_equal(fit$matrices$Pi0, x$matrices$Pi0, tolerance = 0.05)
   expect_equal(fit$matrices$Pi1, x$matrices$Pi1, tolerance = 0.05)

@@ -40,7 +40,7 @@ output: rticles::joss_article
 
 This package performs estimation, simulation and reliability analysis of drifting Markov models (DMMs), a class of non-homogeneous Markov models designed for modeling the heterogeneities of sequences in a more flexible way than homogeneous Markov chains or even hidden Markov models [@Vergne:2008; @Barbu:2019]. In a drifting Markov model, the transition matrix is not constant along the sequence: it is a linear (or polynomial) function of two (or several) Markov transition matrices. For a linear drifting Markov chain of order 1 and length $n$, between the transition matrices $\Pi_0$ and $\Pi_1$, the transition matrix at position $t$ is
 
-$$\Pi_{\frac{t}{n}} = \left(1 - \frac{t}{n}\right) \Pi_0 + \frac{t}{n} \Pi_1, \qquad t = 1, \ldots, n.$$
+$$\Pi_{\frac{t}{n}} = \left(1 - \frac{t}{n}\right) \Pi_0 + \frac{t}{n} \Pi_1, \qquad t = 0, \ldots, n.$$
 
 More generally, polynomial drifting Markov chains of order $k$ and degree $d$ are considered, where the transition matrix is a combination of $d+1$ Markov transition matrices of order $k$ weighted by Lagrange polynomials. One thus obtains a "smooth" non-homogeneity, with sensibly fewer parameters than in the general non-homogeneous case. Since some Lagrange polynomials take negative values when $d > 1$, the resulting matrix may contain negative entries; these are set to 0 and each row is normalized, so that the transition matrix at any position is always a stochastic matrix.
 
@@ -71,7 +71,7 @@ Few `R` packages have been developed to handle models of Markov, semi-Markov or 
 
 Some `R` packages are also dedicated to hidden semi-Markov models, implementing estimation and prediction methods. Among them, we can cite the `hsmm` `R` package [@Bulla:2010] and the `mhsmm` `R` package [@OConnell:2011].
 
-None of these packages deals with drifting Markov models. Outside `R`, the `C++` command-line software DRIMM [@DRIMM] and the web interface `WebDRIMM` [@WebDRIMM; @WebDRIMM:2018] simulate and estimate drifting Markov models and compute associated reliability indicators, but they cannot be used from `R` scripts.
+None of these packages deals with drifting Markov models. Outside `R`, the `C++` software `drimmC` (<https://github.com/nicolasv-dev/drimmC>) and its web interface `webdrimm` (<https://github.com/nicolasv-dev/webdrimm>) simulate and estimate drifting Markov models and compute associated reliability indicators, but they cannot be used from `R` scripts.
 
 # Software design
 
@@ -79,7 +79,7 @@ None of these packages deals with drifting Markov models. Outside `R`, the `C++`
 
 Three design choices keep the code short and generic. First, the transition matrix at position $t$ is always obtained from the points of support and the Lagrange polynomials, with negative entries set to 0 and rows normalized, so that the model is defined for any degree. Second, a chain of order $k$ is treated as a chain of order 1 on the words of length $k$: distributions, stationary laws and the reliability measures of @Barbu:2019 are then computed by the same matrix recursions for every order. Third, the transition matrices of a range of positions are computed at once, by one matrix product between the polynomial coefficients and the points of support; this vectorization replaced the former parallel computations and removed four dependencies, while computing, e.g., the distributions along the 48,502 positions of the `lambda` sequence in less than a second.
 
-The results are checked by unit tests against exact values obtained by enumerating all the sequences of small models, and they agree with those of the `C++` software DRIMM [@DRIMM] up to its printing precision.
+The results are checked by unit tests against exact values obtained by enumerating all the sequences of small models, and they agree with those of `drimmC` up to its printing precision.
 
 # Example
 
@@ -96,7 +96,7 @@ library(drimmR)
 set.seed(42)
 ```
 
-Then, let us create a **dmm** object representing a linear drifting Markov chain of order 1 and length $n = 10,000$ between the transition matrices $\Pi_0$ and $\Pi_1$:
+Then, let us create a **dmm** object representing a linear drifting Markov chain of order 1 and length $n = 10{,}000$ between the transition matrices $\Pi_0$ and $\Pi_1$:
 
 ```r
 states <- c("a", "c", "g", "t") # State space
@@ -127,11 +127,11 @@ g 0.200 0.150 0.450 0.200
 t 0.250 0.100 0.100 0.550
 ```
 
-After that, we are able to simulate $H = 10$ sequences of size $10,001$ ($X_0, \ldots, X_n$):
+After that, we are able to simulate $H = 10$ complete sequences $X_0, \ldots, X_n$, that is of $n + 1 = 10{,}001$ states (the default of `simulate()`):
 
 ```r
 H <- 10
-seqs <- simulate(model, nsim = H, model_size = 10001)
+seqs <- simulate(model, nsim = H)
 ```
 
 Thanks to the `drimmR` package, we can estimate any drifting Markov model with one or several sequences:
@@ -195,16 +195,16 @@ The availability, maintainability and failure rates are obtained in the same way
 
 # Research impact statement
 
-`drimmR` implements the drifting Markov models of @Vergne:2008 and the reliability measures of @Barbu:2019, and is the `R` counterpart of the `C++` software DRIMM [@DRIMM] and of the web interface `WebDRIMM` [@WebDRIMM]. It has been available on CRAN since 2021 and was downloaded more than 17,000 times from the RStudio CRAN mirror between 2021 and November 2026. Drifting Markov models estimated with `drimmR` have been used to study the acquisition of motor skills: the narrowing of the coordination solution space during motor learning [@Komar:2023], the persistent dynamics of visual-motor skill [@Kalligeris:2024] and, more generally, the dynamics of skill acquisition [@Seifert:2025].
+`drimmR` implements the drifting Markov models of @Vergne:2008 and the reliability measures of @Barbu:2019. It has been available on CRAN since 2021 and was downloaded more than 17,000 times from the RStudio CRAN mirror between 2021 and November 2026. Drifting Markov models estimated with `drimmR` have been used to study the acquisition of motor skills: the narrowing of the coordination solution space during motor learning [@Komar:2023], the persistent dynamics of visual-motor skill [@Kalligeris:2024] and, more generally, the dynamics of skill acquisition [@Seifert:2025].
 
 # AI usage disclosure
 
-Generative AI was used for versions 1.1.0 and 1.2.0 of the package and for the revision of this paper. Claude (Anthropic, model Claude Opus 5.5, used through Claude Code) helped to identify and fix bugs (initial law, order of the states, log-likelihood, distributions of order $k \geq 2$, reliability measures), to write the unit tests, to vectorize the computations, to write the methods `print()`, `summary()` and `plot()`, to update the vignette, and to draft the sections "Software design", "Research impact statement" and this section of the paper. Earlier versions (1.0.x) were developed without generative AI. The authors reviewed, modified and validated all AI-generated content and made the design decisions; the changes were checked with the unit tests, `R CMD check` on several platforms and a comparison with the `C++` software DRIMM.
+Generative AI was used for versions 1.1.0 and 1.2.0 of the package and for the revision of this paper. Claude (Anthropic, model Claude Opus 5.5, used through Claude Code) helped to identify and fix bugs (initial law, order of the states, log-likelihood, distributions of order $k \geq 2$, reliability measures), to write the unit tests, to vectorize the computations, to write the methods `print()`, `summary()` and `plot()`, to update the vignette, and to draft the sections "Software design", "Research impact statement" and this section of the paper. Earlier versions (1.0.x) were developed without generative AI. The authors reviewed, modified and validated all AI-generated content and made the design decisions; the changes were checked with the unit tests, `R CMD check` on several platforms and a comparison with `drimmC`.
 
 # Acknowledgements
 
 We acknowledge the project AStERiCs _Apprentissage Statistique à l'Echelle pour la Représentation et la Classification non-supervisées_ (RIN project funded by the Normandy Region), DAISI on Biomedical Data Classification (co-financed by the European Union with the European Regional Development Fund (ERDF) and by the Normandy Region). We acknowledge the support of the French Agence Nationale de la Recherche (ANR), under grant ANR-21-CE40-005 (project HSMM-INCA).
 
-We also acknowledge Geoffray Brelurut, Annthomy Gilles, Arnaud Lefebvre, Corentin Lothodé and Victor Mataigne for their contributions to the first versions of the package and to the web interface `WebDRIMM` [@WebDRIMM:2018].
+We also acknowledge Geoffray Brelurut, Annthomy Gilles, Arnaud Lefebvre, Corentin Lothodé and Victor Mataigne for their contributions to the first versions of the package and to the web interface `webdrimm`.
 
 # References

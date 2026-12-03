@@ -11,24 +11,24 @@ tags:
 authors:
   - name: Vlad Stefan Barbu
     orcid: 0000-0002-0840-016X
-    affiliation: 1
+    affiliation: "1, 3"
   - name: Georges Sadaka
     orcid: 0000-0003-4708-3598
     affiliation: 1
   - name: Alexandre Seiller
     orcid: 0000-0003-1656-5746
-    affiliation: "2, 3"
+    affiliation: 2
   - name: Nicolas Vergne
     orcid: 0000-0001-5757-074X
     affiliation: 1
 affiliations:
  - name: Laboratory of Mathematics Raphaël Salem (LMRS), UMR CNRS 6085, University of Rouen Normandy, France
    index: 1
- - name: Université Clermont Auvergne (UCA), Clermont-Ferrand, France
+ - name: Laboratory of Mathematics Blaise Pascal (LMBP), UMR CNRS 6620, Université Clermont Auvergne (UCA), Clermont-Ferrand, France
    index: 2
- - name: Université Grenoble Alpes (UGA), Grenoble, France
+ - name: Centre for Demographic Research "Vladimir Trebici", "Costin C. Kiritescu" National Institute of Economic Research of Romanian Academy, Romania
    index: 3
-date: 2 December 2026
+date: 3 December 2026
 year: 2026
 citation_author: Barbu et al.
 journal: JOSS

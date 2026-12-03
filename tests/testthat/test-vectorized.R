@@ -29,7 +29,7 @@ test_that("word probabilities of order 2 models", {
 test_that("simulation of an order 2 model", {
   set.seed(2)
   x <- model_ab2(length = 40000)
-  s <- simulate(x, model_size = 40001)
+  s <- simulate(x, sequence_size = 40001)
   fit <- fitdmm(s, 2, 1, ab, init.estim = "freq")
   expect_equal(fit$matrices$Pi0, x$matrices$Pi0, tolerance = 0.06)
   expect_equal(fit$matrices$Pi1, x$matrices$Pi1, tolerance = 0.06)

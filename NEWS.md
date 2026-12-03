@@ -1,3 +1,12 @@
+# drimmR (development version)
+
+## Changes
+
+- `simulate()`: the argument giving the length of the simulated sequences is renamed `sequence_size` (number of simulated states: `sequence_size = m + 1` gives `X_0, ..., X_m`, at most `n + 1` for a model of length `n`). Its former name `model_size` suggested the length `n` of the model; it still works, with the same meaning, but gives a deprecation warning. Giving both is an error.
+- The error message of `simulate()` for a too long sequence gives the maximum `n + 1`.
+
+---
+
 # drimmR 1.2.0
 
 ## New Features

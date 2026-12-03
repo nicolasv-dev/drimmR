@@ -17,7 +17,7 @@ model <- dmm(states = states, init = init, matrices = list(Pi0, Pi1),
 print(getTransitionMatrix(model, pos = 5000))
 
 H <- 10
-seqs <- simulate(model, nsim = H, model_size = 10001)
+seqs <- simulate(model, nsim = H)
 estimate <- fitdmm(sequences = seqs, order = 1, degree = 1, states = states,
                    init.estim = "freq")
 

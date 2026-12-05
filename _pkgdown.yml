@@ -21,7 +21,9 @@ reference:
   - summary.dmm
   - plot.dmm
 - title: Goodness of fit
+  desc: Log-likelihood, AIC and BIC of sequences (methods of stats); loglik, aic and bic are deprecated.
   contents:
+  - logLik.dmm
   - loglik
   - loglik.dmm
   - aic

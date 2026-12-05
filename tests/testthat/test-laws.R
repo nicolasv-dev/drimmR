@@ -2,7 +2,7 @@ test_that("loglik is the log-probability of the sequence", {
   for (x in list(model_ab1(), model_ab2())) {
     m <- 5
     ap <- all_paths(x, m)
-    ll <- vapply(seq_len(nrow(ap$paths)), function(i) loglik(x, ap$paths[i, ])[[1]], numeric(1))
+    ll <- vapply(seq_len(nrow(ap$paths)), function(i) as.numeric(logLik(x, ap$paths[i, ])), numeric(1))
     expect_equal(exp(ll), unname(ap$prob))
     expect_equal(sum(exp(ll)), 1)
   }
@@ -11,10 +11,10 @@ test_that("loglik is the log-probability of the sequence", {
 test_that("aic and bic are computed from loglik", {
   x <- model_ab1()
   s <- c("a", "b", "b", "a", "a")
-  ll <- loglik(x, s)[[1]]
+  ll <- as.numeric(logLik(x, s))
   nb <- 2 * 2 * 1
-  expect_equal(aic(x, s)[[1]], -2 * ll + 2 * nb)
-  expect_equal(bic(x, s)[[1]], -2 * ll + nb * log(5))
+  expect_equal(AIC(x, s), -2 * ll + 2 * nb)
+  expect_equal(BIC(x, s), -2 * ll + nb * log(5))
 })
 
 test_that("getDistribution and distributions give the law of X_t", {
@@ -71,4 +71,17 @@ test_that("word probabilities", {
   expect_type(res$probability, "double")
   expect_equal(res$word, c("ab", "bb", "ba", "aa"))
   expect_equal(res$probability[1], unname(word_probability("ab", 0, x)))
+})
+
+test_that("loglik, aic and bic are deprecated but still give the same values", {
+  x <- dmm(c("u", "d"), c(0.4, 0.6), list(matrix(c(0.7, 0.4, 0.3, 0.6), 2), matrix(c(0.5, 0.2, 0.5, 0.8), 2)),
+           order = 1, length = 4)
+  s <- c("u", "d", "d", "u", "d")
+  expect_warning(l <- loglik(x, s), "deprecated")
+  expect_equal(l[[1]], as.numeric(logLik(x, s)))
+  expect_warning(a <- aic(x, s), "deprecated")
+  expect_equal(a[[1]], AIC(x, s))
+  expect_warning(b <- bic(x, s), "deprecated")
+  expect_equal(b[[1]], BIC(x, sequences = s))
+  expect_error(logLik(x), "sequences")
 })

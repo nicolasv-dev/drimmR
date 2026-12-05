@@ -71,10 +71,11 @@ summary.dmm <- function(object, sequences = NULL, ...) {
   fit <- NULL
   if (!is.null(sequences)) {
     sequences <- .check_sequences(sequences)
-    ll <- unlist(loglik(object, sequences))
+    ll <- unlist(.loglik_dmm(object, sequences))
+    np <- .nb_param(object)
     fit <- data.frame(length = lengths(sequences), loglik = ll,
-                      AIC = unlist(aic(object, sequences)),
-                      BIC = unlist(bic(object, sequences)))
+                      AIC = -2 * ll + 2 * np,
+                      BIC = -2 * ll + log(lengths(sequences)) * np)
     rownames(fit) <- if (!is.null(names(sequences))) names(sequences) else
       paste0("sequence ", seq_along(sequences))
   }

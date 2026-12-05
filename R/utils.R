@@ -71,34 +71,7 @@
 
 #  Author : Alexandre Seiller
 # Function correcting negative probabilities in transition matrix
-.correct <- function(mat, degree, states){
-  d <- degree
-  S <- length(states)
-  # values below 0 only by rounding errors are set to 0 without warning
-  neg <- mat[mat < -sqrt(.Machine$double.eps)]
-  if (length(neg) > 0) {
-    warning(sprintf(paste0("%d negative estimated probabilit%s (minimum %.4g) set to 0; ",
-                           "the rows of the transition matrices were normalized"),
-                    length(neg), if (length(neg) > 1) "ies" else "y", min(neg)),
-            call. = FALSE)
-  }
 
-  seq.from <- Vectorize(seq.default, vectorize.args = c("from","to"))
-  temp <- as.vector(seq.from(from = c(1:c(d+1)), to = length(mat), by =c(d+1)))
-  res <- pmax(mat[temp],0)
-
-  normfunc <- function(vect_tm, n) {
-    l_vect_tm = length(vect_tm)
-    i <- c(seq_len(l_vect_tm %/% n) * n, if (l_vect_tm %% n) l_vect_tm else NULL)
-    Sum <-diff(c(0L, cumsum(vect_tm)[i]))
-    return(vect_tm/rep(Sum, each=S))
-  }
-
-  mat2 <- normfunc(res, S)
-  mat2 <- mat2[order(temp)]
-
-  return(mat2)
-}
 
 
 
@@ -223,6 +196,22 @@
   if (pos > 0 & pos <= x$degree + 1) {
     return(x$matrices[[pos]])
   }
+}
+
+# Negative least squares probabilities of the support point matrices set to 0 and rows
+# normalized, with a warning
+.correct_support <- function(matrices) {
+  neg <- unlist(lapply(matrices, function(m) m[m < -sqrt(.Machine$double.eps)]))
+  if (length(neg) > 0) {
+    warning(sprintf(paste0("%d negative estimated probabilit%s (minimum %.4g) set to 0; ",
+                           "the rows of the transition matrices were normalized"),
+                    length(neg), if (length(neg) > 1) "ies" else "y", min(neg)),
+            call. = FALSE)
+  }
+  lapply(matrices, function(m) {
+    v <- pmax(m, 0)
+    v / if (is.matrix(v)) rowSums(v) else sum(v)
+  })
 }
 
 

@@ -12,6 +12,13 @@
 #'
 #' @details The \link[drimmR]{fitdmm} function creates a drifting Markov model object \code{dmm}.
 #'
+#' The least squares estimator may give negative probabilities, mainly for high orders and
+#' degrees; they are set to 0 at the support points and the rows are normalized (as the option
+#' \code{-Poly} of DRIMM), and the transition matrices between the support points are corrected
+#' in the same way when they are used. Estimators under stochasticity constraints (least squares
+#' or maximum likelihood) and with a logistic link are available in the package \pkg{gdrimmR}.
+#'
+#'
 #' Let \eqn{E={1,\ldots, s}}, s < \eqn{\infty} be random system with finite state space,
 #' with a time evolution governed by discrete-time stochastic process of values in \eqn{E}.
 #' A sequence \eqn{X_0, X_1, \ldots, X_n} with state space \eqn{E= {1, 2, \ldots, s}} is said to be a
@@ -73,8 +80,13 @@
 #' @param degree Degree of the polynomials (e.g., linear drifting if \code{degree}=1, etc.)
 #' @param states Vector of states space of length s > 1. The states are sorted in alphabetical order
 #'   in the returned object (the rows and columns of the transition matrices follow this order).
-#' @param init.estim Default="mle". Method used to estimate the initial law.
+#' @param init.estim Default="stationary". Method used to estimate the initial law, i.e., the
+#'   law of the word \eqn{X_0 \cdots X_{k-1}} of the first \eqn{k} states.
+#'   If \code{init.estim} = "stationary" (default), the initial law is the stationary law, on
+#'   the words of length \eqn{k}, of the transition matrix \eqn{\Pi_{\frac{k-1}{n}}} (at the
+#'   position of the last state of the word); it adds no parameter to the model.
 #'   If \code{init.estim} = "mle", then the classical Maximum Likelihood Estimator
+#'   (frequencies of the first words of the sequences; a Dirac mass for a single sequence)
 #'   is used, if \code{init.estim} = "freq", then, the initial distribution \code{init.estim}
 #'   is estimated by taking the frequences of the words of length k for all
 #'   sequences. If \code{init.estim} = "prod", then, \code{init.estim} is estimated by using
@@ -106,7 +118,7 @@
 #' degree <- 1
 #' fitdmm(lambda,order,degree,states, init.estim = "freq",fit.method="sum")
 
-fitdmm <- function(sequences, order, degree, states,  init.estim = c("mle", "freq", "prod", "stationary", "unif"), fit.method=c("sum", "mean"), ncpu=2){
+fitdmm <- function(sequences, order, degree, states,  init.estim = c("stationary", "mle", "freq", "prod", "unif"), fit.method=c("sum", "mean"), ncpu=2){
 
 
   # ----------------------------------------------------------- Test input parameters
@@ -203,8 +215,9 @@ fitdmm <- function(sequences, order, degree, states,  init.estim = c("mle", "fre
         M <- M + .coef_matrix(pos, degree, pCoef, model.length)
       }
       colnames(R) <- states
-      # Calculate result probabilities
-      X <- .correct(solve(M, R), degree, states)
+      # least squares solution (raw: negative values are corrected position by position
+      # when the transition matrices are used, as in DRIMM)
+      X <- as.vector(solve(M, R))
     }
     if(fit.method=="mean"){
       # mean of the solutions computed on each sequence (with its own length)
@@ -215,7 +228,7 @@ fitdmm <- function(sequences, order, degree, states,  init.estim = c("mle", "fre
         R <- .result_matrix(pos, degree, pCoef, seq.length)
         colnames(R) <- states
         M <- .coef_matrix(pos, degree, pCoef, seq.length)
-        X <- X + .correct(solve(M, R), degree, states)
+        X <- X + as.vector(solve(M, R))
       }
       X <- X / length(listS)
     }
@@ -251,6 +264,11 @@ fitdmm <- function(sequences, order, degree, states,  init.estim = c("mle", "fre
     }, colNames = states)
   }
   names(matrices) <- paste0("Pi", 0:(length(matrices) - 1))
+
+  # negative least squares probabilities at the support points are set to 0 and the rows
+  # normalized (as the option -Poly of DRIMM); the transition matrices between the support
+  # points are corrected in the same way when they are used
+  matrices <- .correct_support(matrices)
 
 
 
@@ -787,6 +805,12 @@ getDistribution.dmm <- function(x, pos, all.pos=FALSE, internal=FALSE, ncpu=2){
 #' loglik(dmm,sequence)
 
 loglik.dmm <- function(x, sequences, ncpu=2){
+  .Deprecated(msg = "loglik() is deprecated: use logLik(x, sequences) (attribute 'by.sequence' for one value per sequence)")
+  .loglik_dmm(x, sequences)
+}
+
+# log-likelihood of each sequence (list), used by logLik(), summary() and the deprecated loglik()
+.loglik_dmm <- function(x, sequences){
 
   if(isFALSE(inherits(x, "dmm"))){stop("'x' parameter must be of class 'dmm'")}
 
@@ -866,8 +890,9 @@ aic.dmm <- function(x, sequences, ncpu=2) {
   if(isFALSE(inherits(x, "dmm"))){stop("'x' parameter must be of class 'dmm'")}
 
   sequences <- .check_sequences(sequences)
+  .Deprecated(msg = "aic() is deprecated: use AIC(x, sequences)")
   nb.param <- .nb_param(x)
-  lapply(loglik(x, sequences), function(ll) -2 * ll + 2 * nb.param)
+  lapply(.loglik_dmm(x, sequences), function(ll) -2 * ll + 2 * nb.param)
 }
 
 #' Evaluate the BIC of a drifting Markov Model
@@ -896,8 +921,9 @@ bic.dmm <- function(x, sequences, ncpu=2) {
   if(isFALSE(inherits(x, "dmm"))){stop("'x' parameter must be of class 'dmm'")}
 
   sequences <- .check_sequences(sequences)
+  .Deprecated(msg = "bic() is deprecated: use BIC(x, sequences)")
   nb.param <- .nb_param(x)
-  ll <- loglik(x, sequences)
+  ll <- .loglik_dmm(x, sequences)
   lapply(seq_along(sequences), function(h) -2 * ll[[h]] + nb.param * log(length(sequences[[h]])))
 }
 

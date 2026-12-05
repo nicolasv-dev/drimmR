@@ -28,7 +28,7 @@ test_that("models of order 0", {
   # probabilities of all the sequences X_0, ..., X_6
   paths <- as.matrix(expand.grid(rep(list(ab), 7), stringsAsFactors = FALSE))
   exact <- apply(paths, 1, function(p) prod(vapply(0:6, function(t) P(t)[[p[t + 1]]], 0)))
-  ll <- vapply(seq_len(nrow(paths)), function(i) loglik(z, paths[i, ])[[1]], 0)
+  ll <- vapply(seq_len(nrow(paths)), function(i) as.numeric(logLik(z, paths[i, ])), 0)
   expect_equal(exp(ll), unname(exact))
   expect_equal(sum(exact), 1)
 

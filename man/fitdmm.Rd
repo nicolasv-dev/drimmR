@@ -9,7 +9,7 @@ fitdmm(
   order,
   degree,
   states,
-  init.estim = c("mle", "freq", "prod", "stationary", "unif"),
+  init.estim = c("stationary", "mle", "freq", "prod", "unif"),
   fit.method = c("sum", "mean"),
   ncpu = 2
 )
@@ -24,8 +24,13 @@ fitdmm(
 \item{states}{Vector of states space of length s > 1. The states are sorted in alphabetical order
 in the returned object (the rows and columns of the transition matrices follow this order).}
 
-\item{init.estim}{Default="mle". Method used to estimate the initial law.
+\item{init.estim}{Default="stationary". Method used to estimate the initial law, i.e., the
+law of the word \eqn{X_0 \cdots X_{k-1}} of the first \eqn{k} states.
+If \code{init.estim} = "stationary" (default), the initial law is the stationary law, on
+the words of length \eqn{k}, of the transition matrix \eqn{\Pi_{\frac{k-1}{n}}} (at the
+position of the last state of the word); it adds no parameter to the model.
 If \code{init.estim} = "mle", then the classical Maximum Likelihood Estimator
+(frequencies of the first words of the sequences; a Dirac mass for a single sequence)
 is used, if \code{init.estim} = "freq", then, the initial distribution \code{init.estim}
 is estimated by taking the frequences of the words of length k for all
 sequences. If \code{init.estim} = "prod", then, \code{init.estim} is estimated by using
@@ -53,6 +58,13 @@ Estimation of d+1 points of support transition matrices and \eqn{|E|^{k}} initia
 }
 \details{
 The \link[drimmR]{fitdmm} function creates a drifting Markov model object \code{dmm}.
+
+The least squares estimator may give negative probabilities, mainly for high orders and
+degrees; they are set to 0 at the support points and the rows are normalized (as the option
+\code{-Poly} of DRIMM), and the transition matrices between the support points are corrected
+in the same way when they are used. Estimators under stochasticity constraints (least squares
+or maximum likelihood) and with a logistic link are available in the package \pkg{gdrimmR}.
+
 
 Let \eqn{E={1,\ldots, s}}, s < \eqn{\infty} be random system with finite state space,
 with a time evolution governed by discrete-time stochastic process of values in \eqn{E}.

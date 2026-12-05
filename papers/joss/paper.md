@@ -46,13 +46,13 @@ More generally, polynomial drifting Markov chains of order $k$ and degree $d$ ar
 
 Drifting Markov models are specified by using the function `dmm()`, starting from the $d+1$ transition matrices (points of support), the initial law of the $k$ first states, the order, the degree and the length of the chain. This function returns an object of S3 class `dmm`.
 
-Drifting Markov models are estimated by using the function `fitdmm()`, which also returns an object of S3 class `dmm`. The estimation can be done on the basis of one or several sample paths, complete or incomplete, coming from drifting Markov chains of the same length or of different lengths. Several methods are proposed to estimate the initial law (`"mle"`, `"freq"`, `"prod"`, `"stationary"`, `"unif"`), which can also be given by the user.
+Drifting Markov models are estimated by using the function `fitdmm()`, which also returns an object of S3 class `dmm`. The estimation can be done on the basis of one or several sample paths, complete or incomplete, coming from drifting Markov chains of the same length or of different lengths. Several methods are proposed to estimate the initial law, i.e., the law of the first $k$ states (`"stationary"`, the default, `"mle"`, `"freq"`, `"prod"`, `"unif"`), which can also be given by the user.
 
 Based on a specified or estimated model (an object of class `dmm`), it is possible to:
 
 * simulate one or several sequences with the method `simulate()` (of the generic function `stats::simulate()`), the $k$ first states being drawn according to the initial law;
 * display the model with `print()`, summarize it with `summary()` (stationary laws at the beginning, in the middle and at the end of the sequence and, for given sequences, log-likelihood, AIC and BIC) and plot the transition probabilities or the stationary laws along the sequence with `plot()`;
-* compute log-likelihood, AIC and BIC criteria (methods `loglik()`, `aic()`, `bic()`);
+* compute the log-likelihood, AIC and BIC of any sequences under the model (methods `logLik()`, `AIC()`, `BIC()` of the `stats` package);
 * evaluate the transition matrix, the stationary law and the distribution of the chain at a given position or along the whole sequence (methods `getTransitionMatrix()`, `getStationaryLaw()`, `getDistribution()`, and functions `stationary_distributions()`, `distributions()`);
 * compute the probabilities of appearance of one or several words along a sequence (functions `word_probability()`, `word_probabilities()`, `words_probabilities()`, `lengthWord_probabilities()`);
 * compute exact reliability, availability, maintainability and failure rates (BMP-failure rate and RG-failure rate [@Roy:1992]) (functions `reliability()`, `availability()`, `maintainability()`, `failureRate()`).

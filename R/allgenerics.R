@@ -1,7 +1,7 @@
 #' Log-likelihood of the drifting Markov Model
 #'
-#' @description Generic function computing the log-likelihood of the model \code{x},
-#'   with the list of sequences \code{sequences}.
+#' @description Deprecated: use \code{\link[=logLik.dmm]{logLik}(x, sequences)}. Generic function
+#'   computing the log-likelihood of the model \code{x}, with the list of sequences \code{sequences}.
 #'
 #' @param x An object for which the log-likelihood of the DMM can be computed.
 #' @param sequences A vector of character or list of vectors representing the sequences for which the
@@ -26,8 +26,9 @@ loglik <- function(x, sequences, ncpu=2) {
 
 #' Akaike Information Criterion (AIC)
 #'
-#' @description Generic function computing the Akaike Information Criterion of
-#'   the model \code{x}, with the list of sequences \code{sequences}.
+#' @description Deprecated: use \code{\link[=logLik.dmm]{AIC}(x, sequences)}. Generic function
+#'   computing the Akaike Information Criterion of the model \code{x}, with the list of sequences
+#'   \code{sequences}.
 #'
 #' @param x An object for which the log-likelihood of the DMM can be computed.
 #' @param sequences A vector of characters or a list of vector of characters representing the sequences for which the AIC will be computed based on \code{x}.
@@ -49,8 +50,9 @@ aic <- function(x, sequences, ncpu=2) {
 
 #' Bayesian Information Criterion (BIC)
 #'
-#' @description Generic function computing the Bayesian Information Criterion
-#'   of the model \code{x}, with the list of sequences \code{sequences}.
+#' @description Deprecated: use \code{\link[=logLik.dmm]{BIC}(x, sequences)}. Generic function
+#'   computing the Bayesian Information Criterion of the model \code{x}, with the list of sequences
+#'   \code{sequences}.
 #'
 #' @param x An object for which the log-likelihood of the DMM can be computed.
 #' @param sequences A list of vectors representing the sequences for which the BIC will be computed based on \code{x}.

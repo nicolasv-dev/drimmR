@@ -27,8 +27,8 @@ test_that("simulate gives a complete sequence X_0, ..., X_n by default", {
 })
 
 test_that("negative estimated probabilities give a clear warning", {
-  neg <- matrix(c(1.2, -0.2, -0.2, 1.2), 2)
-  expect_warning(drimmR:::.correct(neg, 1, c("a", "b")),
+  neg <- list(Pi0 = matrix(c(1.2, -0.2, -0.2, 1.2), 2), Pi1 = diag(2))
+  expect_warning(drimmR:::.correct_support(neg),
                  "2 negative estimated probabilities \\(minimum -0.2\\) set to 0")
 })
 
@@ -64,4 +64,20 @@ test_that("unnamed rows and initial law follow the order of the states given by 
   # unnamed custom initial law in fitdmm
   s <- c("u", "d", "u", "u", "d", "d", "u", "u", "u", "d")
   expect_equal(fitdmm(s, 1, 1, c("u", "d"), init.estim = c(0.7, 0.3))$init[["u"]], 0.7)
+})
+
+test_that("negative least squares probabilities: support point matrices corrected (DRIMM -Poly)", {
+  data(lambda, package = "drimmR")
+  dna <- c("a", "c", "g", "t")
+  x <- lambda[1:3001]
+  expect_warning(m <- fitdmm(x, 2, 3, dna), "negative")
+  for (M in m$matrices) {
+    expect_true(all(M >= 0))
+    expect_equal(unname(rowSums(M)), rep(1, nrow(M)))
+  }
+  ## same log-likelihood as DRIMM 2.8 -Poly (initial law included)
+  expect_equal(as.numeric(logLik(m, x)), -3904.061292, tolerance = 1e-9)
+  ## the model is reproduced by its support point matrices
+  r <- dmm(dna, m$init, m$matrices, order = 2, degree = 3, length = m$length)
+  expect_equal(as.numeric(logLik(r, x)), as.numeric(logLik(m, x)))
 })

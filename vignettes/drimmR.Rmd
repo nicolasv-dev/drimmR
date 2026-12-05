@@ -301,7 +301,7 @@ sections.
 |:-----|:----------|:-------|
 | Create a model | `fitdmm()`, `dmm()` | an object of class `dmm` |
 | Display a model | `print()`, `summary()`, `plot()` | characteristics, stationary laws, goodness of fit, curves of the transition probabilities |
-| Goodness of fit | `loglik()`, `aic()`, `bic()` | log-likelihood, AIC, BIC of sequences |
+| Goodness of fit | `logLik()`, `AIC()`, `BIC()` | log-likelihood, AIC, BIC of sequences |
 | Transition matrices and laws | `getTransitionMatrix()`, `getDistribution()`, `getStationaryLaw()`, `distributions()`, `stationary_distributions()` | matrix at a position; distributions and stationary laws at one or all positions |
 | Words | `word_probability()`, `word_probabilities()`, `words_probabilities()`, `lengthWord_probabilities()` | probabilities of appearance of words along the sequence |
 | Reliability | `reliability()`, `availability()`, `maintainability()`, `failureRate()` | values over the period $[k_1, k_2]$, optionally plotted |
@@ -330,9 +330,11 @@ The different **arguments** of this function are:
 -   `states`: Vector of states space of length s \> 1 (the states are
     sorted in alphabetical order in the estimated model)
 
--   `init.estim`: Method used to estimate the initial law: "mle"
-    (default), "freq", "prod", "stationary", "unif", or a numeric
-    vector giving the initial law of the words of length `order`
+-   `init.estim`: Method used to estimate the initial law, i.e., the law
+    of the word $X_0 \cdots X_{k-1}$: "stationary" (default, stationary law
+    of $\Pi_{\frac{k-1}{n}}$ on the words of length `order`), "mle", "freq",
+    "prod", "unif", or a numeric vector giving the initial law of the words
+    of length `order`
 
 -   `fit.method`: "sum" (default, least squares estimator over all the
     sequences) or "mean" (mean of the estimators computed on each
@@ -370,16 +372,18 @@ AIC and BIC information criteria, the stationary distribution on an
 entire sequence or only on a part of it, the distribution of the chain
 on the entire sequence or only on a part of it.
 
-The functions `loglik`, `aic` and `bic` have the following
-**arguments**:
+The log-likelihood, AIC and BIC are given by the methods `logLik`, `AIC`
+and `BIC` of the package **stats** (as in **smmR**), whose **arguments** are:
 
--   `x`: Object of class `dmm`
+-   `object`: Object of class `dmm`
 
--   `sequences`: A list of character vector(s) representing one
-    (several) sequence(s)
+-   `sequences`: A character vector or a list of character vectors
+    representing one (several) sequence(s): the training sequences or
+    any other ones
 
-They return the numerical values of the log-likelihood, the AIC, the BIC
-of the sequence, respectively. The log-likelihood of a sequence
+They return the log-likelihood (summed over the sequences, with one
+value per sequence in the attribute `by.sequence`), the AIC and the BIC.
+The former functions `loglik`, `aic` and `bic` are deprecated. The log-likelihood of a sequence
 $X_0, \ldots, X_{L-1}$ is
 $\log \mu(X_0 \ldots X_{k-1}) + \sum_{t=k}^{L-1} \log \Pi_{\frac{t}{n}}(X_{t-k} \ldots X_{t-1}, X_t)$,
 where $\mu$ is the initial law of the model.
@@ -390,11 +394,11 @@ data(lambda, package = "drimmR")
 sequence <- c("a","g","g","t","c","g","a","t","a","a","a")
 dmm <-fitdmm(lambda, 1, 1, c('a','c','g','t'), init.estim = "freq")
 
-loglik(dmm, sequence)
+logLik(dmm, sequence)
 
-aic(dmm, sequence)
+AIC(dmm, sequence)
 
-bic(dmm, sequence)
+BIC(dmm, sequence)
 ```
 
 The function `getTransitionMatrix` evaluates the transition matrix at a

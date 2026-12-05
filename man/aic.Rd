@@ -17,8 +17,9 @@ aic(x, sequences, ncpu = 2)
 A list of AIC (numeric)
 }
 \description{
-Generic function computing the Akaike Information Criterion of
-  the model \code{x}, with the list of sequences \code{sequences}.
+Deprecated: use \code{\link[=logLik.dmm]{AIC}(x, sequences)}. Generic function
+  computing the Akaike Information Criterion of the model \code{x}, with the list of sequences
+  \code{sequences}.
 }
 \references{
 \insertRef{BaVe2018}{drimmR}

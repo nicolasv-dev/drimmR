@@ -18,8 +18,8 @@ log-likelihood of the model must be computed.}
 A list of loglikelihood (numeric)
 }
 \description{
-Generic function computing the log-likelihood of the model \code{x},
-  with the list of sequences \code{sequences}.
+Deprecated: use \code{\link[=logLik.dmm]{logLik}(x, sequences)}. Generic function
+  computing the log-likelihood of the model \code{x}, with the list of sequences \code{sequences}.
 }
 \references{
 \insertRef{BaVe2018}{drimmR}

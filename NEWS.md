@@ -2,6 +2,8 @@
 
 ## Changes
 
+- `fitdmm()`: the default initial law is now `init.estim = "stationary"`, the stationary law of `Pi_{(k-1)/n}` on the words of length `k` (previously `"mle"`, which is a Dirac mass on the first word for a single sequence). The log-likelihood (`loglik()`, `aic()`, `bic()`) contains the log probability of the first word under the initial law, so that its values change slightly for models fitted with the default; use `init.estim = "mle"` to recover the previous behaviour. The parameters of the initial law are not counted in the number of parameters (with `"stationary"`, there are none).
+- Log-likelihood and information criteria through the generic functions of `stats`, as in `smmR`: `logLik(x, sequences)` (summed over the sequences, one value per sequence in the attribute `by.sequence`), `AIC(x, sequences)`, `BIC(x, sequences)`. The functions `loglik()`, `aic()` and `bic()` are deprecated (they still work, with a warning); their names were also those of other packages for drifting Markov models, which masked each other.
 - `simulate()`: the argument giving the length of the simulated sequences is renamed `sequence_size` (number of simulated states: `sequence_size = m + 1` gives `X_0, ..., X_m`, at most `n + 1` for a model of length `n`). Its former name `model_size` suggested the length `n` of the model; it still works, with the same meaning, but gives a deprecation warning. Giving both is an error.
 - The error message of `simulate()` for a too long sequence gives the maximum `n + 1`.
 

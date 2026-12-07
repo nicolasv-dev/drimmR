@@ -320,9 +320,33 @@
   res
 }
 
-# Probabilities of the words words[i] at the positions positions[i]: the k
-# first states are drawn from the stationary law of Pi_{p/n}, the next ones
-# with the transition matrices at their positions (as word_probability)
+# Exact laws of the words of length k (contexts) (X_{T-k+1}, ..., X_T) at the
+# positions T (k - 1 <= T <= n): the law x$init of X_0 ... X_{k-1} is propagated
+# with the transition matrices Pi_{t/n}, t = k .. max(T). Rows: positions T,
+# columns: words of length k (in the order of the rows of the matrices).
+.context_laws <- function(x, Tpos) {
+  s <- length(x$states)
+  k <- x$order
+  nbl <- s^k
+  Tpos <- sort(unique(Tpos))
+  res <- matrix(NA_real_, length(Tpos), nbl)
+  v <- as.vector(x$init)
+  if (Tpos[1] == k - 1L) res[1, ] <- v
+  if (max(Tpos) >= k) {
+    shift <- .shift_index(s, k)
+    .for_positions(x, k:max(Tpos), function(P, p) {
+      v <<- .word_step(v, matrix(P, nbl), shift)
+      j <- match(p, Tpos)
+      if (!is.na(j)) res[j, ] <<- v
+    })
+  }
+  list(T = Tpos, law = res)
+}
+
+# Exact probabilities of the words words[i] at the positions positions[i]:
+# P(X_p ... X_{p+m-1} = w), the law of the context being propagated from the
+# initial law x$init (drimmR 1.2.0.9000; 1.2.0 used the stationary law of
+# Pi_{p/n} for the k first states of the word, an approximation)
 .word_probs_pairs <- function(x, words, positions) {
   k <- x$order
   states <- x$states
@@ -333,6 +357,15 @@
   if (any(positions < 0)) stop("pos < 0 does not exist")
   if (any(positions + pmax(L - 1L, 0L) > x$length)) stop("Position outside model size")
   prob <- numeric(length(words))
+  if (k > 0L) {
+    rows <- rownames(x$matrices$Pi0)
+    long <- L >= k
+    # position of the context window: ending at the k-th letter of the word (long
+    # words), at its last letter, or X_0 ... X_{k-1} for a short word inside it
+    Tw <- ifelse(long, positions + k - 1L, pmax(positions + L - 1L, k - 1L))
+    cl <- .context_laws(x, Tw)
+    ti <- match(Tw, cl$T)
+  }
   # blocks of pairs, to bound the memory used by the arrays
   for (b in split(seq_along(words), ceiling(seq_along(words) / 5000))) {
     pb <- positions[b]
@@ -349,18 +382,21 @@
         pr[sel] <- pr[sel] * A[cbind(at(pb[sel] + j - 1L), 1L, letter_at(sel, j))]
       }
     } else {
-      rows <- rownames(x$matrices$Pi0)
-      up <- unique(pb)
-      shift <- .shift_index(s, k)
-      stat <- t(vapply(up, function(p) .stationary_words(matrix(A[at(p), , ], s^k), shift, s^k),
-                       numeric(s^k)))
-      stat <- matrix(stat, ncol = s^k, dimnames = list(NULL, rows))
-      si <- match(pb, up)
       pr <- numeric(length(b))
-      long <- Lb >= k
+      lg <- long[b]
+      tb <- ti[b]
       first <- vapply(lb, function(l) paste(l[seq_len(min(k, length(l)))], collapse = ""), "")
-      pr[long] <- stat[cbind(si[long], match(first[long], rows))]
-      for (i in which(!long)) pr[i] <- sum(stat[si[i], substr(rows, 1, Lb[i]) == first[i]])
+      pr[lg] <- cl$law[cbind(tb[lg], match(first[lg], rows))]
+      for (i in which(!lg)) {
+        if (pb[i] + Lb[i] - 1L >= k - 1L) {
+          # window ending with the word
+          sel <- substr(rows, k - Lb[i] + 1L, k) == first[i]
+        } else {
+          # word inside X_0 ... X_{k-1}, at offset pb[i]
+          sel <- substr(rows, pb[i] + 1L, pb[i] + Lb[i]) == first[i]
+        }
+        pr[i] <- sum(cl$law[tb[i], sel])
+      }
       if (max(Lb) > k) for (j in (k + 1):max(Lb)) {
         sel <- Lb >= j
         ctx <- vapply(lb[sel], function(l) paste(l[(j - k):(j - 1)], collapse = ""), "")

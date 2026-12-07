@@ -1,9 +1,14 @@
 #' Probability of a word at a position t of a DMM
 #'
 #' @param word A subsequence (string of characters)
-#' @param pos A position (numeric): the word starts at \eqn{X_{pos}}, the first \eqn{k} states being
-#'   drawn from the stationary law of \eqn{\Pi_{\frac{pos}{n}}} and the next ones with the transition matrices
-#'   at their positions
+#' @param pos A position (numeric): the word starts at \eqn{X_{pos}}
+#' @details The probability \eqn{P(X_{pos} \ldots X_{pos+m-1} = w)} is exact: the law of the
+#'   \eqn{k} states preceding the word is obtained by propagating the initial law \code{x$init}
+#'   with the transition matrices from the beginning of the sequence (as \code{getDistribution});
+#'   the sum of the probabilities of a word over the positions is the expected number of its
+#'   occurrences. Up to version 1.2.0, the \eqn{k} first states of the word were drawn from
+#'   the stationary law of \eqn{\Pi_{\frac{pos}{n}}} (an approximation, accurate when the drift
+#'   is slow).
 #' @param x An object of class \code{dmm}
 #' @param output_file (Optional) A file containing the probability (e.g,"C:/.../PROB.txt")
 #' @param internal \code{FALSE} (default). For internal use only: with \code{TRUE}, the result is not

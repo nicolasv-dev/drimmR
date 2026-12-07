@@ -9,9 +9,7 @@ word_probability(word, pos, x, output_file = NULL, internal = FALSE, ncpu = 2)
 \arguments{
 \item{word}{A subsequence (string of characters)}
 
-\item{pos}{A position (numeric): the word starts at \eqn{X_{pos}}, the first \eqn{k} states being
-drawn from the stationary law of \eqn{\Pi_{\frac{pos}{n}}} and the next ones with the transition matrices
-at their positions}
+\item{pos}{A position (numeric): the word starts at \eqn{X_{pos}}}
 
 \item{x}{An object of class \code{dmm}}
 
@@ -27,6 +25,15 @@ A numeric, probability of \code{word}
 }
 \description{
 Probability of a word at a position t of a DMM
+}
+\details{
+The probability \eqn{P(X_{pos} \ldots X_{pos+m-1} = w)} is exact: the law of the
+  \eqn{k} states preceding the word is obtained by propagating the initial law \code{x$init}
+  with the transition matrices from the beginning of the sequence (as \code{getDistribution});
+  the sum of the probabilities of a word over the positions is the expected number of its
+  occurrences. Up to version 1.2.0, the \eqn{k} first states of the word were drawn from
+  the stationary law of \eqn{\Pi_{\frac{pos}{n}}} (an approximation, accurate when the drift
+  is slow).
 }
 \examples{
 data(lambda, package = "drimmR")

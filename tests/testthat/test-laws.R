@@ -59,12 +59,24 @@ test_that("reliability, availability, maintainability and failure rates", {
   }
 })
 
-test_that("word probabilities", {
+test_that("word probabilities are exact", {
+  # P(word at p), computed by enumerating all the sequences, for words longer and
+  # shorter than the order; their sum over the positions is E(number of occurrences)
+  for (x in list(model_ab1(length = 6), model_ab2(length = 6))) {
+    m <- x$length
+    ap <- all_paths(x, m)
+    seqs <- apply(ap$paths, 1, paste, collapse = "")
+    for (w in c("a", "ab", "aba", "bbab")) {
+      h <- nchar(w)
+      exact <- vapply(0:(m + 1 - h), function(p) sum(ap$prob[substr(seqs, p + 1, p + h) == w]), numeric(1))
+      got <- words_probabilities(w, c(0, m + 1 - h), x)[[1]][, 2]
+      if (m + 1 - h == 0) got <- unname(word_probability(w, 0, x))
+      expect_equal(got, exact)
+    }
+  }
   x <- model_ab1(length = 10)
-  # P(word "ab" at 3) = stationary law of Pi_3 at "a" times Pi_4(a, b)
-  st <- getStationaryLaw(x, 3, internal = TRUE)
   expect_equal(unname(word_probability("ab", 3, x)),
-               unname(st[1] * getTransitionMatrix(x, 4)["a", "b"]))
+               unname(getDistribution(x, pos = 3)[1, "a"] * getTransitionMatrix(x, 4)["a", "b"]))
   s <- c("a", "b", "b", "a", "a", "b")
   res <- lengthWord_probabilities(2, s, c(1, 4), x)[[1]]
   expect_type(res$position, "integer")

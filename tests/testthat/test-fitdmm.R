@@ -43,3 +43,27 @@ test_that("fitdmm estimates the transition matrices of a simulated model", {
   expect_equal(fit$matrices$Pi0, x$matrices$Pi0, tolerance = 0.05)
   expect_equal(fit$matrices$Pi1, x$matrices$Pi1, tolerance = 0.05)
 })
+
+test_that("positions = 'relative' with fit.method = 'sum'", {
+  data(lambda, package = "drimmR")
+  dna <- c("a", "c", "g", "t")
+  s1 <- lambda[1:1501]; s2 <- lambda[3001:3801]
+  a <- fitdmm(list(s1, s2), 1, 2, dna, init.estim = "freq")
+  expect_equal(a$positions, "absolute")
+  r <- fitdmm(list(s1, s2), 1, 2, dna, init.estim = "freq", positions = "relative")
+  expect_equal(r$positions, "relative")
+  expect_false(isTRUE(all.equal(a$matrices, r$matrices)))
+  # sequences of the same length: relative = absolute
+  expect_equal(fitdmm(list(s2, s2), 1, 2, dna, positions = "relative")$matrices,
+               fitdmm(list(s2, s2), 1, 2, dna)$matrices)
+  # with relative positions, the log-likelihood of each sequence uses its own length
+  ll <- attr(logLik(r, list(s1, s2)), "by.sequence")
+  r1 <- r; r1$positions <- NULL; r1$length <- 1500L
+  r2 <- r; r2$positions <- NULL; r2$length <- 800L
+  expect_equal(unname(ll), c(as.numeric(logLik(r1, list(s1))), as.numeric(logLik(r2, list(s2)))))
+  # "mean" has relative positions; "mean" with absolute positions is an error
+  expect_equal(fitdmm(list(s1, s2), 1, 1, dna, fit.method = "mean")$positions, "relative")
+  expect_error(fitdmm(list(s1, s2), 1, 1, dna, fit.method = "mean", positions = "absolute"),
+               "relative")
+  expect_error(fitdmm(list(s1, s2), 1, 1, dna, positions = "x"))
+})

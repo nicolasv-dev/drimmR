@@ -11,7 +11,8 @@ fitdmm(
   states,
   init.estim = c("stationary", "mle", "freq", "prod", "unif"),
   fit.method = c("sum", "mean"),
-  ncpu = 2
+  ncpu = 2,
+  positions = NULL
 )
 }
 \arguments{
@@ -48,6 +49,18 @@ vector is its special case) and \code{fit.method}="mean" gives the mean of the e
 computed on each sequence.}
 
 \item{ncpu}{Default=2. Kept for compatibility: the estimation is sequential.}
+
+\item{positions}{Default=\code{NULL}, that is \code{"absolute"} for \code{fit.method}="sum" and
+\code{"relative"} for \code{fit.method}="mean" (the only possible value in this case). With
+\code{"absolute"} positions, the sample paths are aligned on their first state and the
+positions are normalized by the length \eqn{n} of the model (the length of the longest
+sample path minus one): a sample path shorter than the longest one only informs the beginning
+of the drift. With \code{"relative"} positions, each sample path \eqn{h} is normalized by its
+own length (position \eqn{t/n_h}), so that the beginning and the end of all the sample paths
+correspond to the same matrices; the positions need not coincide between sample paths.
+\code{fit.method}="sum" with \code{positions}="relative" estimates the model of
+\code{fit.method}="mean" from all the sample paths at once, which also works for short sample
+paths. With relative positions, the log-likelihood of a sample path uses its own length.}
 }
 \value{
 An object of class \code{dmm}

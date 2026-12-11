@@ -101,6 +101,17 @@
 #'   \code{fit.method}="sum" gives the usual LSE over all the sample paths (a list of a single character
 #'   vector is its special case) and \code{fit.method}="mean" gives the mean of the estimators
 #'   computed on each sequence.
+#' @param positions Default=\code{NULL}, that is \code{"absolute"} for \code{fit.method}="sum" and
+#'   \code{"relative"} for \code{fit.method}="mean" (the only possible value in this case). With
+#'   \code{"absolute"} positions, the sample paths are aligned on their first state and the
+#'   positions are normalized by the length \eqn{n} of the model (the length of the longest
+#'   sample path minus one): a sample path shorter than the longest one only informs the beginning
+#'   of the drift. With \code{"relative"} positions, each sample path \eqn{h} is normalized by its
+#'   own length (position \eqn{t/n_h}), so that the beginning and the end of all the sample paths
+#'   correspond to the same matrices; the positions need not coincide between sample paths.
+#'   \code{fit.method}="sum" with \code{positions}="relative" estimates the model of
+#'   \code{fit.method}="mean" from all the sample paths at once, which also works for short sample
+#'   paths. With relative positions, the log-likelihood of a sample path uses its own length.
 #' @param ncpu Default=2. Kept for compatibility: the estimation is sequential.
 #' @author  Geoffray Brelurut, Alexandre Seiller
 #'
@@ -118,7 +129,7 @@
 #' degree <- 1
 #' fitdmm(lambda,order,degree,states, init.estim = "freq",fit.method="sum")
 
-fitdmm <- function(sequences, order, degree, states,  init.estim = c("stationary", "mle", "freq", "prod", "unif"), fit.method=c("sum", "mean"), ncpu=2){
+fitdmm <- function(sequences, order, degree, states,  init.estim = c("stationary", "mle", "freq", "prod", "unif"), fit.method=c("sum", "mean"), ncpu=2, positions = NULL){
 
 
   # ----------------------------------------------------------- Test input parameters
@@ -128,6 +139,11 @@ fitdmm <- function(sequences, order, degree, states,  init.estim = c("stationary
     fit.method <- "sum"
   }
   fit.method <- match.arg(fit.method)
+  if (is.null(positions)) positions <- if (fit.method == "mean") "relative" else "absolute"
+  positions <- match.arg(positions, c("absolute", "relative"))
+  if (fit.method == "mean" && positions == "absolute")
+    stop("With fit.method = \"mean\", the positions are relative: use positions = \"relative\" ",
+         "(or fit.method = \"sum\")")
 
   ############################
   # Test input sequences
@@ -209,10 +225,12 @@ fitdmm <- function(sequences, order, degree, states,  init.estim = c("stationary
       R <- 0
       M <- 0
       ## Sum the Result and Coefficient matrices of the sequences
-      for (seq.mers in listS) {
-        pos <- lapply(row.mers, .get_pos, sequence = seq.mers, size = order + 1)
-        R <- R + .result_matrix(pos, degree, pCoef, model.length)
-        M <- M + .coef_matrix(pos, degree, pCoef, model.length)
+      for (h in seq_along(listS)) {
+        pos <- lapply(row.mers, .get_pos, sequence = listS[[h]], size = order + 1)
+        # absolute positions (length of the model) or relative positions (own length)
+        len <- if (positions == "relative") length(sequences[[h]]) - 1 else model.length
+        R <- R + .result_matrix(pos, degree, pCoef, len)
+        M <- M + .coef_matrix(pos, degree, pCoef, len)
       }
       colnames(R) <- states
       # least squares solution (raw: negative values are corrected position by position
@@ -329,7 +347,7 @@ fitdmm <- function(sequences, order, degree, states,  init.estim = c("stationary
 
   res <- list(states = states, order = as.integer(order),
               degree = as.integer(degree), Polynomials = pCoef, length = as.integer(model.length),
-              matrices = matrices, init = init)
+              matrices = matrices, init = init, positions = positions)
   class(res) <- c("dmm")
 
   return(res)
@@ -816,7 +834,7 @@ loglik.dmm <- function(x, sequences, ncpu=2){
 
   sequences <- .check_sequences(sequences)
 
-  if(max(sapply(sequences, length)) > x$length +1){
+  if(!identical(x$positions, "relative") && max(sapply(sequences, length)) > x$length +1){
     stop("Length of parameter sequences > Model length +1")
   }
 
@@ -848,7 +866,9 @@ loglik.dmm <- function(x, sequences, ncpu=2){
   } else {
     row <- rep(1L, length(t))
   }
-  coefs <- .Polynomials_coeff(x$degree) %*% .powers_pos(t / x$length, x$degree)
+  # absolute positions t / n, or relative positions t / (L - 1) (own length of the sequence)
+  len <- if (identical(x$positions, "relative")) max(L - 1L, 1L) else x$length
+  coefs <- .Polynomials_coeff(x$degree) %*% .powers_pos(t / len, x$degree)
 
   # rows of Pi_{t/n} for the observed contexts, as in getTransitionMatrix():
   # negative values set to 0, then each row normalized

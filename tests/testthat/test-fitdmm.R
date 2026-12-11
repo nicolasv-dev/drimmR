@@ -61,9 +61,50 @@ test_that("positions = 'relative' with fit.method = 'sum'", {
   r1 <- r; r1$positions <- NULL; r1$length <- 1500L
   r2 <- r; r2$positions <- NULL; r2$length <- 800L
   expect_equal(unname(ll), c(as.numeric(logLik(r1, list(s1))), as.numeric(logLik(r2, list(s2)))))
-  # "mean" has relative positions; "mean" with absolute positions is an error
+  # "mean" has relative positions by default
   expect_equal(fitdmm(list(s1, s2), 1, 1, dna, fit.method = "mean")$positions, "relative")
-  expect_error(fitdmm(list(s1, s2), 1, 1, dna, fit.method = "mean", positions = "absolute"),
-               "relative")
   expect_error(fitdmm(list(s1, s2), 1, 1, dna, positions = "x"))
+})
+
+test_that("model.size: common size or one size per sample path, sum and mean", {
+  data(lambda, package = "drimmR")
+  dna <- c("a", "c", "g", "t")
+  s1 <- lambda[1:1501]; s2 <- lambda[3001:3801]          # m_1 = 1500, m_2 = 800
+  fs <- function(...) fitdmm(list(s1, s2), 1, 2, dna, init.estim = "freq", ...)
+  # NULL: positions decide; model.size = max length - 1 is "absolute"
+  expect_equal(fs()$model.sizes, c(1500L, 1500L))
+  expect_equal(fs(model.size = 1500)$matrices, fs()$matrices)
+  # one size per sample path equal to the lengths - 1 is "relative"
+  expect_equal(fs(model.size = c(1500, 800))$matrices, fs(positions = "relative")$matrices)
+  expect_equal(fs(fit.method = "mean", model.size = c(1500, 800))$matrices,
+               fs(fit.method = "mean")$matrices)
+  # larger common size: the model has this length
+  m <- fs(model.size = 3000)
+  expect_equal(m$length, 3000L)
+  expect_equal(m$positions, "absolute")
+  expect_false(isTRUE(all.equal(m$matrices, fs()$matrices)))
+  # "mean" with a common size (absolute positions) is allowed, as -sm -n in DRIMM: mean of the
+  # fits of the sample paths with this size (here without negative values to correct, since the
+  # raw solutions are averaged before the correction)
+  t1 <- lambda[1:5001]; t2 <- lambda[10001:14001]
+  mm <- fitdmm(list(t1, t2), 1, 1, dna, init.estim = "freq", fit.method = "mean", model.size = 6000)
+  f1 <- fitdmm(list(t1), 1, 1, dna, init.estim = "freq", model.size = 6000)
+  f2 <- fitdmm(list(t2), 1, 1, dna, init.estim = "freq", model.size = 6000)
+  expect_equal(mm$matrices, Map(function(a, b) (a + b) / 2, f1$matrices, f2$matrices))
+  expect_no_error(fs(fit.method = "mean", positions = "absolute"))
+  # (b4) one size per sample path
+  b4 <- fs(model.size = c(2000, 1000))
+  expect_equal(b4$model.sizes, c(2000L, 1000L))
+  expect_equal(b4$positions, "given")
+  expect_equal(b4$length, 2000L)
+  ll <- attr(logLik(b4, list(s1, s2)), "by.sequence")
+  y1 <- b4; y1$positions <- NULL; y1$length <- 2000L
+  y2 <- b4; y2$positions <- NULL; y2$length <- 1000L
+  expect_equal(unname(ll), c(as.numeric(logLik(y1, list(s1))), as.numeric(logLik(y2, list(s2)))))
+  expect_error(logLik(b4, list(s2)), "same order")
+  # errors
+  expect_error(fs(model.size = 1000), "at least")
+  expect_error(fs(model.size = c(1500, 700)), "at least")
+  expect_error(fs(model.size = c(1500, 800, 900)), "one integer")
+  expect_error(fs(model.size = 1500, positions = "relative"), "either")
 })

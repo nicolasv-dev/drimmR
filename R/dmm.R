@@ -37,12 +37,29 @@
 #'     where m denotes the length of the sample path and \eqn{n} the length of the drifting Markov chain.
 #'     Two cases can be considered: \enumerate{
 #'     \item m=n (a complete sample path),
-#'     \item m < n (an incomplete sample path).}}
-#'     \item{One can also observe \eqn{H} i.i.d. sample paths :}{It is denoted by \eqn{H_i(m_i,n_i), i=1, \ldots, H}.
-#'      Two cases cases are considered : \enumerate{
-#'     \item \eqn{m_i=n_i=n \forall i=1, \ldots, H} (complete sample paths of drifting Markov chains of the same length),
-#'     \item \eqn{n_i=n  \forall i=1, \ldots, H} (incomplete sample paths of drifting Markov chains of the same length).
-#'     In this case, an usual LSE over the sample paths is used.}}
+#'     \item m < n (an incomplete sample path: the beginning of a chain of size \eqn{n}, give
+#'     \code{model.size = n}).}}
+#'     \item{One can also observe \eqn{H} i.i.d. sample paths :}{It is denoted by \eqn{H_i(m_i,n_i), i=1, \ldots, H}:
+#'      the sample path \eqn{h} is \eqn{X_0, \ldots, X_{m_h}}, the beginning (or the whole, if
+#'      \eqn{m_h = n_h}) of a drifting Markov chain of size \eqn{n_h}, and the transition into
+#'      \eqn{X_t} has the position \eqn{t/n_h}. Four cases are considered : \enumerate{
+#'     \item (b1) \eqn{m_h=n_h=n} for all \eqn{h} (complete sample paths of drifting Markov chains of the
+#'       same length): the default;
+#'     \item (b2) \eqn{n_h=n} for all \eqn{h} (incomplete sample paths of drifting Markov chains of the same
+#'       length): \code{positions = "absolute"} (default of \code{fit.method = "sum"}), with
+#'       \eqn{n = \max_h m_h}, or \code{model.size = n} for a larger common size;
+#'     \item (b3) \eqn{m_h=n_h} for all \eqn{h} (complete sample paths of drifting Markov chains of different
+#'       lengths): \code{positions = "relative"} (default of \code{fit.method = "mean"});
+#'     \item (b4) \eqn{m_h \leq n_h} (incomplete sample paths of drifting Markov chains of different
+#'       lengths): \code{model.size = c(n_1, ..., n_H)}, the sizes \eqn{n_h} being known.}
+#'     In each case, the sample paths are combined by summing the least squares criteria
+#'     (\code{fit.method = "sum"}: one estimator computed from all the data) or by averaging the
+#'     estimators of the sample paths (\code{fit.method = "mean"}: each sample path must then be
+#'     long enough to be fitted alone). For instance, \code{fit.method = "sum"} with
+#'     \code{positions = "relative"} estimates the model of the setting (b3) from all the sample paths at
+#'     once, which also works for short sample paths. The positions are real numbers of \eqn{[0, 1]}: they
+#'     need not coincide between sample paths. The fitted model has the length
+#'     \eqn{n = \max_h n_h} (positions of \code{getTransitionMatrix()} and size of \code{simulate()}).}
 #'  }
 #'
 #'
@@ -100,19 +117,25 @@
 #' @param fit.method Default="sum". If \code{sequences} is a list of several character vectors,
 #'   \code{fit.method}="sum" gives the usual LSE over all the sample paths (a list of a single character
 #'   vector is its special case) and \code{fit.method}="mean" gives the mean of the estimators
-#'   computed on each sequence.
-#' @param positions Default=\code{NULL}, that is \code{"absolute"} for \code{fit.method}="sum" and
-#'   \code{"relative"} for \code{fit.method}="mean" (the only possible value in this case). With
-#'   \code{"absolute"} positions, the sample paths are aligned on their first state and the
-#'   positions are normalized by the length \eqn{n} of the model (the length of the longest
-#'   sample path minus one): a sample path shorter than the longest one only informs the beginning
-#'   of the drift. With \code{"relative"} positions, each sample path \eqn{h} is normalized by its
-#'   own length (position \eqn{t/n_h}), so that the beginning and the end of all the sample paths
-#'   correspond to the same matrices; the positions need not coincide between sample paths.
-#'   \code{fit.method}="sum" with \code{positions}="relative" estimates the model of
-#'   \code{fit.method}="mean" from all the sample paths at once, which also works for short sample
-#'   paths. With relative positions, the log-likelihood of a sample path uses its own length.
+#'   computed on each sample path (each one must then be long enough to be fitted alone; the raw
+#'   least squares solutions are averaged, then their negative values are corrected). The
+#'   positions of the sample paths are set by \code{positions} or \code{model.size}; see Details.
 #' @param ncpu Default=2. Kept for compatibility: the estimation is sequential.
+#' @param positions Default=\code{NULL}, that is \code{"absolute"} for \code{fit.method}="sum" and
+#'   \code{"relative"} for \code{fit.method}="mean". With \code{"absolute"} positions, the sample paths
+#'   are aligned on their first state and the positions are normalized by the length \eqn{n} of the
+#'   longest sample path minus one (settings (b1), (b2)): a sample path shorter than the longest one
+#'   only informs the beginning of the drift. With \code{"relative"} positions, each sample path
+#'   \eqn{h} is normalized by its own length (position \eqn{t/n_h}, \eqn{n_h} = length - 1; settings
+#'   (b1), (b3)), so that the beginning and the end of all the sample paths correspond to the same
+#'   matrices. Ignored if \code{model.size} is given.
+#' @param model.size Default=\code{NULL}. Size(s) of the drifting Markov chain(s) of which the sample
+#'   paths are the beginning: one integer \eqn{n} (a size common to all the sample paths, at least the
+#'   length of the longest one minus one: absolute positions \eqn{t/n}, settings (b1), (b2)) or one
+#'   integer \eqn{n_h} per sample path (at least its length minus one: positions \eqn{t/n_h},
+#'   settings (b1) to (b4)). Give either \code{positions} or \code{model.size}. With one size per
+#'   sample path, the log-likelihood (\code{logLik()}) is computed for the sample paths used for the
+#'   fit, in the same order.
 #' @author  Geoffray Brelurut, Alexandre Seiller
 #'
 #' @return An object of class \code{dmm}
@@ -128,8 +151,26 @@
 #' order <- 1
 #' degree <- 1
 #' fitdmm(lambda,order,degree,states, init.estim = "freq",fit.method="sum")
+#'
+#' # Several sample paths of different lengths (see Details, settings (b1) to (b4))
+#' x1 <- lambda[1:3001]       # X_0, ..., X_3000
+#' x2 <- lambda[5001:7001]    # X_0, ..., X_2000
+#' # (b2) beginnings of chains of the same size n = 3000 (absolute positions t / 3000)
+#' m_abs <- fitdmm(list(x1, x2), 1, 1, states, init.estim = "freq")
+#' # (b3) complete chains of sizes 3000 and 2000 (relative positions t / n_h)
+#' m_rel <- fitdmm(list(x1, x2), 1, 1, states, init.estim = "freq", positions = "relative")
+#' # same setting, mean of the estimators of the two sample paths
+#' m_mean <- fitdmm(list(x1, x2), 1, 1, states, init.estim = "freq", fit.method = "mean")
+#' # (b2) with a larger common size: beginnings of chains of size n = 5000
+#' m_5000 <- fitdmm(list(x1, x2), 1, 1, states, init.estim = "freq", model.size = 5000)
+#' # (b4) beginnings of chains of known sizes 4000 and 2500
+#' m_b4 <- fitdmm(list(x1, x2), 1, 1, states, init.estim = "freq", model.size = c(4000, 2500))
+#' m_b4$model.sizes
+#' sapply(list(absolute = m_abs, relative = m_rel, mean = m_mean, n5000 = m_5000, b4 = m_b4),
+#'        function(m) m$matrices$Pi1["a", "a"])
+#' logLik(m_b4, list(x1, x2))
 
-fitdmm <- function(sequences, order, degree, states,  init.estim = c("stationary", "mle", "freq", "prod", "unif"), fit.method=c("sum", "mean"), ncpu=2, positions = NULL){
+fitdmm <- function(sequences, order, degree, states,  init.estim = c("stationary", "mle", "freq", "prod", "unif"), fit.method=c("sum", "mean"), ncpu=2, positions = NULL, model.size = NULL){
 
 
   # ----------------------------------------------------------- Test input parameters
@@ -139,11 +180,10 @@ fitdmm <- function(sequences, order, degree, states,  init.estim = c("stationary
     fit.method <- "sum"
   }
   fit.method <- match.arg(fit.method)
+  if (!is.null(model.size) && !is.null(positions))
+    stop("Give either 'positions' or 'model.size', not both")
   if (is.null(positions)) positions <- if (fit.method == "mean") "relative" else "absolute"
   positions <- match.arg(positions, c("absolute", "relative"))
-  if (fit.method == "mean" && positions == "absolute")
-    stop("With fit.method = \"mean\", the positions are relative: use positions = \"relative\" ",
-         "(or fit.method = \"sum\")")
 
   ############################
   # Test input sequences
@@ -191,7 +231,11 @@ fitdmm <- function(sequences, order, degree, states,  init.estim = c("stationary
   #######
 
   # model size = length of the sequence - 1 since the model if of length n and starts at (X_0, ..., X_n)
-  model.length<-max(sapply(sequences, length))-1
+  # sizes n_h of the drifting Markov chains of the sample paths: the transition into X_t of the
+  # sample path h has the position t / n_h
+  model.sizes <- .model_sizes(sequences, positions, model.size)
+  if (!is.null(model.size)) positions <- if (length(model.size) == 1L) "absolute" else "given"
+  model.length <- max(model.sizes)
 
 
 
@@ -227,10 +271,9 @@ fitdmm <- function(sequences, order, degree, states,  init.estim = c("stationary
       ## Sum the Result and Coefficient matrices of the sequences
       for (h in seq_along(listS)) {
         pos <- lapply(row.mers, .get_pos, sequence = listS[[h]], size = order + 1)
-        # absolute positions (length of the model) or relative positions (own length)
-        len <- if (positions == "relative") length(sequences[[h]]) - 1 else model.length
-        R <- R + .result_matrix(pos, degree, pCoef, len)
-        M <- M + .coef_matrix(pos, degree, pCoef, len)
+        # position t / n_h, n_h = size of the chain of the sample path h
+        R <- R + .result_matrix(pos, degree, pCoef, model.sizes[h])
+        M <- M + .coef_matrix(pos, degree, pCoef, model.sizes[h])
       }
       colnames(R) <- states
       # least squares solution (raw: negative values are corrected position by position
@@ -238,11 +281,11 @@ fitdmm <- function(sequences, order, degree, states,  init.estim = c("stationary
       X <- as.vector(solve(M, R))
     }
     if(fit.method=="mean"){
-      # mean of the solutions computed on each sequence (with its own length)
+      # mean of the solutions computed on each sequence (with the size n_h of its chain)
       X <- 0
       for (h in seq_along(listS)) {
         pos <- lapply(row.mers, .get_pos, sequence = listS[[h]], size = order + 1)
-        seq.length <- length(sequences[[h]]) - 1
+        seq.length <- model.sizes[h]
         R <- .result_matrix(pos, degree, pCoef, seq.length)
         colnames(R) <- states
         M <- .coef_matrix(pos, degree, pCoef, seq.length)
@@ -347,7 +390,8 @@ fitdmm <- function(sequences, order, degree, states,  init.estim = c("stationary
 
   res <- list(states = states, order = as.integer(order),
               degree = as.integer(degree), Polynomials = pCoef, length = as.integer(model.length),
-              matrices = matrices, init = init, positions = positions)
+              matrices = matrices, init = init, positions = positions,
+              model.sizes = as.integer(model.sizes))
   class(res) <- c("dmm")
 
   return(res)
@@ -834,17 +878,49 @@ loglik.dmm <- function(x, sequences, ncpu=2){
 
   sequences <- .check_sequences(sequences)
 
-  if(!identical(x$positions, "relative") && max(sapply(sequences, length)) > x$length +1){
-    stop("Length of parameter sequences > Model length +1")
-  }
+  sizes <- .loglik_sizes(x, sequences)
+  lapply(seq_along(sequences), function(h) .loglik_sequence(x, sequences[[h]], sizes[h]))
+}
 
-  lapply(sequences, function(seq) .loglik_sequence(x, seq))
+# Sizes n_h of the chains of the sample paths for the fitting, from the arguments 'positions'
+# and 'model.size' of fitdmm()
+.model_sizes <- function(sequences, positions, model.size) {
+  own <- vapply(sequences, length, integer(1)) - 1L
+  H <- length(sequences)
+  if (is.null(model.size)) {
+    return(if (positions == "relative") own else rep(max(own), H))
+  }
+  if (!is.numeric(model.size) || any(is.na(model.size)) || any(model.size < 1) ||
+      any(model.size != round(model.size)))
+    stop("'model.size' must be a positive integer or a vector of positive integers")
+  if (!(length(model.size) %in% c(1L, H)))
+    stop("'model.size' must be one integer (size n common to all the sample paths) or one integer ",
+         "per sample path (", H, " values)")
+  sizes <- as.integer(rep_len(model.size, H))
+  if (any(sizes < own))
+    stop("'model.size' must be at least the length of each sample path minus one: ",
+         "a sample path X_0, ..., X_m is (the beginning of) a chain of size n >= m")
+  sizes
+}
+
+# Sizes n_h used to compute the log-likelihood of the sequences under a model
+.loglik_sizes <- function(x, sequences) {
+  own <- vapply(sequences, length, integer(1)) - 1L
+  if (identical(x$positions, "relative")) return(pmax(own, 1L))
+  if (identical(x$positions, "given")) {
+    if (length(sequences) != length(x$model.sizes) || any(own > x$model.sizes))
+      stop("The model was fitted with one size per sample path ('model.size'): give the ",
+           "sample paths used for the fit, in the same order")
+    return(x$model.sizes)
+  }
+  if (max(own) > x$length) stop("Length of parameter sequences > Model length +1")
+  rep(x$length, length(sequences))
 }
 
 
 # Log-likelihood of one sequence X_0, ..., X_{L-1} (seq[t+1] = X_t):
 # log mu(X_0 ... X_{k-1}) + sum_{t=k}^{L-1} log Pi_{t/n}(X_{t-k} ... X_{t-1}, X_t)
-.loglik_sequence <- function(x, seq) {
+.loglik_sequence <- function(x, seq, size = x$length) {
   k <- x$order
   states <- x$states
   L <- length(seq)
@@ -866,9 +942,8 @@ loglik.dmm <- function(x, sequences, ncpu=2){
   } else {
     row <- rep(1L, length(t))
   }
-  # absolute positions t / n, or relative positions t / (L - 1) (own length of the sequence)
-  len <- if (identical(x$positions, "relative")) max(L - 1L, 1L) else x$length
-  coefs <- .Polynomials_coeff(x$degree) %*% .powers_pos(t / len, x$degree)
+  # position t / n_h, n_h = size of the chain of the sequence (see .loglik_sizes())
+  coefs <- .Polynomials_coeff(x$degree) %*% .powers_pos(t / size, x$degree)
 
   # rows of Pi_{t/n} for the observed contexts, as in getTransitionMatrix():
   # negative values set to 0, then each row normalized

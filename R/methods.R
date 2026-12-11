@@ -23,6 +23,8 @@ print.dmm <- function(x, digits = 4, ...) {
   cat("States:", paste(x$states, collapse = " "), "\n")
   if (identical(x$positions, "relative"))
     cat("Relative positions (each sequence normalized by its own length)\n")
+  if (identical(x$positions, "given"))
+    cat("Sizes of the chains of the sequences (model.size):", x$model.sizes, "\n")
   cat("Number of parameters:", .nb_param(x), "\n")
   if (x$order > 0L) {
     cat(if (x$order == 1L) "\nInitial law of the first state:\n" else

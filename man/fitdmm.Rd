@@ -12,7 +12,8 @@ fitdmm(
   init.estim = c("stationary", "mle", "freq", "prod", "unif"),
   fit.method = c("sum", "mean"),
   ncpu = 2,
-  positions = NULL
+  positions = NULL,
+  model.size = NULL
 )
 }
 \arguments{
@@ -46,21 +47,28 @@ length k built from `states` as given). See Details for the formulas.}
 \item{fit.method}{Default="sum". If \code{sequences} is a list of several character vectors,
 \code{fit.method}="sum" gives the usual LSE over all the sample paths (a list of a single character
 vector is its special case) and \code{fit.method}="mean" gives the mean of the estimators
-computed on each sequence.}
+computed on each sample path (each one must then be long enough to be fitted alone; the raw
+least squares solutions are averaged, then their negative values are corrected). The
+positions of the sample paths are set by \code{positions} or \code{model.size}; see Details.}
 
 \item{ncpu}{Default=2. Kept for compatibility: the estimation is sequential.}
 
 \item{positions}{Default=\code{NULL}, that is \code{"absolute"} for \code{fit.method}="sum" and
-\code{"relative"} for \code{fit.method}="mean" (the only possible value in this case). With
-\code{"absolute"} positions, the sample paths are aligned on their first state and the
-positions are normalized by the length \eqn{n} of the model (the length of the longest
-sample path minus one): a sample path shorter than the longest one only informs the beginning
-of the drift. With \code{"relative"} positions, each sample path \eqn{h} is normalized by its
-own length (position \eqn{t/n_h}), so that the beginning and the end of all the sample paths
-correspond to the same matrices; the positions need not coincide between sample paths.
-\code{fit.method}="sum" with \code{positions}="relative" estimates the model of
-\code{fit.method}="mean" from all the sample paths at once, which also works for short sample
-paths. With relative positions, the log-likelihood of a sample path uses its own length.}
+\code{"relative"} for \code{fit.method}="mean". With \code{"absolute"} positions, the sample paths
+are aligned on their first state and the positions are normalized by the length \eqn{n} of the
+longest sample path minus one (settings (b1), (b2)): a sample path shorter than the longest one
+only informs the beginning of the drift. With \code{"relative"} positions, each sample path
+\eqn{h} is normalized by its own length (position \eqn{t/n_h}, \eqn{n_h} = length - 1; settings
+(b1), (b3)), so that the beginning and the end of all the sample paths correspond to the same
+matrices. Ignored if \code{model.size} is given.}
+
+\item{model.size}{Default=\code{NULL}. Size(s) of the drifting Markov chain(s) of which the sample
+paths are the beginning: one integer \eqn{n} (a size common to all the sample paths, at least the
+length of the longest one minus one: absolute positions \eqn{t/n}, settings (b1), (b2)) or one
+integer \eqn{n_h} per sample path (at least its length minus one: positions \eqn{t/n_h},
+settings (b1) to (b4)). Give either \code{positions} or \code{model.size}. With one size per
+sample path, the log-likelihood (\code{logLik()}) is computed for the sample paths used for the
+fit, in the same order.}
 }
 \value{
 An object of class \code{dmm}
@@ -97,12 +105,29 @@ The estimation of DMMs is carried out for 4 different types of data :
     where m denotes the length of the sample path and \eqn{n} the length of the drifting Markov chain.
     Two cases can be considered: \enumerate{
     \item m=n (a complete sample path),
-    \item m < n (an incomplete sample path).}}
-    \item{One can also observe \eqn{H} i.i.d. sample paths :}{It is denoted by \eqn{H_i(m_i,n_i), i=1, \ldots, H}.
-     Two cases cases are considered : \enumerate{
-    \item \eqn{m_i=n_i=n \forall i=1, \ldots, H} (complete sample paths of drifting Markov chains of the same length),
-    \item \eqn{n_i=n  \forall i=1, \ldots, H} (incomplete sample paths of drifting Markov chains of the same length).
-    In this case, an usual LSE over the sample paths is used.}}
+    \item m < n (an incomplete sample path: the beginning of a chain of size \eqn{n}, give
+    \code{model.size = n}).}}
+    \item{One can also observe \eqn{H} i.i.d. sample paths :}{It is denoted by \eqn{H_i(m_i,n_i), i=1, \ldots, H}:
+     the sample path \eqn{h} is \eqn{X_0, \ldots, X_{m_h}}, the beginning (or the whole, if
+     \eqn{m_h = n_h}) of a drifting Markov chain of size \eqn{n_h}, and the transition into
+     \eqn{X_t} has the position \eqn{t/n_h}. Four cases are considered : \enumerate{
+    \item (b1) \eqn{m_h=n_h=n} for all \eqn{h} (complete sample paths of drifting Markov chains of the
+      same length): the default;
+    \item (b2) \eqn{n_h=n} for all \eqn{h} (incomplete sample paths of drifting Markov chains of the same
+      length): \code{positions = "absolute"} (default of \code{fit.method = "sum"}), with
+      \eqn{n = \max_h m_h}, or \code{model.size = n} for a larger common size;
+    \item (b3) \eqn{m_h=n_h} for all \eqn{h} (complete sample paths of drifting Markov chains of different
+      lengths): \code{positions = "relative"} (default of \code{fit.method = "mean"});
+    \item (b4) \eqn{m_h \leq n_h} (incomplete sample paths of drifting Markov chains of different
+      lengths): \code{model.size = c(n_1, ..., n_H)}, the sizes \eqn{n_h} being known.}
+    In each case, the sample paths are combined by summing the least squares criteria
+    (\code{fit.method = "sum"}: one estimator computed from all the data) or by averaging the
+    estimators of the sample paths (\code{fit.method = "mean"}: each sample path must then be
+    long enough to be fitted alone). For instance, \code{fit.method = "sum"} with
+    \code{positions = "relative"} estimates the model of the setting (b3) from all the sample paths at
+    once, which also works for short sample paths. The positions are real numbers of \eqn{[0, 1]}: they
+    need not coincide between sample paths. The fitted model has the length
+    \eqn{n = \max_h n_h} (positions of \code{getTransitionMatrix()} and size of \code{simulate()}).}
  }
 
 
@@ -141,6 +166,24 @@ states <- c("a","c","g","t")
 order <- 1
 degree <- 1
 fitdmm(lambda,order,degree,states, init.estim = "freq",fit.method="sum")
+
+# Several sample paths of different lengths (see Details, settings (b1) to (b4))
+x1 <- lambda[1:3001]       # X_0, ..., X_3000
+x2 <- lambda[5001:7001]    # X_0, ..., X_2000
+# (b2) beginnings of chains of the same size n = 3000 (absolute positions t / 3000)
+m_abs <- fitdmm(list(x1, x2), 1, 1, states, init.estim = "freq")
+# (b3) complete chains of sizes 3000 and 2000 (relative positions t / n_h)
+m_rel <- fitdmm(list(x1, x2), 1, 1, states, init.estim = "freq", positions = "relative")
+# same setting, mean of the estimators of the two sample paths
+m_mean <- fitdmm(list(x1, x2), 1, 1, states, init.estim = "freq", fit.method = "mean")
+# (b2) with a larger common size: beginnings of chains of size n = 5000
+m_5000 <- fitdmm(list(x1, x2), 1, 1, states, init.estim = "freq", model.size = 5000)
+# (b4) beginnings of chains of known sizes 4000 and 2500
+m_b4 <- fitdmm(list(x1, x2), 1, 1, states, init.estim = "freq", model.size = c(4000, 2500))
+m_b4$model.sizes
+sapply(list(absolute = m_abs, relative = m_rel, mean = m_mean, n5000 = m_5000, b4 = m_b4),
+       function(m) m$matrices$Pi1["a", "a"])
+logLik(m_b4, list(x1, x2))
 }
 \references{
 \insertRef{BaVe2018}{drimmR}

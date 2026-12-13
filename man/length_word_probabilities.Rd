@@ -43,11 +43,14 @@ For each index \eqn{i} of a frame of a sequence, computes the probability, under
   \eqn{i}.
 }
 \details{
-The probability of the word \eqn{w_1 \ldots w_m} starting at position \eqn{p} is
-  \eqn{P(X_p = w_1, \ldots, X_{p+m-1} = w_m)}, where the first \eqn{k} states (\eqn{k} the order)
-  are drawn from the stationary law of \eqn{\Pi_{p/n}} on the words of length \eqn{k}, and the
-  next ones with the transition matrices at their positions. The word must end at most at
-  position \eqn{n}.
+The probability of the word \eqn{w_1 \ldots w_m} starting at position \eqn{p},
+  \eqn{P(X_p = w_1, \ldots, X_{p+m-1} = w_m)}, is exact: the law of the states preceding the
+  word is obtained by propagating the initial law of the model with the transition matrices
+  from the beginning of the sequence (as in \link[drimmR]{state_distribution}). The sum of the
+  probabilities of a word over the positions is therefore its expected number of occurrences.
+  The word must end at most at position \eqn{n}. Up to version 1.2.0, the first \eqn{k}
+  states of the word were drawn from the stationary law of \eqn{\Pi_{p/n}}, an approximation
+  that is accurate only when the drift is slow.
 
   The element \code{sequence[i]} is the state \eqn{X_{i-1}}: the word observed from index
   \eqn{i} starts at position \eqn{i - 1} of the model.

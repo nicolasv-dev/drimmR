@@ -54,3 +54,12 @@ test_that("nsim given by name is never taken for the former positional output_fi
   expect_error(simulate(x, nsim = "out.txt"), "'nsim' must be a positive integer")
   expect_false(file.exists("out.txt"))
 })
+
+test_that("positions and model.size of fit_dmm() are checked", {
+  s <- list(rep(c("a", "b", "b"), 20), rep(c("a", "b"), 15))
+  expect_error(fit_dmm(s, 1, 1, c("a", "b"), positions = "x"), "\"absolute\" or \"relative\"")
+  expect_error(fit_dmm(s, 1, 1, c("a", "b"), positions = NA), "\"absolute\" or \"relative\"")
+  expect_error(fit_dmm(s, 1, 1, c("a", "b"), model.size = Inf), "'model.size' must be a positive integer")
+  expect_error(fit_dmm(s, 1, 1, c("a", "b"), model.size = 10), "at least the length of each sequence")
+  expect_error(fit_dmm(s, 1, 1, c("a", "b"), model.size = 100, positions = "relative"), "not both")
+})

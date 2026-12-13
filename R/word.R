@@ -3,11 +3,14 @@
 #' @description Computes the probability of appearance of a word at a given position of a drifting
 #'   Markov model.
 #'
-#' @details The probability of the word \eqn{w_1 \ldots w_m} starting at position \eqn{p} is
-#'   \eqn{P(X_p = w_1, \ldots, X_{p+m-1} = w_m)}, where the first \eqn{k} states (\eqn{k} the order)
-#'   are drawn from the stationary law of \eqn{\Pi_{p/n}} on the words of length \eqn{k}, and the
-#'   next ones with the transition matrices at their positions. The word must end at most at
-#'   position \eqn{n}.
+#' @details The probability of the word \eqn{w_1 \ldots w_m} starting at position \eqn{p},
+#'   \eqn{P(X_p = w_1, \ldots, X_{p+m-1} = w_m)}, is exact: the law of the states preceding the
+#'   word is obtained by propagating the initial law of the model with the transition matrices
+#'   from the beginning of the sequence (as in \link[drimmR]{state_distribution}). The sum of the
+#'   probabilities of a word over the positions is therefore its expected number of occurrences.
+#'   The word must end at most at position \eqn{n}. Up to version 1.2.0, the first \eqn{k}
+#'   states of the word were drawn from the stationary law of \eqn{\Pi_{p/n}}, an approximation
+#'   that is accurate only when the drift is slow.
 #'
 #' @param word A word, as a character string of states (for example \code{"acg"}), or a character
 #'   vector of such words.
@@ -55,11 +58,14 @@ word_probability <-function(word, pos, x, output_file=NULL, internal=FALSE, ncpu
 #' @description Computes the probability of appearance of a word at each position of a frame
 #'   of a drifting Markov model.
 #'
-#' @details The probability of the word \eqn{w_1 \ldots w_m} starting at position \eqn{p} is
-#'   \eqn{P(X_p = w_1, \ldots, X_{p+m-1} = w_m)}, where the first \eqn{k} states (\eqn{k} the order)
-#'   are drawn from the stationary law of \eqn{\Pi_{p/n}} on the words of length \eqn{k}, and the
-#'   next ones with the transition matrices at their positions. The word must end at most at
-#'   position \eqn{n}.
+#' @details The probability of the word \eqn{w_1 \ldots w_m} starting at position \eqn{p},
+#'   \eqn{P(X_p = w_1, \ldots, X_{p+m-1} = w_m)}, is exact: the law of the states preceding the
+#'   word is obtained by propagating the initial law of the model with the transition matrices
+#'   from the beginning of the sequence (as in \link[drimmR]{state_distribution}). The sum of the
+#'   probabilities of a word over the positions is therefore its expected number of occurrences.
+#'   The word must end at most at position \eqn{n}. Up to version 1.2.0, the first \eqn{k}
+#'   states of the word were drawn from the stationary law of \eqn{\Pi_{p/n}}, an approximation
+#'   that is accurate only when the drift is slow.
 #'
 #' @param word A word, as a character string of states (for example \code{"acg"}).
 #' @param pos A vector \code{c(start, end)} giving the first and last starting positions.
@@ -121,11 +127,14 @@ word_probabilities <-function(word, pos, x,  output_file=NULL,plot=FALSE){
 #' @description Computes the probabilities of appearance of several words at each position of a
 #'   frame of a drifting Markov model.
 #'
-#' @details The probability of the word \eqn{w_1 \ldots w_m} starting at position \eqn{p} is
-#'   \eqn{P(X_p = w_1, \ldots, X_{p+m-1} = w_m)}, where the first \eqn{k} states (\eqn{k} the order)
-#'   are drawn from the stationary law of \eqn{\Pi_{p/n}} on the words of length \eqn{k}, and the
-#'   next ones with the transition matrices at their positions. The word must end at most at
-#'   position \eqn{n}.
+#' @details The probability of the word \eqn{w_1 \ldots w_m} starting at position \eqn{p},
+#'   \eqn{P(X_p = w_1, \ldots, X_{p+m-1} = w_m)}, is exact: the law of the states preceding the
+#'   word is obtained by propagating the initial law of the model with the transition matrices
+#'   from the beginning of the sequence (as in \link[drimmR]{state_distribution}). The sum of the
+#'   probabilities of a word over the positions is therefore its expected number of occurrences.
+#'   The word must end at most at position \eqn{n}. Up to version 1.2.0, the first \eqn{k}
+#'   states of the word were drawn from the stationary law of \eqn{\Pi_{p/n}}, an approximation
+#'   that is accurate only when the drift is slow.
 #'
 #' @param words A character vector of words, each one a character string of states.
 #' @param pos A vector \code{c(start, end)}, with \code{start < end}, giving the first and last
@@ -197,11 +206,14 @@ words_probabilities <- function(words, pos, x, output_file=NULL, plot=FALSE) {
 #'   drifting Markov model, of the word of length \code{m} observed in the sequence from index
 #'   \eqn{i}.
 #'
-#' @details The probability of the word \eqn{w_1 \ldots w_m} starting at position \eqn{p} is
-#'   \eqn{P(X_p = w_1, \ldots, X_{p+m-1} = w_m)}, where the first \eqn{k} states (\eqn{k} the order)
-#'   are drawn from the stationary law of \eqn{\Pi_{p/n}} on the words of length \eqn{k}, and the
-#'   next ones with the transition matrices at their positions. The word must end at most at
-#'   position \eqn{n}.
+#' @details The probability of the word \eqn{w_1 \ldots w_m} starting at position \eqn{p},
+#'   \eqn{P(X_p = w_1, \ldots, X_{p+m-1} = w_m)}, is exact: the law of the states preceding the
+#'   word is obtained by propagating the initial law of the model with the transition matrices
+#'   from the beginning of the sequence (as in \link[drimmR]{state_distribution}). The sum of the
+#'   probabilities of a word over the positions is therefore its expected number of occurrences.
+#'   The word must end at most at position \eqn{n}. Up to version 1.2.0, the first \eqn{k}
+#'   states of the word were drawn from the stationary law of \eqn{\Pi_{p/n}}, an approximation
+#'   that is accurate only when the drift is slow.
 #'
 #'   The element \code{sequence[i]} is the state \eqn{X_{i-1}}: the word observed from index
 #'   \eqn{i} starts at position \eqn{i - 1} of the model.

@@ -37,9 +37,9 @@ test_that("simulation of an order 2 model", {
   expect_equal(fit$matrices$Pi1, x$matrices$Pi1, tolerance = 0.06)
 })
 
-test_that("word probabilities agree with DRIMM 2.8.3 (PROBAword, PROBAlength)", {
-  # order 2 model of tests/order2.sh in drimmC, first two states drawn from the
-  # stationary law of Pi_{1/n} (the convention of DRIMM)
+test_that("word probabilities agree with exact values (enumeration of the sequences)", {
+  # order 2 model, alphabet {a, b}, n = 4, first two states drawn from the stationary
+  # law of Pi_{1/n}; reference values computed by enumerating the 32 sequences
   M0 <- matrix(c(0.9, 0.1, 0.4, 0.6, 0.7, 0.3, 0.2, 0.8), 4, byrow = TRUE)
   M1 <- matrix(c(0.3, 0.7, 0.8, 0.2, 0.5, 0.5, 0.1, 0.9), 4, byrow = TRUE)
   x0 <- dmm(ab, init = rep(0.25, 4), matrices = list(M0, M1), order = 2, length = 4)

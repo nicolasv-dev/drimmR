@@ -66,7 +66,7 @@ test_that("unnamed rows and initial law follow the order of the states given by 
   expect_equal(fit_dmm(s, 1, 1, c("u", "d"), init.estim = c(0.7, 0.3))$init[["u"]], 0.7)
 })
 
-test_that("negative least squares probabilities: support point matrices corrected (DRIMM -Poly)", {
+test_that("negative least squares probabilities: support point matrices corrected", {
   data(lambda, package = "drimmR")
   dna <- c("a", "c", "g", "t")
   x <- lambda[1:3001]
@@ -75,7 +75,7 @@ test_that("negative least squares probabilities: support point matrices correcte
     expect_true(all(M >= 0))
     expect_equal(unname(rowSums(M)), rep(1, nrow(M)))
   }
-  ## same log-likelihood as DRIMM 2.8 -Poly (initial law included)
+  ## reference log-likelihood, computed independently (initial law included)
   expect_equal(as.numeric(logLik(m, x)), -3904.061292, tolerance = 1e-9)
   ## the model is reproduced by its support point matrices
   r <- dmm(dna, m$init, m$matrices, order = 2, degree = 3, length = m$length)

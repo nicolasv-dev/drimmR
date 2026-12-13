@@ -84,7 +84,7 @@ test_that("model.size: common size or one size per sample path, sum and mean", {
   expect_equal(m$length, 3000L)
   expect_equal(m$positions, "absolute")
   expect_false(isTRUE(all.equal(m$matrices, fs()$matrices)))
-  # "mean" with a common size (absolute positions) is allowed, as -sm -n in DRIMM: mean of the
+  # "mean" with a common size (absolute positions) is allowed: mean of the
   # fits of the sample paths with this size (here without negative values to correct, since the
   # raw solutions are averaged before the correction)
   t1 <- lambda[1:5001]; t2 <- lambda[10001:14001]

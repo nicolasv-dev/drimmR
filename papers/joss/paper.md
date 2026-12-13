@@ -61,7 +61,7 @@ Many models of sequences assume homogeneity with respect to time or position, wh
 
 # State of the field
 
-For semi-Markov models, the `semiMarkov` package [@Listwon:2015] performs maximum likelihood estimation for parametric continuous-time semi-Markov processes, and `SMM` [@SMM:2018] and its successor `smmR` [@smmR:2023] estimate and simulate discrete-time semi-Markov processes, `smmR` also computing reliability measures. Hidden semi-Markov models are handled by `hsmm` [@Bulla:2010] and `mhsmm` [@OConnell:2011]. None of these packages deals with DMMs. Outside `R`, the `C++` software `drimmC` (<https://github.com/nicolasv-dev/drimmC>) and its web interface `webdrimm` (<https://github.com/nicolasv-dev/webdrimm>) estimate DMMs, but cannot be used from `R`.
+For semi-Markov models, the `semiMarkov` package [@Listwon:2015] performs maximum likelihood estimation for parametric continuous-time semi-Markov processes, and `SMM` [@SMM:2018] and its successor `smmR` [@smmR:2023] estimate and simulate discrete-time semi-Markov processes, `smmR` also computing reliability measures. Hidden semi-Markov models are handled by `hsmm` [@Bulla:2010] and `mhsmm` [@OConnell:2011]. None of these packages deals with DMMs.
 
 # Software design
 

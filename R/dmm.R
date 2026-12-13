@@ -243,7 +243,7 @@ fit_dmm <- function(sequences, order, degree, states,  init.estim = c("stationar
       }
       colnames(R) <- states
       # least squares solution (raw: negative values are corrected position by position
-      # when the transition matrices are used, as in DRIMM)
+      # when the transition matrices are used)
       X <- .solve_lse(M, R, row.mers[1], order, degree)
     }
     if(fit.method=="mean"){
@@ -293,7 +293,7 @@ fit_dmm <- function(sequences, order, degree, states,  init.estim = c("stationar
   names(matrices) <- paste0("Pi", 0:(length(matrices) - 1))
 
   # negative least squares probabilities at the support points are set to 0 and the rows
-  # normalized (as the option -Poly of DRIMM); the transition matrices between the support
+  # normalized; the transition matrices between the support
   # points are corrected in the same way when they are used
   matrices <- .correct_support(matrices)
 

@@ -35,3 +35,22 @@ test_that("frames and states of the reliability measures are checked", {
   expect_error(stationary_distributions(x, end = 100), "'end' must be an integer")
   expect_error(distributions(x, step = 0), "'step' must be a positive integer")
 })
+
+test_that("other arguments give clear errors instead of internal ones", {
+  x <- model_ab1(8)
+  expect_error(print(x, digits = "a"), "'digits' must be a positive integer")
+  expect_error(plot(x, contexts = list()), "'contexts' must be words")
+  expect_error(simulate(x, seed = NA), "'seed' must be NULL or a single number")
+  expect_error(failureRate(x, 0, 4, "a", failure.rate = "XX"), "\"BMP\" or \"RG\"")
+  expect_error(dmm(c("a", "b"), "unif", list(diag(2), diag(2)), 1e9, 1, 10), "'order' is too large")
+  expect_error(fitdmm("a", 1, 1, c("a", "b")), "longer than the order")
+  expect_error(fitdmm(rep(c("a", "b"), 10), 1, 1e9, c("a", "b")), "'degree' must be smaller")
+  expect_error(fitdmm(c("a", "a", "a", "b"), 1, 1, c("a", "b")), "singular for the context 'b'")
+  expect_error(fitdmm(rep("a", 10), 1, 1, NA), "'states' must be a character vector")
+})
+
+test_that("nsim given by name is never taken for the former positional output_file", {
+  x <- model_ab1(8)
+  expect_error(simulate(x, nsim = "out.txt"), "'nsim' must be a positive integer")
+  expect_false(file.exists("out.txt"))
+})

@@ -29,8 +29,9 @@ The main functions are \link[drimmR]{fitdmm} (estimation), \link[drimmR]{dmm}
 \seealso{
 Useful links:
 \itemize{
-  \item \url{https://plmlab.math.cnrs.fr/lmrs/statistique/drimmR}
   \item \url{https://github.com/nicolasv-dev/drimmR}
+  \item \url{https://plmlab.math.cnrs.fr/lmrs/statistique/drimmR}
+  \item \url{https://lmrs.pages.math.cnrs.fr/statistique/drimmR/}
   \item Report bugs at \url{https://github.com/nicolasv-dev/drimmR/issues}
 }
 

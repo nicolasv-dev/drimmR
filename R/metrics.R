@@ -372,11 +372,9 @@ maintainability <- function(x, k1=0L,k2, upstates, output_file=NULL, plot=FALSE,
 #' failureRate(x, k1 = 0, k2 = 200, upstates = upstates, failure.rate = "BMP", plot = TRUE)
 failureRate <- function(x, k1=0L,k2, upstates,failure.rate=c("BMP","RG"), output_file=NULL, plot=FALSE) {
 
-  if(is.null(failure.rate)){
-    # BMP failure rate as default method
-    failure.rate <- "BMP"
-  }
-  failure.rate <- match.arg(failure.rate)
+  if (is.null(failure.rate) || identical(failure.rate, c("BMP", "RG"))) failure.rate <- "BMP"
+  if (!(is.character(failure.rate) && length(failure.rate) == 1L && failure.rate %in% c("BMP", "RG")))
+    stop("'failure.rate' must be \"BMP\" or \"RG\"", call. = FALSE)
   if (missing(k2)) stop("'k2' (end of the frame) must be given", call. = FALSE)
   .check_frame(x, k1, k2)
 

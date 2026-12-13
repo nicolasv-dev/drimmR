@@ -18,6 +18,7 @@
 #' x <- fitdmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
 #' x
 print.dmm <- function(x, digits = 4, ...) {
+  .check_digits(digits)
   cat("Drifting Markov model of order ", x$order, " and degree ", x$degree,
       " (length n = ", x$length, ")\n", sep = "")
   cat("States:", paste(x$states, collapse = " "), "\n")
@@ -92,6 +93,7 @@ summary.dmm <- function(object, sequences = NULL, ...) {
 #' @param digits Number of significant digits (default 4).
 #' @export
 print.summary.dmm <- function(x, digits = 4, ...) {
+  .check_digits(digits)
   cat("Drifting Markov model of order ", x$order, " and degree ", x$degree,
       " (length n = ", x$length, ")\n", sep = "")
   cat("States:", paste(x$states, collapse = " "), "\n")
@@ -159,7 +161,8 @@ plot.dmm <- function(x, what = c("transition", "stationary"), contexts = NULL,
     contexts <- utils::head(rows, 16)
     if (length(rows) > 16) message("Only the 16 first contexts are drawn (argument 'contexts')")
   }
-  if (!all(contexts %in% rows)) stop("'contexts' must be words of length order (rows of the transition matrices)")
+  if (!is.character(contexts) || length(contexts) == 0L || !all(contexts %in% rows))
+    stop("'contexts' must be words of length order (rows of the transition matrices)", call. = FALSE)
   nc <- length(contexts)
   ncol <- ceiling(sqrt(nc))
   # the legend (next states) is drawn once, in the top outer margin

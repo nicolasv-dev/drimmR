@@ -7,6 +7,8 @@
 - `simulate()`: the argument giving the length of the simulated sequences is renamed `sequence_size` (number of simulated states: `sequence_size = m + 1` gives `X_0, ..., X_m`, at most `n + 1` for a model of length `n`). Its former name `model_size` suggested the length `n` of the model; it still works, with the same meaning, but gives a deprecation warning. Giving both is an error.
 - The error message of `simulate()` for a too long sequence gives the maximum `n + 1`.
 - Checks of the arguments: positions (`pos`, `start`, `end`, `k1`, `k2`), frames `c(start, end)`, words, `upstates` and logical flags are checked by all the functions, with error messages that name the argument and give the allowed values (for example, `getTransitionMatrix(x, pos = Inf)` gave an internal error and `pos = -1` the message "Position must not have decimal parts"). `stationary_distributions()` now checks that `end` does not exceed the length of the model.
+- `fitdmm()` and `dmm()` check `states` (at least two unique states), `order` (at most 10^6 contexts; a huge order caused an infinite recursion) and `degree` (smaller than the length of the sequences); `fitdmm()` stops with a clear message when the sequences are too short or when the least squares system of a context is singular (the context is too rare), instead of an error of `solve()`. `print()` checks `digits`, `plot()` checks `contexts`, `simulate()` checks `seed`, and `failureRate()` checks `failure.rate`.
+- `simulate()`: an argument `nsim` given by name is no longer taken for the former positional argument `output_file` (`simulate(x, nsim = "a")` wrote a file `a`).
 
 ## Bug Fixes
 
@@ -16,6 +18,8 @@
 
 - The help pages were proofread and rewritten: titles in title case, complete descriptions of the arguments and of the returned values, formulas readable in the text help.
 - The generic functions and their `dmm` methods (`getTransitionMatrix()`, `getStationaryLaw()`, `getDistribution()`) share a single help page; the deprecated functions `loglik()`, `aic()` and `bic()` are documented together in `?"drimmR-deprecated"`.
+- `?lambda` states that the sequence differs from GenBank J02459.1 at 4 positions, and the script `data-raw/lambda.R` of the source repository rebuilds the data from GenBank.
+- The pkgdown site is given in the field URL of DESCRIPTION.
 - The references of the help pages are corrected (Barbu and Vergne, 2019, volume 21, pages 1407--1429; Roy and Gupta, 1992).
 
 ---

@@ -10,8 +10,12 @@
 #' @format A character vector of length 48,502, whose elements are the nucleotides
 #'   \code{"a"}, \code{"c"}, \code{"g"} and \code{"t"}.
 #'
-#' @source GenBank accession number J02459 (Enterobacteria phage lambda, complete genome),
-#'   \url{https://www.ncbi.nlm.nih.gov/nuccore/J02459}.
+#' @source GenBank accession number J02459.1 (Enterobacteria phage lambda, complete genome,
+#'   identical to the RefSeq record NC_001416.1), \url{https://www.ncbi.nlm.nih.gov/nuccore/J02459}.
+#'   The sequence of the package differs from this record at 4 positions (37589 c > t,
+#'   37742 c > t, 43082 g > a and 45352 g > a), probably taken from an earlier version of the
+#'   sequence; they are kept so that published results remain reproducible. The script
+#'   \code{data-raw/lambda.R} of the source repository builds the data from GenBank.
 #'
 #' @references Sanger, F., Coulson, A. R., Hong, G. F., Hill, D. F. and Petersen, G. B. (1982).
 #'   Nucleotide sequence of bacteriophage lambda DNA. \emph{Journal of Molecular Biology},

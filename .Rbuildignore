@@ -26,3 +26,4 @@ check\.log
 ^\.gitlab-ci\.yml$
 ^Thumbs\.db$
 ^cran-comments\.md$
+^data-raw$

@@ -15,6 +15,27 @@
     stop("'", name, "' must be TRUE or FALSE", call. = FALSE)
 }
 
+# number of significant digits for printing
+.check_digits <- function(digits) {
+  if (!(.is_count(digits) && digits >= 1))
+    stop("'digits' must be a positive integer", call. = FALSE)
+}
+
+# state space: at least two distinct states
+.check_states <- function(states) {
+  if (!is.character(states) || is.matrix(states) || length(states) < 2L || anyNA(states) ||
+      anyDuplicated(states) > 0L)
+    stop("'states' must be a character vector of s >= 2 unique states", call. = FALSE)
+}
+
+# order: the model has s^order contexts, which must remain reasonable
+.check_order <- function(order, s) {
+  if (!.is_count(order)) stop("'order' must be a non-negative integer", call. = FALSE)
+  if (order * log(s) > log(1e6))
+    stop("'order' is too large: the model would have s^order = ", format(s^order, digits = 3),
+         " contexts (at most 1e6)", call. = FALSE)
+}
+
 # a single position between lo and hi (by default 0 and n)
 .check_pos <- function(pos, x, name = "pos", lo = 0L, hi = x$length) {
   if (is.null(pos)) stop("'", name, "' must be given", call. = FALSE)

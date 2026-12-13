@@ -107,13 +107,8 @@ fitdmm <- function(sequences, order, degree, states,  init.estim = c("stationary
   # Checking parameter states
   ############################
 
-  if (is.null(states) || !is.character(states))
-    stop("The state space states is a character vector with no default value")
-
+  .check_states(states)
   s <- length(states)
-  if (!(is.vector(states) && (length(unique(states)) == s))) {
-    stop("The state space states is not a vector of unique elements")
-  }
 
   # the rows and columns of the transition matrices follow the alphabetical
   # order of the states (the estimation below relies on it)
@@ -123,8 +118,12 @@ fitdmm <- function(sequences, order, degree, states,  init.estim = c("stationary
   if (!all(unlist(sequences) %in% states))
     stop("The sequences contain states that are not in 'states'")
 
-  if (!(.is_count(order) && .is_count(degree)))
-    stop("'order' and 'degree' must be non-negative integers")
+  .check_order(order, s)
+  if (!.is_count(degree)) stop("'degree' must be a positive integer", call. = FALSE)
+  if (max(lengths(sequences)) <= order)
+    stop("The sequences must be longer than the order (at least order + 1 states)", call. = FALSE)
+  if (degree >= max(lengths(sequences)) - 1L)
+    stop("'degree' must be smaller than the length n of the longest sequence", call. = FALSE)
 
 
   # ----------------------------------------------------------- Set model
@@ -185,7 +184,7 @@ fitdmm <- function(sequences, order, degree, states,  init.estim = c("stationary
       colnames(R) <- states
       # least squares solution (raw: negative values are corrected position by position
       # when the transition matrices are used, as in DRIMM)
-      X <- as.vector(solve(M, R))
+      X <- .solve_lse(M, R, row.mers[1], order, degree)
     }
     if(fit.method=="mean"){
       # mean of the solutions computed on each sequence (with its own length)
@@ -196,7 +195,7 @@ fitdmm <- function(sequences, order, degree, states,  init.estim = c("stationary
         R <- .result_matrix(pos, degree, pCoef, seq.length)
         colnames(R) <- states
         M <- .coef_matrix(pos, degree, pCoef, seq.length)
-        X <- X + as.vector(solve(M, R))
+        X <- X + .solve_lse(M, R, row.mers[1], order, degree)
       }
       X <- X / length(listS)
     }
@@ -374,23 +373,17 @@ dmm <- function(states, init, matrices, order, degree = length(matrices) - 1, le
   # Checking parameter states
   ############################
 
-  if (is.null(states) | !is.character(states))
-    stop("The state space states is a character vector with no default value")
-
+  .check_states(states)
   s <- length(states)
-  if (!(is.vector(states) && (length(unique(states)) == s) && s > 1)) {
-    stop("The state space states is not a vector of unique elements of length s > 1")
-  }
 
   ############################
   # Checking parameters order, degree and length
   ############################
 
-  if (!.is_count(order))
-    stop("'order' must be a non-negative integer")
+  .check_order(order, s)
 
   if (!.is_count(degree))
-    stop("'degree' must be a non-negative integer")
+    stop("'degree' must be a positive integer")
 
   if (degree == 0L)
     stop("DMM of degree 0 not allowed")
@@ -813,16 +806,22 @@ simulate.dmm <- function(object, nsim = 1, seed = NULL, output_file = NULL, sequ
             "at most n + 1)", call. = FALSE)
     sequence_size <- model_size
   }
-  # former call simulate(x, output_file, size) with positional arguments
-  if (is.character(nsim) || is.null(nsim)) {
+  # former call simulate(x, output_file, size) with positional arguments (not when nsim is
+  # given by name: then it must be a number)
+  nsim_named <- "nsim" %in% names(sys.call())
+  if (!nsim_named && (is.character(nsim) || is.null(nsim))) {
     warning("simulate(x, output_file, size) is deprecated: use simulate(x, output_file = ..., sequence_size = ...)")
     output_file <- nsim
     if (!is.null(seed)) sequence_size <- seed
     nsim <- 1
     seed <- NULL
   }
-  if (!(.is_count(nsim) && nsim >= 1)) stop("'nsim' must be a positive integer")
-  if (!is.null(seed)) set.seed(seed)
+  if (!(.is_count(nsim) && nsim >= 1)) stop("'nsim' must be a positive integer", call. = FALSE)
+  if (!is.null(seed)) {
+    if (!(is.numeric(seed) && length(seed) == 1L && is.finite(seed)))
+      stop("'seed' must be NULL or a single number", call. = FALSE)
+    set.seed(seed)
+  }
 
   if (is.null(sequence_size)) sequence_size <- object$length + 1L
   if (!(.is_count(sequence_size) && sequence_size >= 1)) stop("'sequence_size' must be a positive integer")
@@ -882,3 +881,12 @@ simulate.dmm <- function(object, nsim = 1, seed = NULL, output_file = NULL, sequ
 }
 
 
+
+
+# least squares system of a context; singular when the context is too rare
+.solve_lse <- function(M, R, mer, order, degree) {
+  tryCatch(as.vector(solve(M, R)), error = function(e)
+    stop("The least squares system is singular for the context '", substr(mer, 1, order),
+         "': it does not occur at enough positions of the sequences for a model of degree ",
+         degree, ". Use a smaller order or degree, or longer sequences.", call. = FALSE))
+}

@@ -7,7 +7,7 @@
 #' Stationary Laws of a Drifting Markov Model over a Range of Positions
 #'
 #' @description Computes the stationary laws of the states at the positions
-#'   \code{start}, \code{start + step}, ..., up to \code{end} (see \link[drimmR]{getStationaryLaw}).
+#'   \code{start}, \code{start + step}, ..., up to \code{end} (see \link[drimmR]{stationary_law}).
 #'
 #' @param x An object of class \code{dmm}.
 #' @param start First position (default 1).
@@ -25,10 +25,10 @@
 #' \insertRef{BaVe2018}{drimmR}
 #' \insertRef{Ver08}{drimmR}
 #' @export
-#' @seealso \link[drimmR]{getStationaryLaw}, \link[drimmR]{distributions}
+#' @seealso \link[drimmR]{stationary_law}, \link[drimmR]{distributions}
 #' @examples
 #' data(lambda, package = "drimmR")
-#' x <- fitdmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+#' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
 #' stationary_distributions(x, start = 1, end = 1000, step = 100, plot = TRUE)
 stationary_distributions <- function(x, start = 1, end = NULL, step = 1, output_file=NULL, plot=FALSE){
 
@@ -44,7 +44,7 @@ stationary_distributions <- function(x, start = 1, end = NULL, step = 1, output_
   positions <- seq(from=start, to=end, by=step)
 
   stat_law <- if (x$order == 0L) {
-    t(vapply(positions, function(p) as.vector(getTransitionMatrix(x, p)), numeric(length(states))))
+    t(vapply(positions, function(p) as.vector(transition_matrix(x, p)), numeric(length(states))))
   } else .stationary_laws(x, positions)
   stat_law <- cbind(positions, stat_law)
   colnames(stat_law) <-  c("position",states)
@@ -68,7 +68,7 @@ stationary_distributions <- function(x, start = 1, end = NULL, step = 1, output_
 #'
 #' @description Computes the laws of the state at the positions \code{start},
 #'   \code{start + step}, ..., up to \code{end}, starting from the initial law of the model (see
-#'   \link[drimmR]{getDistribution}).
+#'   \link[drimmR]{state_distribution}).
 #'
 #' @param x An object of class \code{dmm}.
 #' @param start First position (default 1).
@@ -87,11 +87,11 @@ stationary_distributions <- function(x, start = 1, end = NULL, step = 1, output_
 #' \insertRef{BaVe2018}{drimmR}
 #' \insertRef{Ver08}{drimmR}
 #' @export
-#' @seealso \link[drimmR]{getDistribution}, \link[drimmR]{stationary_distributions}
+#' @seealso \link[drimmR]{state_distribution}, \link[drimmR]{stationary_distributions}
 #' @examples
 #' \donttest{
 #' data(lambda, package = "drimmR")
-#' x <- fitdmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+#' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
 #' distributions(x, start = 1, end = 1000, step = 100, plot = TRUE)
 #' }
 distributions <- function(x, start = 1, end = NULL, step = 1, output_file=NULL, plot=FALSE, ncpu=2) {
@@ -110,7 +110,7 @@ distributions <- function(x, start = 1, end = NULL, step = 1, output_file=NULL, 
   positions <- seq(from=start, to=end, by=step)
 
   # law of X_t for t = k..n, by recursion from the initial law x$init
-  laws <- getDistribution(x, all.pos = TRUE)
+  laws <- state_distribution(x, all.pos = TRUE)
   law_at <- function(t) {
     if (k == 0L) return(laws[t + 1L, ])
     if (t >= k) return(laws[t - k + 1L, ])
@@ -171,11 +171,11 @@ distributions <- function(x, start = 1, end = NULL, step = 1, output_file=NULL, 
 #' \insertRef{BaVe2018}{drimmR}
 #' \insertRef{Ver08}{drimmR}
 #' @export
-#' @seealso \link[drimmR]{reliability}, \link[drimmR]{maintainability}, \link[drimmR]{failureRate}
+#' @seealso \link[drimmR]{reliability}, \link[drimmR]{maintainability}, \link[drimmR]{failure_rate}
 #'
 #' @examples
 #' data(lambda, package = "drimmR")
-#' x <- fitdmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+#' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
 #' upstates <- c("c", "t")
 #' availability(x, k1 = 0, k2 = 200, upstates = upstates, plot = TRUE)
 availability <- function(x, k1=0L,k2, upstates, output_file=NULL, plot=FALSE, ncpu=2) {
@@ -234,11 +234,11 @@ availability <- function(x, k1=0L,k2, upstates, output_file=NULL, plot=FALSE, nc
 #' \insertRef{BaVe2018}{drimmR}
 #' \insertRef{Ver08}{drimmR}
 #' @export
-#' @seealso \link[drimmR]{availability}, \link[drimmR]{maintainability}, \link[drimmR]{failureRate}
+#' @seealso \link[drimmR]{availability}, \link[drimmR]{maintainability}, \link[drimmR]{failure_rate}
 #'
 #' @examples
 #' data(lambda, package = "drimmR")
-#' x <- fitdmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+#' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
 #' upstates <- c("c", "t")
 #' reliability(x, k1 = 0, k2 = 200, upstates = upstates, plot = TRUE)
 reliability <- function(x, k1=0L,k2, upstates, output_file=NULL, plot=FALSE, ncpu=2) {
@@ -297,11 +297,11 @@ reliability <- function(x, k1=0L,k2, upstates, output_file=NULL, plot=FALSE, ncp
 #' \insertRef{BaVe2018}{drimmR}
 #' \insertRef{Ver08}{drimmR}
 #' @export
-#' @seealso \link[drimmR]{availability}, \link[drimmR]{reliability}, \link[drimmR]{failureRate}
+#' @seealso \link[drimmR]{availability}, \link[drimmR]{reliability}, \link[drimmR]{failure_rate}
 #'
 #' @examples
 #' data(lambda, package = "drimmR")
-#' x <- fitdmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+#' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
 #' upstates <- c("c", "t")
 #' maintainability(x, k1 = 0, k2 = 200, upstates = upstates, plot = TRUE)
 maintainability <- function(x, k1=0L,k2, upstates, output_file=NULL, plot=FALSE, ncpu=2) {
@@ -367,10 +367,10 @@ maintainability <- function(x, k1=0L,k2, upstates, output_file=NULL, plot=FALSE,
 #'
 #' @examples
 #' data(lambda, package = "drimmR")
-#' x <- fitdmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+#' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
 #' upstates <- c("c", "t")
-#' failureRate(x, k1 = 0, k2 = 200, upstates = upstates, failure.rate = "BMP", plot = TRUE)
-failureRate <- function(x, k1=0L,k2, upstates,failure.rate=c("BMP","RG"), output_file=NULL, plot=FALSE) {
+#' failure_rate(x, k1 = 0, k2 = 200, upstates = upstates, failure.rate = "BMP", plot = TRUE)
+failure_rate <- function(x, k1=0L,k2, upstates,failure.rate=c("BMP","RG"), output_file=NULL, plot=FALSE) {
 
   if (is.null(failure.rate) || identical(failure.rate, c("BMP", "RG"))) failure.rate <- "BMP"
   if (!(is.character(failure.rate) && length(failure.rate) == 1L && failure.rate %in% c("BMP", "RG")))
@@ -417,7 +417,7 @@ failureRate <- function(x, k1=0L,k2, upstates,failure.rate=c("BMP","RG"), output
   words[apply(digits, 1L, function(d) all(x$states[d] %in% U))]
 }
 
-# Checks shared by availability, reliability, maintainability and failureRate
+# Checks shared by availability, reliability, maintainability and failure_rate
 .check_frame <- function(x, k1, k2) {
   .check_dmm(x)
   if (x$order == 0L) stop("This measure is not relevant for DMM of order 0", call. = FALSE)

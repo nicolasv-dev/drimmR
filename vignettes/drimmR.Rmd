@@ -291,7 +291,7 @@ reliability measures and to the computation of the probabilities of a
 word occurrence under a given model.
 
 The package is organized around objects of class `dmm`. A model is
-created either by `fitdmm()`, which estimates it from one or several
+created either by `fit_dmm()`, which estimates it from one or several
 sequences, or by `dmm()`, which builds it from parameters given by the
 user. All the other functions take such an object as input. They are
 listed by task in the table below and detailed in the following
@@ -299,23 +299,27 @@ sections.
 
 | Task | Functions | Output |
 |:-----|:----------|:-------|
-| Create a model | `fitdmm()`, `dmm()` | an object of class `dmm` |
+| Create a model | `fit_dmm()`, `dmm()` | an object of class `dmm` |
 | Display a model | `print()`, `summary()`, `plot()` | characteristics, stationary laws, goodness of fit, curves of the transition probabilities |
 | Goodness of fit | `logLik()`, `AIC()`, `BIC()` | log-likelihood, AIC, BIC of sequences |
-| Transition matrices and laws | `getTransitionMatrix()`, `getDistribution()`, `getStationaryLaw()`, `distributions()`, `stationary_distributions()` | matrix at a position; distributions and stationary laws at one or all positions |
-| Words | `word_probability()`, `word_probabilities()`, `words_probabilities()`, `lengthWord_probabilities()` | probabilities of appearance of words along the sequence |
-| Reliability | `reliability()`, `availability()`, `maintainability()`, `failureRate()` | values over the period $[k_1, k_2]$, optionally plotted |
+| Transition matrices and laws | `transition_matrix()`, `state_distribution()`, `stationary_law()`, `distributions()`, `stationary_distributions()` | matrix at a position; distributions and stationary laws at one or all positions |
+| Words | `word_probability()`, `word_probabilities()`, `words_probabilities()`, `length_word_probabilities()` | probabilities of appearance of words along the sequence |
+| Reliability | `reliability()`, `availability()`, `maintainability()`, `failure_rate()` | values over the period $[k_1, k_2]$, optionally plotted |
 | Simulation | `simulate()` | a simulated sequence |
 
 Table: Functions of `drimmR` by task.
 
+Since version 1.2.1, all the functions follow the same naming style. The former names
+`fitdmm()`, `getTransitionMatrix()`, `getStationaryLaw()`, `getDistribution()`,
+`lengthWord_probabilities()` and `failureRate()` remain available as aliases.
+
 ## Estimation of drifting Markov models {#subsection_pack_estim}
 
-The estimation of DMMs is carried out by the functions `fitdmm`, when
+The estimation of DMMs is carried out by the function `fit_dmm()`, when
 starting from one (several) sample path (and obtain LSE). We will
 describe this function in the sequel.
 
-1.  The function `fitdmm`
+1.  The function `fit_dmm`
 
 The different **arguments** of this function are:
 
@@ -341,13 +345,13 @@ The different **arguments** of this function are:
     sequence)
 
 Here we have an example of an estimation of a drifting Markov model of
-order 1 and degree 1 using the function `fitdmm`, starting from a DNA
+order 1 and degree 1 using the function `fit_dmm`, starting from a DNA
 sequence called `lambda`.
 
 ```{r}
 data(lambda, package = "drimmR")
 states <- c("a","c","g","t")
-dmm <- fitdmm(lambda, 1, 1, states, init.estim="freq", fit.method="sum")
+dmm <- fit_dmm(lambda, 1, 1, states, init.estim="freq", fit.method="sum")
 dmm
 ```
 
@@ -392,7 +396,7 @@ where $\mu$ is the initial law of the model.
 ```{r}
 data(lambda, package = "drimmR")
 sequence <- c("a","g","g","t","c","g","a","t","a","a","a")
-dmm <-fitdmm(lambda, 1, 1, c('a','c','g','t'), init.estim = "freq")
+dmm <-fit_dmm(lambda, 1, 1, c('a','c','g','t'), init.estim = "freq")
 
 logLik(dmm, sequence)
 
@@ -401,7 +405,7 @@ AIC(dmm, sequence)
 BIC(dmm, sequence)
 ```
 
-The function `getTransitionMatrix` evaluates the transition matrix at a
+The function `transition_matrix` evaluates the transition matrix at a
 given position. The function has the following arguments :
 
 -   `x`: Object of class `dmm`
@@ -410,12 +414,12 @@ given position. The function has the following arguments :
 
 ```{r}
 data(lambda)
-dmm <- fitdmm(lambda, 1, 1, c('a','c','g','t'),init.estim = "freq")
+dmm <- fit_dmm(lambda, 1, 1, c('a','c','g','t'),init.estim = "freq")
 t <- 10
-getTransitionMatrix(dmm,pos=t)
+transition_matrix(dmm,pos=t)
 ```
 
-The function `getStationaryLaw` evaluates the stationary law at a given
+The function `stationary_law` evaluates the stationary law at a given
 position or for all positions along the list of sequence(s).
 
 -   `x`: Object of class `dmm`
@@ -425,16 +429,16 @@ position or for all positions along the list of sequence(s).
 -   `all.pos`: FALSE (default, evaluation at pos index) ; TRUE
     (evaluation for all pos index)
 
--   `internal`: FALSE (default) ; TRUE (for internal use of fitdmm
+-   `internal`: FALSE (default) ; TRUE (for internal use of fit_dmm
     initial law)
 
 ```{r}
 data(lambda, package = "drimmR")
 sequence <- sample(lambda, 30, replace=TRUE )
-dmm <- fitdmm(sequence, 1, 1, c('a','c','g','t'), init.estim = "freq")
+dmm <- fit_dmm(sequence, 1, 1, c('a','c','g','t'), init.estim = "freq")
 t <- 10
-getStationaryLaw(dmm,pos=t)
-getStationaryLaw(dmm,all.pos=TRUE)
+stationary_law(dmm,pos=t)
+stationary_law(dmm,all.pos=TRUE)
 ```
 
 ### Analysis of a model {#subsection_pack_analysis}
@@ -465,7 +469,7 @@ It returns the numerical value of the probability.\
 
 ```{r}
 data(lambda, package = "drimmR")
-dmm <- fitdmm(lambda, 1, 1, c('a','c','g','t'), init.estim = "freq")
+dmm <- fit_dmm(lambda, 1, 1, c('a','c','g','t'), init.estim = "freq")
 word_probability("cgt",10,dmm,output_file=tempfile("drimmR"))
 ```
 
@@ -492,7 +496,7 @@ given in `pos`.\
 
 ```{r}
 data(lambda, package = "drimmR")
-dmm <- fitdmm(lambda, 1, 1, c('a','c','g','t'), init.estim = "freq", fit.method="sum")
+dmm <- fit_dmm(lambda, 1, 1, c('a','c','g','t'), init.estim = "freq", fit.method="sum")
 res <- word_probabilities("cgt", c(100, length(lambda)-3), dmm, output_file=tempfile("drimmR"), plot=TRUE)
 head(res[[1]], n=10)
 res[2]
@@ -518,13 +522,13 @@ It returns a data frame of probabilities computed for each element of
 
 ```
 data(lambda, package = "drimmR")
-dmm <- fitdmm(lambda, 1, 1, c('a','c','g','t'), init.estim = "freq")
+dmm <- fit_dmm(lambda, 1, 1, c('a','c','g','t'), init.estim = "freq")
 res <- words_probabilities(c("atcgattc", "taggct", "ggatcgg"), c(100, length(lambda)-8), dmm, output_file=tempfile("drimmR"), plot=TRUE)
 head(res[[1]], n=10)
 res[2]
 ```
 
-1.  The function `lengthWord_probabilities` computes the probabilities of
+1.  The function `length_word_probabilities` computes the probabilities of
     occurrence of the observed word of given size in a sequence at
     several positions. This function has the following **arguments**:
 
@@ -546,8 +550,8 @@ It returns a data frame of probability by position\
 
 ```{r}
 data(lambda, package = "drimmR")
-dmm <- fitdmm(lambda, 1, 1, c('a','c','g','t'), init.estim = "freq")
-res <- lengthWord_probabilities(2, lambda, c(100, length(lambda)-2), dmm, output_file=tempfile("drimmR"), plot=TRUE)
+dmm <- fit_dmm(lambda, 1, 1, c('a','c','g','t'), init.estim = "freq")
+res <- length_word_probabilities(2, lambda, c(100, length(lambda)-2), dmm, output_file=tempfile("drimmR"), plot=TRUE)
 res[2]
 ```
 
@@ -577,7 +581,7 @@ ones.
 
 ```{r}
 data(lambda, package = "drimmR")
-dmm <- fitdmm(lambda, 1, 1, c('a','c','g','t'), init.estim = "freq")
+dmm <- fit_dmm(lambda, 1, 1, c('a','c','g','t'), init.estim = "freq")
 # simulate a sequence of length 20 000 from dmm
 sim <- simulate(dmm, output_file = tempfile("drimmR"), sequence_size = 20000, seed = 1)
 head(sim, 30)
@@ -590,7 +594,7 @@ table(sim[18001:20000]) / 2000
 
 The reliability measures are computed by means of the following
 functions: `availability`, `reliability` (survival function),
-`maintainability` and `failureRate` (the classical failure rate, called
+`maintainability` and `failure_rate` (the classical failure rate, called
 BMP-failure rate, and a more recent failure rate adapted to discrete
 data, called RG-failure rate). For more details on these reliability
 measures one can see **@Bar2004b**; **@Bar2008b**. All these functions have
@@ -614,7 +618,7 @@ the following **arguments**:
 -   `plot`: display figure plot of the corresponding reliability measure
     along the positions if TRUE
 
-The function `failureRate` enables to select the type of evaluated
+The function `failure_rate` enables to select the type of evaluated
 failure rate with an additional argument :
 
 -   `failure.rate`: Default="BMP", then the BMP-failure rate is
@@ -632,7 +636,7 @@ system starts in a working state), and the plot if `plot=TRUE`.
 
 ```{r}
 data(lambda, package = "drimmR")
-dmm <- fitdmm(lambda, 1, 1, c("a","c","g","t"), init.estim ="freq", fit.method="sum")
+dmm <- fit_dmm(lambda, 1, 1, c("a","c","g","t"), init.estim ="freq", fit.method="sum")
 reliability(dmm, k1=1, k2=10, upstates=c("a","c"),output_file = tempfile("drimmR"), plot=TRUE)
 ```
 
@@ -640,7 +644,7 @@ reliability(dmm, k1=1, k2=10, upstates=c("a","c"),output_file = tempfile("drimmR
 
 ```{r}
 data(lambda, package = "drimmR")
-dmm <- fitdmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq", fit.method="sum")
+dmm <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq", fit.method="sum")
 availability(dmm, k1=1, k2=10, upstates=c("a","c"), output_file = tempfile("drimmR"), plot=TRUE)
 ```
 
@@ -648,7 +652,7 @@ availability(dmm, k1=1, k2=10, upstates=c("a","c"), output_file = tempfile("drim
 
 ```{r}
 data(lambda, package = "drimmR")
-dmm <- fitdmm(lambda, 1, 1, c("a","c","g","t"), init.estim="freq", fit.method="sum")
+dmm <- fit_dmm(lambda, 1, 1, c("a","c","g","t"), init.estim="freq", fit.method="sum")
 maintainability(dmm, k1=1, k2=10, upstates=c("a","c"), output_file = tempfile("drimmR"), plot=TRUE)
 ```
 
@@ -656,8 +660,8 @@ maintainability(dmm, k1=1, k2=10, upstates=c("a","c"), output_file = tempfile("d
 
 ```{r}
 data(lambda, package = "drimmR")
-dmm <- fitdmm(lambda, 1, 1, c("a","c","g","t"), init.estim="freq", fit.method="sum")
-failureRate(dmm, k1=1, k2=10, upstates=c("a","c"), failure.rate="BMP", output_file=tempfile("drimmR"), plot=TRUE)
+dmm <- fit_dmm(lambda, 1, 1, c("a","c","g","t"), init.estim="freq", fit.method="sum")
+failure_rate(dmm, k1=1, k2=10, upstates=c("a","c"), failure.rate="BMP", output_file=tempfile("drimmR"), plot=TRUE)
 ```
 
 # Concluding remarks {#concluding}

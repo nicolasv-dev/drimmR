@@ -24,7 +24,7 @@ the points of support \eqn{\Pi_0, \ldots, \Pi_1}.}
 \eqn{X_0, \ldots, X_n}.}
 }
 \value{
-An object of class \code{dmm} (see \link[drimmR]{fitdmm}).
+An object of class \code{dmm} (see \link[drimmR]{fit_dmm}).
 }
 \description{
 Creates an object of class \code{dmm} from parameters given by the user, without
@@ -32,8 +32,8 @@ Creates an object of class \code{dmm} from parameters given by the user, without
 }
 \details{
 The returned object has the same structure as the one returned by
-  \link[drimmR]{fitdmm}, so that it can be used with all the functions of the package
-  (\link[drimmR]{simulate.dmm}, \link[drimmR]{getTransitionMatrix}, \link[drimmR]{reliability},
+  \link[drimmR]{fit_dmm}, so that it can be used with all the functions of the package
+  (\link[drimmR]{simulate.dmm}, \link[drimmR]{transition_matrix}, \link[drimmR]{reliability},
   ...).
 
   A polynomial drifting Markov chain of order \eqn{k}, degree \eqn{d} and length \eqn{n} is
@@ -50,7 +50,7 @@ The returned object has the same structure as the one returned by
   \code{states} and the rows are the words of length \eqn{k} built from \code{states} in this
   order (for \code{states = c("u", "d")} and \eqn{k = 2}: uu, ud, du, dd); with names, they are
   reordered according to their names. The same rule applies to \code{init}. In the returned
-  object, the states are sorted in alphabetical order, as in \link[drimmR]{fitdmm}, and the rows
+  object, the states are sorted in alphabetical order, as in \link[drimmR]{fit_dmm}, and the rows
   of the matrices and the initial law are reordered accordingly.
 }
 \examples{
@@ -68,14 +68,14 @@ Pi1 <- matrix(c(0.70, 0.10, 0.10, 0.10,
               nrow = 4, byrow = TRUE)
 model <- dmm(states = states, init = c(0.25, 0.25, 0.25, 0.25),
              matrices = list(Pi0, Pi1), order = 1, degree = 1, length = 1000)
-getTransitionMatrix(model, pos = 500)
+transition_matrix(model, pos = 500)
 }
 \references{
 \insertRef{BaVe2018}{drimmR}
 \insertRef{Ver08}{drimmR}
 }
 \seealso{
-\link[drimmR]{fitdmm}, \link[drimmR]{simulate.dmm}, \link[drimmR]{getTransitionMatrix}
+\link[drimmR]{fit_dmm}, \link[drimmR]{simulate.dmm}, \link[drimmR]{transition_matrix}
 }
 \author{
 Georges Sadaka

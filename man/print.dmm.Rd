@@ -22,9 +22,9 @@ Prints the order, the degree, the length, the state space, the number of
 }
 \examples{
 data(lambda, package = "drimmR")
-x <- fitdmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
 x
 }
 \seealso{
-\link[drimmR]{fitdmm}, \link[drimmR]{dmm}, \link[drimmR]{summary.dmm}, \link[drimmR]{plot.dmm}
+\link[drimmR]{fit_dmm}, \link[drimmR]{dmm}, \link[drimmR]{summary.dmm}, \link[drimmR]{plot.dmm}
 }

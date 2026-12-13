@@ -44,14 +44,14 @@ $$\Pi_{\frac{t}{n}} = \left(1 - \frac{t}{n}\right) \Pi_0 + \frac{t}{n} \Pi_1, \q
 
 Polynomial drifting Markov chains of order $k$ and degree $d$ combine $d+1$ transition matrices of order $k$ with Lagrange polynomials. This gives a smooth non-homogeneity with far fewer parameters than a general non-homogeneous chain. Negative entries, possible when $d > 1$, are set to 0 and the rows normalized.
 
-A model, an object of S3 class `dmm`, is either specified by `dmm()` or estimated by `fitdmm()` from one or several sequences, complete or incomplete, of equal or different lengths. For a specified or estimated model, the package can:
+A model, an object of S3 class `dmm`, is either specified by `dmm()` or estimated by `fit_dmm()` from one or several sequences, complete or incomplete, of equal or different lengths. For a specified or estimated model, the package can:
 
 * simulate sequences (method `simulate()` of `stats`);
 * display, summarize and plot the model (`print()`, `summary()`, `plot()`);
 * compute the log-likelihood, AIC and BIC of any sequences (methods `logLik()`, `AIC()`, `BIC()` of `stats`);
-* compute transition matrices, stationary laws and distributions at a position or along the sequence (`getTransitionMatrix()`, `getStationaryLaw()`, `getDistribution()`, `stationary_distributions()`, `distributions()`);
+* compute transition matrices, stationary laws and distributions at a position or along the sequence (`transition_matrix()`, `stationary_law()`, `state_distribution()`, `stationary_distributions()`, `distributions()`);
 * compute probabilities of words along a sequence (`word_probability()` and related functions);
-* compute exact reliability, availability, maintainability and BMP- and RG-failure rates [@Roy:1992] (`reliability()`, `availability()`, `maintainability()`, `failureRate()`).
+* compute exact reliability, availability, maintainability and BMP- and RG-failure rates [@Roy:1992] (`reliability()`, `availability()`, `maintainability()`, `failure_rate()`).
 
 # Statement of need
 
@@ -65,7 +65,7 @@ For semi-Markov models, the `semiMarkov` package [@Listwon:2015] performs maximu
 
 # Software design
 
-`drimmR` is written in `R` around the S3 class `dmm`, which stores the state space, the order, the degree, the length, the points of support and the initial law. Models created by `dmm()` and estimated by least squares by `fitdmm()` [@Vergne:2008] are handled in the same way by all the functions, and work with the generic functions of `R`. The log-likelihood methods take the sequences as an argument, so that training, new or simulated sequences can be evaluated. All the functions check their arguments and give error messages naming the argument and its allowed values.
+`drimmR` is written in `R` around the S3 class `dmm`, which stores the state space, the order, the degree, the length, the points of support and the initial law. Models created by `dmm()` and estimated by least squares by `fit_dmm()` [@Vergne:2008] are handled in the same way by all the functions, and work with the generic functions of `R`. The log-likelihood methods take the sequences as an argument, so that training, new or simulated sequences can be evaluated. All the functions check their arguments and give error messages naming the argument and its allowed values.
 
 Three choices keep the code short and generic. The transition matrix at any position is obtained from the points of support and the Lagrange polynomials, so that every degree is handled in the same way. A chain of order $k$ is treated as a chain of order 1 on the words of length $k$, so that distributions, stationary laws and the reliability measures of @Barbu:2019 are computed by the same matrix recursions for every order. The transition matrices of a range of positions are computed at once by one matrix product, so that, e.g., the distributions along the 48,502 positions of the `lambda` sequence take less than a second.
 
@@ -73,7 +73,7 @@ The results are checked by unit tests against exact values obtained by enumerati
 
 # Example
 
-We create a linear drifting Markov chain of order 1 and length $n = 10{,}000$ between $\Pi_0$ and $\Pi_1$ (`drimmR` is installed from CRAN with `install.packages("drimmR")`):
+We create a linear drifting Markov chain of order 1 and length $n = 10{,}000$ between $\Pi_0$ and $\Pi_1$ (`drimmR` 1.2.1 or later is installed from CRAN with `install.packages("drimmR")`, and the development version with `remotes::install_github("nicolasv-dev/drimmR")`):
 
 ```r
 library(drimmR)
@@ -89,7 +89,7 @@ Pi1 <- matrix(c(0.70, 0.10, 0.10, 0.10,
                 0.10, 0.10, 0.10, 0.70), nrow = 4, byrow = TRUE)
 model <- dmm(states = states, init = rep(0.25, 4), matrices = list(Pi0, Pi1),
              order = 1, degree = 1, length = 10000)
-getTransitionMatrix(model, pos = 5000)
+transition_matrix(model, pos = 5000)
 ```
 
 ```
@@ -104,14 +104,14 @@ We simulate 10 complete sequences $X_0, \ldots, X_n$ and estimate the model from
 
 ```r
 seqs <- simulate(model, nsim = 10)
-estimate <- fitdmm(seqs, order = 1, degree = 1, states = states, init.estim = "freq")
+estimate <- fit_dmm(seqs, order = 1, degree = 1, states = states, init.estim = "freq")
 ```
 
 The package provides the genome of the bacteriophage lambda (`lambda`, 48,502 nucleotides). We fit a linear model of order 1 and summarize it, with the goodness of fit of the sequence:
 
 ```r
 data(lambda, package = "drimmR")
-dmm <- fitdmm(lambda, order = 1, degree = 1, states = states, init.estim = "freq")
+dmm <- fit_dmm(lambda, order = 1, degree = 1, states = states, init.estim = "freq")
 summary(dmm, lambda)
 ```
 

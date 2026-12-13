@@ -25,13 +25,13 @@
 #' @references
 #' \insertRef{BaVe2018}{drimmR}
 #' \insertRef{Ver08}{drimmR}
-#' @seealso \link[drimmR]{fitdmm}
+#' @seealso \link[drimmR]{fit_dmm}
 #' @name logLik.dmm
 #' @rdname drimmR-logLik
 #' @export
 #' @examples
 #' data(lambda, package = "drimmR")
-#' x <- fitdmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+#' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
 #' logLik(x, lambda)
 #' AIC(x, lambda)
 #' BIC(x, sequences = lambda)

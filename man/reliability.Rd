@@ -51,7 +51,7 @@ Let \eqn{E} be the state space, split into the working states \eqn{U} (the
 }
 \examples{
 data(lambda, package = "drimmR")
-x <- fitdmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
 upstates <- c("c", "t")
 reliability(x, k1 = 0, k2 = 200, upstates = upstates, plot = TRUE)
 }
@@ -60,7 +60,7 @@ reliability(x, k1 = 0, k2 = 200, upstates = upstates, plot = TRUE)
 \insertRef{Ver08}{drimmR}
 }
 \seealso{
-\link[drimmR]{availability}, \link[drimmR]{maintainability}, \link[drimmR]{failureRate}
+\link[drimmR]{availability}, \link[drimmR]{maintainability}, \link[drimmR]{failure_rate}
 }
 \author{
 Alexandre Seiller

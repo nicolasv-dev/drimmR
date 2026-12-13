@@ -35,9 +35,9 @@ Summarizes a drifting Markov model: its characteristics, the stationary laws
 }
 \examples{
 data(lambda, package = "drimmR")
-x <- fitdmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
 summary(x, lambda)
 }
 \seealso{
-\link[drimmR]{logLik.dmm}, \link[drimmR]{getStationaryLaw}
+\link[drimmR]{logLik.dmm}, \link[drimmR]{stationary_law}
 }

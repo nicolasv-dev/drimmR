@@ -37,12 +37,12 @@ A list of two elements: a matrix with the column \code{position} and one column 
 \description{
 Computes the laws of the state at the positions \code{start},
   \code{start + step}, ..., up to \code{end}, starting from the initial law of the model (see
-  \link[drimmR]{getDistribution}).
+  \link[drimmR]{state_distribution}).
 }
 \examples{
 \donttest{
 data(lambda, package = "drimmR")
-x <- fitdmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
 distributions(x, start = 1, end = 1000, step = 100, plot = TRUE)
 }
 }
@@ -51,7 +51,7 @@ distributions(x, start = 1, end = 1000, step = 100, plot = TRUE)
 \insertRef{Ver08}{drimmR}
 }
 \seealso{
-\link[drimmR]{getDistribution}, \link[drimmR]{stationary_distributions}
+\link[drimmR]{state_distribution}, \link[drimmR]{stationary_distributions}
 }
 \author{
 Alexandre Seiller

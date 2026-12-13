@@ -33,11 +33,11 @@ A list of two elements: a matrix with the column \code{position} and one column 
 }
 \description{
 Computes the stationary laws of the states at the positions
-  \code{start}, \code{start + step}, ..., up to \code{end} (see \link[drimmR]{getStationaryLaw}).
+  \code{start}, \code{start + step}, ..., up to \code{end} (see \link[drimmR]{stationary_law}).
 }
 \examples{
 data(lambda, package = "drimmR")
-x <- fitdmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
 stationary_distributions(x, start = 1, end = 1000, step = 100, plot = TRUE)
 }
 \references{
@@ -45,7 +45,7 @@ stationary_distributions(x, start = 1, end = 1000, step = 100, plot = TRUE)
 \insertRef{Ver08}{drimmR}
 }
 \seealso{
-\link[drimmR]{getStationaryLaw}, \link[drimmR]{distributions}
+\link[drimmR]{stationary_law}, \link[drimmR]{distributions}
 }
 \author{
 Alexandre Seiller

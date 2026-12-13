@@ -94,7 +94,7 @@
 
 # Transition matrix on the words of length k (order 1 matrix) at position pos
 .word_transition_matrix <- function(x, pos) {
-  P <- getTransitionMatrix(x, pos)
+  P <- transition_matrix(x, pos)
   if (x$order > 1L) P <- .overlap_states(P)
   P
 }
@@ -190,7 +190,7 @@
     if (length(p) == 0) return(rep(0, degree + 1))
     # Get Polynomials for every positions
     # p is the R index of the last letter of the word, i.e. t + 1 for X_t:
-    # position of X_t normalized as t / n, as in getTransitionMatrix()
+    # position of X_t normalized as t / n, as in transition_matrix()
     p <- (p - 1) / model.length
     Polynomials <- coef %*% .powers_pos(p, degree)
     # Return sums
@@ -301,7 +301,7 @@
 
 # Transition matrices at the given positions, as an array
 # [position, context (word of length k), state]: Pi_{t/n} = sum_i A_i(t/n) Pi_{i/d},
-# negative values set to 0, then each row normalized (as getTransitionMatrix).
+# negative values set to 0, then each row normalized (as transition_matrix).
 .transition_array <- function(x, positions) {
   s <- length(x$states)
   nbl <- s^x$order

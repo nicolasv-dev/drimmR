@@ -70,13 +70,13 @@ bic <- function(x, sequences, ncpu=2) {
 #' @references
 #' \insertRef{BaVe2018}{drimmR}
 #' \insertRef{Ver08}{drimmR}
-#' @seealso \link[drimmR]{fitdmm}, \link[drimmR]{getStationaryLaw}, \link[drimmR]{plot.dmm}
+#' @seealso \link[drimmR]{fit_dmm}, \link[drimmR]{stationary_law}, \link[drimmR]{plot.dmm}
 #' @examples
 #' data(lambda, package = "drimmR")
-#' x <- fitdmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
-#' getTransitionMatrix(x, pos = 10)
-getTransitionMatrix <- function(x, pos) {
-  UseMethod("getTransitionMatrix", x)
+#' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+#' transition_matrix(x, pos = 10)
+transition_matrix <- function(x, pos) {
+  UseMethod("transition_matrix", x)
 }
 
 
@@ -111,14 +111,14 @@ getTransitionMatrix <- function(x, pos) {
 #' @references
 #' \insertRef{BaVe2018}{drimmR}
 #' \insertRef{Ver08}{drimmR}
-#' @seealso \link[drimmR]{stationary_distributions}, \link[drimmR]{getDistribution},
-#'   \link[drimmR]{getTransitionMatrix}
+#' @seealso \link[drimmR]{stationary_distributions}, \link[drimmR]{state_distribution},
+#'   \link[drimmR]{transition_matrix}
 #' @examples
 #' data(lambda, package = "drimmR")
-#' x <- fitdmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
-#' getStationaryLaw(x, pos = 10)
-getStationaryLaw <- function(x, pos, all.pos=FALSE, internal=FALSE, ncpu=2) {
-  UseMethod("getStationaryLaw", x)
+#' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+#' stationary_law(x, pos = 10)
+stationary_law <- function(x, pos, all.pos=FALSE, internal=FALSE, ncpu=2) {
+  UseMethod("stationary_law", x)
 }
 
 
@@ -155,13 +155,13 @@ getStationaryLaw <- function(x, pos, all.pos=FALSE, internal=FALSE, ncpu=2) {
 #' @references
 #' \insertRef{BaVe2018}{drimmR}
 #' \insertRef{Ver08}{drimmR}
-#' @seealso \link[drimmR]{distributions}, \link[drimmR]{getStationaryLaw},
-#'   \link[drimmR]{getTransitionMatrix}
+#' @seealso \link[drimmR]{distributions}, \link[drimmR]{stationary_law},
+#'   \link[drimmR]{transition_matrix}
 #' @examples
 #' data(lambda, package = "drimmR")
-#' x <- fitdmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
-#' getDistribution(x, pos = 10)
-getDistribution <- function(x, pos, all.pos=FALSE, internal=FALSE, ncpu=2) {
-  UseMethod("getDistribution", x)
+#' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+#' state_distribution(x, pos = 10)
+state_distribution <- function(x, pos, all.pos=FALSE, internal=FALSE, ncpu=2) {
+  UseMethod("state_distribution", x)
 }
 

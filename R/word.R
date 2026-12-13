@@ -25,10 +25,10 @@
 #' \insertRef{Ver08}{drimmR}
 #' @export
 #' @seealso \link[drimmR]{word_probabilities}, \link[drimmR]{words_probabilities},
-#'   \link[drimmR]{lengthWord_probabilities}
+#'   \link[drimmR]{length_word_probabilities}
 #' @examples
 #' data(lambda, package = "drimmR")
-#' x <- fitdmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+#' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
 #' word_probability("aggctga", 4, x)
 word_probability <-function(word, pos, x, output_file=NULL, internal=FALSE, ncpu=2){
 
@@ -79,7 +79,7 @@ word_probability <-function(word, pos, x, output_file=NULL, internal=FALSE, ncpu
 #' @seealso \link[drimmR]{word_probability}, \link[drimmR]{words_probabilities}
 #' @examples
 #' data(lambda, package = "drimmR")
-#' x <- fitdmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+#' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
 #' word_probabilities("aggctga", c(100, 300), x, plot = TRUE)
 word_probabilities <-function(word, pos, x,  output_file=NULL,plot=FALSE){
   proba <- c()
@@ -147,7 +147,7 @@ word_probabilities <-function(word, pos, x,  output_file=NULL,plot=FALSE){
 #' @seealso \link[drimmR]{word_probability}, \link[drimmR]{word_probabilities}
 #' @examples
 #' data(lambda, package = "drimmR")
-#' x <- fitdmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+#' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
 #' words <- c("atcgattc", "taggct", "ggatcgg")
 #' words_probabilities(words, pos = c(100, 300), x, plot = TRUE)
 words_probabilities <- function(words, pos, x, output_file=NULL, plot=FALSE) {
@@ -228,9 +228,9 @@ words_probabilities <- function(words, pos, x, output_file=NULL, plot=FALSE) {
 #' @seealso \link[drimmR]{word_probability}, \link[drimmR]{words_probabilities}
 #' @examples
 #' data(lambda, package = "drimmR")
-#' x <- fitdmm(lambda[1:1000], 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
-#' lengthWord_probabilities(2, lambda, c(1, 998), x, plot = TRUE)
-lengthWord_probabilities <- function(m, sequence, pos, x, output_file=NULL, plot=FALSE) {
+#' x <- fit_dmm(lambda[1:1000], 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+#' length_word_probabilities(2, lambda, c(1, 998), x, plot = TRUE)
+length_word_probabilities <- function(m, sequence, pos, x, output_file=NULL, plot=FALSE) {
 
 
   .check_dmm(x)

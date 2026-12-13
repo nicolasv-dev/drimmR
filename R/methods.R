@@ -12,10 +12,10 @@
 #' @param ... Not used.
 #' @return \code{x}, invisibly.
 #' @export
-#' @seealso \link[drimmR]{fitdmm}, \link[drimmR]{dmm}, \link[drimmR]{summary.dmm}, \link[drimmR]{plot.dmm}
+#' @seealso \link[drimmR]{fit_dmm}, \link[drimmR]{dmm}, \link[drimmR]{summary.dmm}, \link[drimmR]{plot.dmm}
 #' @examples
 #' data(lambda, package = "drimmR")
-#' x <- fitdmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+#' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
 #' x
 print.dmm <- function(x, digits = 4, ...) {
   .check_digits(digits)
@@ -54,10 +54,10 @@ print.dmm <- function(x, digits = 4, ...) {
 #'   \eqn{n/2} and \eqn{n}) and \code{fit} (data frame with the length, log-likelihood, AIC and
 #'   BIC of each sequence, or \code{NULL}).
 #' @export
-#' @seealso \link[drimmR]{logLik.dmm}, \link[drimmR]{getStationaryLaw}
+#' @seealso \link[drimmR]{logLik.dmm}, \link[drimmR]{stationary_law}
 #' @examples
 #' data(lambda, package = "drimmR")
-#' x <- fitdmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+#' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
 #' summary(x, lambda)
 summary.dmm <- function(object, sequences = NULL, ...) {
   if (isFALSE(inherits(object, "dmm"))) stop("'object' parameter must be of class 'dmm'")
@@ -126,10 +126,10 @@ print.summary.dmm <- function(x, digits = 4, ...) {
 #'   \code{what = "stationary"}).
 #' @export
 #' @importFrom graphics matplot legend par
-#' @seealso \link[drimmR]{getTransitionMatrix}, \link[drimmR]{getStationaryLaw}
+#' @seealso \link[drimmR]{transition_matrix}, \link[drimmR]{stationary_law}
 #' @examples
 #' data(lambda, package = "drimmR")
-#' x <- fitdmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+#' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
 #' plot(x)
 #' plot(x, what = "stationary")
 plot.dmm <- function(x, what = c("transition", "stationary"), contexts = NULL,

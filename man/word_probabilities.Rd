@@ -35,7 +35,7 @@ The probability of the word \eqn{w_1 \ldots w_m} starting at position \eqn{p} is
 }
 \examples{
 data(lambda, package = "drimmR")
-x <- fitdmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
 word_probabilities("aggctga", c(100, 300), x, plot = TRUE)
 }
 \references{

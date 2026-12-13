@@ -37,10 +37,10 @@ Plots the transition probabilities, or the stationary laws of the states,
 }
 \examples{
 data(lambda, package = "drimmR")
-x <- fitdmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
 plot(x)
 plot(x, what = "stationary")
 }
 \seealso{
-\link[drimmR]{getTransitionMatrix}, \link[drimmR]{getStationaryLaw}
+\link[drimmR]{transition_matrix}, \link[drimmR]{stationary_law}
 }

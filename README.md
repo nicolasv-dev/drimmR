@@ -41,7 +41,7 @@ devtools::install_git("https://plmlab.math.cnrs.fr/lmrs/statistique/drimmR", dep
 ```R
 library("drimmR")
 data(lambda, package = "drimmR")
-dmm <- fitdmm(lambda, 1, 1, c('a','c','g','t'), init.estim = "freq", fit.method="sum")
+dmm <- fit_dmm(lambda, 1, 1, c('a','c','g','t'), init.estim = "freq", fit.method="sum")
 simulate(dmm, sequence_size = 100)
 ```
 

@@ -83,10 +83,10 @@
 #'   \link[drimmR]{summary.dmm}
 #' @examples
 #' data(lambda, package = "drimmR")
-#' x <- fitdmm(lambda, order = 1, degree = 1, states = c("a", "c", "g", "t"),
+#' x <- fit_dmm(lambda, order = 1, degree = 1, states = c("a", "c", "g", "t"),
 #'             init.estim = "freq", fit.method = "sum")
 #' x
-fitdmm <- function(sequences, order, degree, states,  init.estim = c("stationary", "mle", "freq", "prod", "unif"), fit.method=c("sum", "mean"), ncpu=2){
+fit_dmm <- function(sequences, order, degree, states,  init.estim = c("stationary", "mle", "freq", "prod", "unif"), fit.method=c("sum", "mean"), ncpu=2){
 
 
   # ----------------------------------------------------------- Test input parameters
@@ -241,7 +241,7 @@ fitdmm <- function(sequences, order, degree, states,  init.estim = c("stationary
 
   # ----------------------------------------------------------- initial law
 
-  # temporary model output for internal use of getStationaryLaw function
+  # temporary model output for internal use of stationary_law function
   temp.res <- list(states = states, order = as.integer(order),
                    degree = as.integer(degree), Polynomials = pCoef, length = as.integer(model.length),
                    matrices = matrices)
@@ -263,7 +263,7 @@ fitdmm <- function(sequences, order, degree, states,  init.estim = c("stationary
     Nstart <- seqinr::count(seq = unlist(sequences), wordsize = order, alphabet = states)
     init <- Nstart / sum(Nstart)
   } else if (init.method == "stationary") {
-    init <- getStationaryLaw(temp.res, pos=c(order-1), all.pos=FALSE, internal=TRUE)
+    init <- stationary_law(temp.res, pos=c(order-1), all.pos=FALSE, internal=TRUE)
   } else if (init.method == "prod"){
     Nstart <- seqinr::count(seq = unlist(sequences), wordsize = 1, alphabet = states)
     prob <- Nstart / sum(Nstart)
@@ -311,8 +311,8 @@ fitdmm <- function(sequences, order, degree, states,  init.estim = c("stationary
 #'   estimation.
 #'
 #' @details The returned object has the same structure as the one returned by
-#'   \link[drimmR]{fitdmm}, so that it can be used with all the functions of the package
-#'   (\link[drimmR]{simulate.dmm}, \link[drimmR]{getTransitionMatrix}, \link[drimmR]{reliability},
+#'   \link[drimmR]{fit_dmm}, so that it can be used with all the functions of the package
+#'   (\link[drimmR]{simulate.dmm}, \link[drimmR]{transition_matrix}, \link[drimmR]{reliability},
 #'   ...).
 #'
 #'   A polynomial drifting Markov chain of order \eqn{k}, degree \eqn{d} and length \eqn{n} is
@@ -329,7 +329,7 @@ fitdmm <- function(sequences, order, degree, states,  init.estim = c("stationary
 #'   \code{states} and the rows are the words of length \eqn{k} built from \code{states} in this
 #'   order (for \code{states = c("u", "d")} and \eqn{k = 2}: uu, ud, du, dd); with names, they are
 #'   reordered according to their names. The same rule applies to \code{init}. In the returned
-#'   object, the states are sorted in alphabetical order, as in \link[drimmR]{fitdmm}, and the rows
+#'   object, the states are sorted in alphabetical order, as in \link[drimmR]{fit_dmm}, and the rows
 #'   of the matrices and the initial law are reordered accordingly.
 #'
 #' @param states Character vector of the \eqn{s > 1} states.
@@ -344,13 +344,13 @@ fitdmm <- function(sequences, order, degree, states,  init.estim = c("stationary
 #'   \eqn{X_0, \ldots, X_n}.
 #' @author Georges Sadaka
 #'
-#' @return An object of class \code{dmm} (see \link[drimmR]{fitdmm}).
+#' @return An object of class \code{dmm} (see \link[drimmR]{fit_dmm}).
 #' @export
 #' @importFrom Rdpack reprompt
 #' @references
 #' \insertRef{BaVe2018}{drimmR}
 #' \insertRef{Ver08}{drimmR}
-#' @seealso \link[drimmR]{fitdmm}, \link[drimmR]{simulate.dmm}, \link[drimmR]{getTransitionMatrix}
+#' @seealso \link[drimmR]{fit_dmm}, \link[drimmR]{simulate.dmm}, \link[drimmR]{transition_matrix}
 #' @examples
 #' states <- c("a", "c", "g", "t")
 #' # points of support
@@ -366,7 +366,7 @@ fitdmm <- function(sequences, order, degree, states,  init.estim = c("stationary
 #'               nrow = 4, byrow = TRUE)
 #' model <- dmm(states = states, init = c(0.25, 0.25, 0.25, 0.25),
 #'              matrices = list(Pi0, Pi1), order = 1, degree = 1, length = 1000)
-#' getTransitionMatrix(model, pos = 500)
+#' transition_matrix(model, pos = 500)
 dmm <- function(states, init, matrices, order, degree = length(matrices) - 1, length) {
 
   ############################
@@ -401,11 +401,11 @@ dmm <- function(states, init, matrices, order, degree = length(matrices) - 1, le
   if (length(matrices) != degree + 1)
     stop("'matrices' must contain degree + 1 transition matrices")
 
-  # states sorted as in fitdmm; columns given without names follow the user's order
+  # states sorted as in fit_dmm; columns given without names follow the user's order
   user.states <- states
   states <- sort(states)
 
-  # words of length order, in the same order as in fitdmm
+  # words of length order, in the same order as in fit_dmm
   rows <- NULL
   if (order > 0L) {
     mers <- .get_mers(order + 1, states)
@@ -464,7 +464,7 @@ dmm <- function(states, init, matrices, order, degree = length(matrices) - 1, le
     init <- rep(1 / s^order, s^order)
     names(init) <- rows
   } else if (identical(init, "stationary")) {
-    init <- getStationaryLaw(res, pos = c(order - 1), all.pos = FALSE, internal = TRUE)
+    init <- stationary_law(res, pos = c(order - 1), all.pos = FALSE, internal = TRUE)
   } else {
     # a table is converted to a named vector
     if (is.numeric(init) && is.table(init)) init <- c(init)
@@ -495,19 +495,19 @@ dmm <- function(states, init, matrices, order, degree = length(matrices) - 1, le
 ## Getting Transition Matrices and Steady State
 ## =====================================================
 
-#' @rdname getTransitionMatrix
+#' @rdname transition_matrix
 #' @export
-getTransitionMatrix.dmm <- function(x, pos) {
+transition_matrix.dmm <- function(x, pos) {
 
   .check_dmm(x)
   if (missing(pos)) stop("'pos' must be given", call. = FALSE)
   .check_pos(pos, x)
 
   # negative probabilities (possible when degree > 1) are set to 0, then each row is normalized
-  getTransitionMatrix <- matrix(.transition_array(x, pos)[1, , ], ncol = length(x$states))
-  if (x$order > 0L) rownames(getTransitionMatrix) <- rownames(x$matrices$Pi0)
-  colnames(getTransitionMatrix) <- x$states
-  return(getTransitionMatrix)
+  transition_matrix <- matrix(.transition_array(x, pos)[1, , ], ncol = length(x$states))
+  if (x$order > 0L) rownames(transition_matrix) <- rownames(x$matrices$Pi0)
+  colnames(transition_matrix) <- x$states
+  return(transition_matrix)
 }
 
 
@@ -516,9 +516,9 @@ getTransitionMatrix.dmm <- function(x, pos) {
 
 
 
-#' @rdname getStationaryLaw
+#' @rdname stationary_law
 #' @export
-getStationaryLaw.dmm <- function(x, pos, all.pos=FALSE, internal=FALSE, ncpu=2){
+stationary_law.dmm <- function(x, pos, all.pos=FALSE, internal=FALSE, ncpu=2){
 
   .check_dmm(x)
   .check_flag(all.pos, "all.pos")
@@ -537,13 +537,13 @@ getStationaryLaw.dmm <- function(x, pos, all.pos=FALSE, internal=FALSE, ncpu=2){
                     dimnames = list(paste0("pos ", 0:x$length), x$states))
       return(res)
     }
-    return(getTransitionMatrix(x, pos))
+    return(transition_matrix(x, pos))
   }
 
   if(isFALSE(all.pos)){
 
     # Get transition matrix
-    m <- getTransitionMatrix(x, pos)
+    m <- transition_matrix(x, pos)
     names_states <- colnames(m)
 
     # Test if matrix is square
@@ -560,32 +560,32 @@ getStationaryLaw.dmm <- function(x, pos, all.pos=FALSE, internal=FALSE, ncpu=2){
 
     # Get stationary law
     res <- solve(M, R)
-    getStationaryLaw <- res
+    stationary_law <- res
 
     if(x$order>1L && isFALSE(internal)){
-      getStationaryLaw <- apply(seq.from(from = c(1:length(x$states)), to = size, by = length(x$states)),2,function(j) sum(res[j]))
+      stationary_law <- apply(seq.from(from = c(1:length(x$states)), to = size, by = length(x$states)),2,function(j) sum(res[j]))
 
       # Return result
-      names(getStationaryLaw) <- names_states
+      names(stationary_law) <- names_states
 
     }
   }
 
   if(isTRUE(all.pos)){
-    getStationaryLaw <- .stationary_laws(x, 0:x$length)
-    colnames(getStationaryLaw) <- x$states
-    rownames(getStationaryLaw) <- paste0("pos ", 0:x$length)
+    stationary_law <- .stationary_laws(x, 0:x$length)
+    colnames(stationary_law) <- x$states
+    rownames(stationary_law) <- paste0("pos ", 0:x$length)
   }
 
-  return(getStationaryLaw)
+  return(stationary_law)
 }
 
 
 
 
-#' @rdname getDistribution
+#' @rdname state_distribution
 #' @export
-getDistribution.dmm <- function(x, pos, all.pos=FALSE, internal=FALSE, ncpu=2){
+state_distribution.dmm <- function(x, pos, all.pos=FALSE, internal=FALSE, ncpu=2){
 
   .check_dmm(x)
   .check_flag(all.pos, "all.pos")
@@ -600,12 +600,12 @@ getDistribution.dmm <- function(x, pos, all.pos=FALSE, internal=FALSE, ncpu=2){
   # Treating order 0
   if (order == 0L) {
     if (isTRUE(all.pos)) {
-      res <- t(vapply(0:mod.length, function(t) as.vector(getTransitionMatrix(x, t)), numeric(length(states))))
+      res <- t(vapply(0:mod.length, function(t) as.vector(transition_matrix(x, t)), numeric(length(states))))
       colnames(res) <- states
       rownames(res) <- paste0("pos ", 0:mod.length)
       return(res)
     }
-    return(getTransitionMatrix(x, pos))
+    return(transition_matrix(x, pos))
   }
 
   if(isFALSE(all.pos)){
@@ -613,7 +613,7 @@ getDistribution.dmm <- function(x, pos, all.pos=FALSE, internal=FALSE, ncpu=2){
     # the law of the word of length k ending at pos is defined from pos = k
     .check_pos(pos, x, lo = order)
 
-    if(order>4L){warning("The getDistribution function is time consuming beyond order 4")}
+    if(order>4L){warning("The state_distribution function is time consuming beyond order 4")}
 
     # transition matrices on the words of length k, from position k to pos
     output <- lapply(order:pos, .word_transition_matrix, x = x)
@@ -621,17 +621,17 @@ getDistribution.dmm <- function(x, pos, all.pos=FALSE, internal=FALSE, ncpu=2){
     # get distribution (product with initial law of k first states)
 
     if(isFALSE(internal)){
-      getDistribution <- init.law %*% Reduce(`%*%`, output)
+      state_distribution <- init.law %*% Reduce(`%*%`, output)
 
       # set names
-      if(order==1L){colnames(getDistribution) <- states}
-      else{colnames(getDistribution) <- names(init.law)}
-      rownames(getDistribution) <- paste0("pos ", pos)
+      if(order==1L){colnames(state_distribution) <- states}
+      else{colnames(state_distribution) <- names(init.law)}
+      rownames(state_distribution) <- paste0("pos ", pos)
     }
 
     # recursive product of the transition matrices only (no initial law)
     if(isTRUE(internal)){
-      getDistribution <-  Reduce(`%*%`, output)
+      state_distribution <-  Reduce(`%*%`, output)
     }
   }
 
@@ -644,24 +644,24 @@ getDistribution.dmm <- function(x, pos, all.pos=FALSE, internal=FALSE, ncpu=2){
     s <- length(states)
     last <- .last_state_index(s, order)
     shift <- .shift_index(s, order)
-    getDistribution <- matrix(NA_real_, nrow = length(positions), ncol = s)
+    state_distribution <- matrix(NA_real_, nrow = length(positions), ncol = s)
     v <- as.vector(init.law)
     j <- 0L
     .for_positions(x, positions, function(P, p) {
       j <<- j + 1L
       if (order == 1L) {
         v <<- as.vector(v %*% P)
-        getDistribution[j, ] <<- v
+        state_distribution[j, ] <<- v
       } else {
         v <<- .word_step(v, matrix(P, s^order), shift)
-        getDistribution[j, ] <<- .last_state_law(v, s)
+        state_distribution[j, ] <<- .last_state_law(v, s)
       }
     })
-    colnames(getDistribution) <- states
-    rownames(getDistribution) <- paste0("pos ", positions)
+    colnames(state_distribution) <- states
+    rownames(state_distribution) <- paste0("pos ", positions)
   }
 
-  return(getDistribution)
+  return(state_distribution)
 }
 
 
@@ -715,7 +715,7 @@ loglik.dmm <- function(x, sequences, ncpu=2){
   }
   coefs <- .Polynomials_coeff(x$degree) %*% .powers_pos(t / x$length, x$degree)
 
-  # rows of Pi_{t/n} for the observed contexts, as in getTransitionMatrix():
+  # rows of Pi_{t/n} for the observed contexts, as in transition_matrix():
   # negative values set to 0, then each row normalized
   rowsP <- 0
   for (i in seq_len(x$degree + 1L)) {
@@ -786,12 +786,12 @@ bic.dmm <- function(x, sequences, ncpu=2) {
 #' @references
 #' \insertRef{BaVe2018}{drimmR}
 #' \insertRef{Ver08}{drimmR}
-#' @seealso \link[drimmR]{fitdmm}, \link[drimmR]{dmm}, \link[drimmR]{logLik.dmm}
+#' @seealso \link[drimmR]{fit_dmm}, \link[drimmR]{dmm}, \link[drimmR]{logLik.dmm}
 #' @return A character vector (the simulated sequence) if \code{nsim = 1}, otherwise a list of
 #'   \code{nsim} character vectors.
 #' @examples
 #' data(lambda, package = "drimmR")
-#' x <- fitdmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+#' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
 #' simulate(x, sequence_size = 100, seed = 1)
 #' simulate(x, nsim = 2, sequence_size = 50)
 simulate.dmm <- function(object, nsim = 1, seed = NULL, output_file = NULL, sequence_size = NULL,

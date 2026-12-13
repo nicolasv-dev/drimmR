@@ -53,7 +53,7 @@ The first \eqn{k} states are drawn from the initial law \code{object$init}; then
 }
 \examples{
 data(lambda, package = "drimmR")
-x <- fitdmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
 simulate(x, sequence_size = 100, seed = 1)
 simulate(x, nsim = 2, sequence_size = 50)
 }
@@ -62,7 +62,7 @@ simulate(x, nsim = 2, sequence_size = 50)
 \insertRef{Ver08}{drimmR}
 }
 \seealso{
-\link[drimmR]{fitdmm}, \link[drimmR]{dmm}, \link[drimmR]{logLik.dmm}
+\link[drimmR]{fit_dmm}, \link[drimmR]{dmm}, \link[drimmR]{logLik.dmm}
 }
 \author{
 Annthomy Gilles, Alexandre Seiller

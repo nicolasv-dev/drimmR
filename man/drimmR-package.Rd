@@ -14,10 +14,10 @@ Estimation, simulation and exact computation of reliability measures of drifting
   sequence are also computed.
 }
 \details{
-The main functions are \link[drimmR]{fitdmm} (estimation), \link[drimmR]{dmm}
+The main functions are \link[drimmR]{fit_dmm} (estimation), \link[drimmR]{dmm}
   (specification), \code{\link[drimmR]{simulate.dmm}} (simulation),
   \code{\link[drimmR]{logLik.dmm}} (log-likelihood, AIC and BIC), \link[drimmR]{reliability},
-  \link[drimmR]{availability}, \link[drimmR]{maintainability} and \link[drimmR]{failureRate}
+  \link[drimmR]{availability}, \link[drimmR]{maintainability} and \link[drimmR]{failure_rate}
   (reliability measures), and \link[drimmR]{word_probability} (probabilities of words). Objects
   of class \code{dmm} have \code{print()}, \code{summary()} and \code{plot()} methods.
 }

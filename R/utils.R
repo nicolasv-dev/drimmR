@@ -19,9 +19,8 @@
 .check_pos <- function(pos, x, name = "pos", lo = 0L, hi = x$length) {
   if (is.null(pos)) stop("'", name, "' must be given", call. = FALSE)
   if (!.is_count(pos) || pos < lo || pos > hi)
-    stop("'", name, "' must be a single integer between ", lo, " and ", hi,
-         if (hi == x$length) " (the length n of the model)" else "",
-         ", not ", .show(pos), call. = FALSE)
+    stop("'", name, "' must be an integer between ", lo, " and ",
+         if (hi == x$length) "n = " else "", hi, ", not ", .show(pos), call. = FALSE)
 }
 
 # a frame c(start, end) of positions between lo and hi

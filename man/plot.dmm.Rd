@@ -2,7 +2,7 @@
 % Please edit documentation in R/methods.R
 \name{plot.dmm}
 \alias{plot.dmm}
-\title{Plot a drifting Markov model}
+\title{Plot a Drifting Markov Model}
 \usage{
 \method{plot}{dmm}(
   x,
@@ -13,24 +13,23 @@
 )
 }
 \arguments{
-\item{x}{An object of class \code{dmm}}
+\item{x}{An object of class \code{dmm}.}
 
-\item{what}{Default="transition". If \code{what}="transition", one panel is drawn for each
-context (word of length \code{order}), giving the probabilities of the next state along
-the sequence; if \code{what}="stationary", the stationary laws of the states are drawn
-along the sequence}
+\item{what}{What to draw: \code{"transition"} (default), one panel for each context (word of
+length \code{order}) giving the probabilities of the next state along the sequence, or
+\code{"stationary"}, the stationary laws of the states along the sequence.}
 
-\item{contexts}{(Optional) The contexts (rows of the transition matrices) to draw when
-\code{what}="transition"; by default all of them, at most 16}
+\item{contexts}{Optional contexts (rows of the transition matrices) to draw when
+\code{what = "transition"}; by default all of them, at most 16.}
 
-\item{npoints}{Default=200. Number of positions at which the curves are evaluated}
+\item{npoints}{Number of positions at which the curves are evaluated (default 200).}
 
-\item{...}{Graphical parameters passed to \code{\link[graphics]{matplot}}}
+\item{...}{Graphical parameters passed to \code{\link[graphics]{matplot}}.}
 }
 \value{
 Invisibly, a list with the positions and the plotted values (an array
-  [position, context, state] for \code{what}="transition", a matrix [position, state] for
-  \code{what}="stationary")
+  [position, context, state] for \code{what = "transition"}, a matrix [position, state] for
+  \code{what = "stationary"}).
 }
 \description{
 Plots the transition probabilities, or the stationary laws of the states,
@@ -38,10 +37,10 @@ Plots the transition probabilities, or the stationary laws of the states,
 }
 \examples{
 data(lambda, package = "drimmR")
-x <- fitdmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
 plot(x)
 plot(x, what = "stationary")
 }
 \seealso{
-\link[drimmR]{getTransitionMatrix}, \link[drimmR]{getStationaryLaw}
+\link[drimmR]{transition_matrix}, \link[drimmR]{stationary_law}
 }

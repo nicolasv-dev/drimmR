@@ -4,44 +4,47 @@
 
 
 
-#' Stationary laws for a range of positions between <start> and <end>
+#' Stationary Laws of a Drifting Markov Model over a Range of Positions
 #'
-#' @param x An object of class \code{dmm}
-#' @param start Start position :  a positive integer giving the start position along the sequence from which the stationary laws of the DMM should be computed
-#' @param end End position : a positive integer giving the end position along the sequence until which the stationary laws of the DMM should be computed
-#' @param step Default=1. A step (integer)
-#' @param output_file (Optional) A file containing matrix of stationary laws (e.g, "C:/.../SL.txt")
-#' @param plot \code{FALSE} (default); \code{TRUE} (display a figure plot of stationary distribution probabilities by position)
+#' @description Computes the stationary laws of the states at the positions
+#'   \code{start}, \code{start + step}, ..., up to \code{end} (see \link[drimmR]{stationary_law}).
+#'
+#' @param x An object of class \code{dmm}.
+#' @param start First position (default 1).
+#' @param end Last position, at most the length \eqn{n} of the model (by default \eqn{n}).
+#' @param step Step between two positions (default 1).
+#' @param output_file Optional name of a file where the table is written.
+#' @param plot If \code{TRUE}, the graph of the stationary laws against the position is also
+#'   returned (default \code{FALSE}).
 #' @author Alexandre Seiller
-#'
-#' @return A matrix with positions and stationary laws of states
+#' @return A list of two elements: a matrix with the column \code{position} and one column for
+#'   each state, and the \pkg{ggplot2} graph if \code{plot = TRUE} (otherwise \code{NULL}).
 #' @import ggplot2
 #' @importFrom Rdpack reprompt
-#' @importFrom utils write.table
 #' @references
 #' \insertRef{BaVe2018}{drimmR}
 #' \insertRef{Ver08}{drimmR}
 #' @export
-#' @seealso \link[drimmR]{fitdmm}, \link[drimmR]{getStationaryLaw}
+#' @seealso \link[drimmR]{stationary_law}, \link[drimmR]{distributions}
 #' @examples
 #' data(lambda, package = "drimmR")
-#' dmm <- fitdmm(lambda, 1, 1, c('a','c','g','t'), init.estim = "freq",fit.method="sum")
-#' stationary_distributions(dmm,start=1,end=1000,step=100, plot=TRUE)
-
+#' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+#' stationary_distributions(x, start = 1, end = 1000, step = 100, plot = TRUE)
 stationary_distributions <- function(x, start = 1, end = NULL, step = 1, output_file=NULL, plot=FALSE){
 
-  if(isFALSE(inherits(x, "dmm"))){stop("'x' parameter must be of class 'dmm'")}
+  .check_dmm(x)
+  .check_flag(plot, "plot")
   if (is.null(step)) step <- 1
   if (is.null(end)) end <- x$length
-  if (!(.is_count(start) && .is_count(end) && .is_count(step) && step > 0))
-    stop("<start>, <end> and <step> must be non-negative integers (step > 0)")
-  if (start > end) stop("<start> must not exceed <end>")
+  .check_pos(start, x, "start")
+  .check_pos(end, x, "end", lo = start)
+  if (!(.is_count(step) && step > 0)) stop("'step' must be a positive integer", call. = FALSE)
 
   states <- x$states
   positions <- seq(from=start, to=end, by=step)
 
   stat_law <- if (x$order == 0L) {
-    t(vapply(positions, function(p) as.vector(getTransitionMatrix(x, p)), numeric(length(states))))
+    t(vapply(positions, function(p) as.vector(transition_matrix(x, p)), numeric(length(states))))
   } else .stationary_laws(x, positions)
   stat_law <- cbind(positions, stat_law)
   colnames(stat_law) <-  c("position",states)
@@ -61,41 +64,45 @@ stationary_distributions <- function(x, start = 1, end = NULL, step = 1, output_
   return(list(stat_law,if(isTRUE(plot)){fig}))
 }
 
-#' Distributions for a range of positions between <start> and <end>
+#' Distributions of a Drifting Markov Model over a Range of Positions
 #'
-#' @param x An object of class \code{dmm}
-#' @param start  Start position :  a positive integer giving the start position along the sequence from which the distributions of the DMM should be computed
-#' @param end  End position :  a positive integer giving the end position along the sequence until which the distributions of the DMM should be computed
-#' @param step Default=1. A step (integer)
-#' @param output_file (Optional) A file containing matrix of distributions (e.g, "C:/.../DIST.txt")
-#' @param plot \code{FALSE} (default); \code{TRUE} (display a figure plot of distribution probabilities by position)
-#' @param ncpu Default=2. Kept for compatibility: the computation is sequential.
+#' @description Computes the laws of the state at the positions \code{start},
+#'   \code{start + step}, ..., up to \code{end}, starting from the initial law of the model (see
+#'   \link[drimmR]{state_distribution}).
+#'
+#' @param x An object of class \code{dmm}.
+#' @param start First position (default 1).
+#' @param end Last position, at most the length \eqn{n} of the model (by default \eqn{n}).
+#' @param step Step between two positions (default 1).
+#' @param output_file Optional name of a file where the table is written.
+#' @param plot If \code{TRUE}, the graph of the laws against the position is also returned
+#'   (default \code{FALSE}).
+#' @param ncpu Kept for compatibility; the computation is sequential.
 #' @author Alexandre Seiller
-#'
-#' @return A matrix with positions and distributions of states
-#' @import  ggplot2
+#' @return A list of two elements: a matrix with the column \code{position} and one column for
+#'   each state, and the \pkg{ggplot2} graph if \code{plot = TRUE} (otherwise \code{NULL}).
+#' @import ggplot2
 #' @importFrom Rdpack reprompt
 #' @references
 #' \insertRef{BaVe2018}{drimmR}
 #' \insertRef{Ver08}{drimmR}
 #' @export
-#' @seealso \link[drimmR]{fitdmm}, \link[drimmR]{getDistribution}, \link[drimmR]{getStationaryLaw}
+#' @seealso \link[drimmR]{state_distribution}, \link[drimmR]{stationary_distributions}
 #' @examples
 #' \donttest{
 #' data(lambda, package = "drimmR")
-#' dmm <- fitdmm(lambda, 1, 1, c('a','c','g','t'), init.estim = "freq", fit.method="sum")
-#' distributions(dmm,start=1,end=1000,step=100, plot=TRUE)
+#' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+#' distributions(x, start = 1, end = 1000, step = 100, plot = TRUE)
 #' }
-
 distributions <- function(x, start = 1, end = NULL, step = 1, output_file=NULL, plot=FALSE, ncpu=2) {
 
-  if(isFALSE(inherits(x, "dmm"))){stop("'x' parameter must be of class 'dmm'")}
+  .check_dmm(x)
+  .check_flag(plot, "plot")
   if (is.null(step)) step <- 1
   if (is.null(end)) end <- x$length
-  if (!(.is_count(start) && .is_count(end) && .is_count(step) && step > 0))
-    stop("<start>, <end> and <step> must be non-negative integers (step > 0)")
-  if (start > end) stop("<start> must not exceed <end>")
-  if (end > x$length) stop("<end> must not exceed the model length")
+  .check_pos(start, x, "start")
+  .check_pos(end, x, "end", lo = start)
+  if (!(.is_count(step) && step > 0)) stop("'step' must be a positive integer", call. = FALSE)
 
   states <- x$states
   s <- length(states)
@@ -103,7 +110,7 @@ distributions <- function(x, start = 1, end = NULL, step = 1, output_file=NULL, 
   positions <- seq(from=start, to=end, by=step)
 
   # law of X_t for t = k..n, by recursion from the initial law x$init
-  laws <- getDistribution(x, all.pos = TRUE)
+  laws <- state_distribution(x, all.pos = TRUE)
   law_at <- function(t) {
     if (k == 0L) return(laws[t + 1L, ])
     if (t >= k) return(laws[t - k + 1L, ])
@@ -128,45 +135,52 @@ distributions <- function(x, start = 1, end = NULL, step = 1, output_file=NULL, 
   return(list(distrib,if(isTRUE(plot)){fig}))
 }
 
-#' Availability function
+#' Availability of a Drifting Markov Model
 #'
-#' @description The pointwise (or instantaneous) availability of a system \eqn{S_{ystem}} at time \eqn{k \in N} is the probability
-#' that the system is operational at time k (independently of the fact that the system has failed or not
-#' in \eqn{[0; k)}).
+#' @description Computes the pointwise availability \eqn{A(t)}, the probability that the system is
+#'   in a working state at time \eqn{t}, whether or not it has failed before.
 #'
-#' @details Consider a system (or a component) System whose possible states during its evolution in time are
-#' \eqn{E = \{1 \ldots s \}}. Denote by \eqn{U = \{1 \ldots s_1 \}} the subset of operational states of the system (the upstates) and by \eqn{D =\{s_{1}+1 \ldots s \}} the subset of failure states (the down states), with 0 < s1 < s(obviously, \eqn{E = U \cup D and U \cap D = \emptyset, U \neq \emptyset, D \neq \emptyset}). One can think of the states of U as
-#' different operating modes or performance levels of the system, whereas the states of D can be seen as failures of the systems with different modes.
-#' @param x An object of class \code{dmm}
-#' @param k1  Start position (default value=0):  a positive integer giving the start position along the sequence from which the availabilities of the DMM should be computed, such that \code{k1}<\code{k2}
-#' @param k2 End position :  a positive integer giving the end position along the sequence until which the availabilities of the DMM should be computed, such that \code{k2}>\code{k1}
-#' @param upstates Character vector giving the subset of operational states U.
-#' @param output_file (Optional) A file containing matrix of availability probabilities (e.g, "C:/.../AVAL.txt")
-#' @param plot \code{FALSE} (default); \code{TRUE} (display a figure plot of availability probabilities by position)
-#' @param ncpu Default=2. Kept for compatibility: the computation is sequential.
+#' @details Let \eqn{E} be the state space, split into the working states \eqn{U} (the
+#'   \code{upstates}) and the down states \eqn{D = E \setminus U}{D = E - U}, both non-empty. The states of
+#'   \eqn{U} can be seen as operating modes of the system, and those of \eqn{D} as failures. For a
+#'   model of order \eqn{k}, time \eqn{t = 0} corresponds to the word \eqn{X_0 \ldots X_{k-1}}, and
+#'   time \eqn{t} to the state \eqn{X_{t+k-1}}: the measures are computed for
+#'   \eqn{t = 0, \ldots, n - k + 1}. They are not defined for models of order 0.
+#'
+#' @param x An object of class \code{dmm} of order at least 1.
+#' @param k1 Start of the frame of times (default 0).
+#' @param k2 End of the frame of times: an integer such that \code{k1 < k2 <= n - k + 1}, where
+#'   \eqn{n} is the length and \eqn{k} the order of the model.
+#' @param upstates Character vector of the working states \eqn{U}, a non-empty subset of the
+#'   states that does not contain all of them.
+#'
+#' @param output_file Optional name of a file where the table is written.
+#' @param plot If \code{TRUE}, the graph of the availability against time is also returned
+#'   (default \code{FALSE}).
+#'
+#' @param ncpu Kept for compatibility; the computation is sequential.
 #' @author Alexandre Seiller
 #'
-#' @return A vector of length k+1 giving the values of the availability for the period \eqn{[0 \ldots k]}
+#' @return A list of two elements: a matrix with the columns \code{positions} (the times from
+#'   \code{k1} to \code{k2}) and \code{availability}, and the \pkg{ggplot2} graph if
+#'   \code{plot = TRUE} (otherwise \code{NULL}).
+#'
 #' @import ggplot2
 #' @importFrom Rdpack reprompt
 #' @references
 #' \insertRef{BaVe2018}{drimmR}
+#' \insertRef{Ver08}{drimmR}
 #' @export
-#' @seealso \link[drimmR]{fitdmm}, \link[drimmR]{getTransitionMatrix}, \link[drimmR]{reliability}, \link[drimmR]{maintainability}
+#' @seealso \link[drimmR]{reliability}, \link[drimmR]{maintainability}, \link[drimmR]{failure_rate}
 #'
 #' @examples
 #' data(lambda, package = "drimmR")
-#' length(lambda) <- 1000
-#' dmm <- fitdmm(lambda, 1, 1, c('a','c','g','t'), init.estim = "freq",
-#'  fit.method="sum")
-#' k1 <- 1
-#' k2 <- 200
-#' upstates <- c("c","t")  # vector of working states
-#' getA <- availability(dmm,k1,k2,upstates,plot=TRUE)
-
+#' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+#' upstates <- c("c", "t")
+#' availability(x, k1 = 0, k2 = 200, upstates = upstates, plot = TRUE)
 availability <- function(x, k1=0L,k2, upstates, output_file=NULL, plot=FALSE, ncpu=2) {
 
-  if (missing(k2)) stop("<End> not specified.")
+  if (missing(k2)) stop("'k2' (end of the frame) must be given", call. = FALSE)
   .check_frame(x, k1, k2)
 
   U <- .upstates(x, upstates)
@@ -184,40 +198,52 @@ availability <- function(x, k1=0L,k2, upstates, output_file=NULL, plot=FALSE, nc
   return(list(getA,if(isTRUE(plot)){fig}))
 }
 
-#' Reliability function
+#' Reliability of a Drifting Markov Model
 #'
-#' @description Reliability or the survival function of a system at time \eqn{k \in N}
+#' @description Computes the reliability (survival function) \eqn{R(t)}, the probability that the
+#'   system has been in working states during the whole period \eqn{[0, t]}.
 #'
-#' @details The reliability at time \eqn{k \in N} is the probability that the system has functioned without failure in the period \eqn{[0, k]}
+#' @details Let \eqn{E} be the state space, split into the working states \eqn{U} (the
+#'   \code{upstates}) and the down states \eqn{D = E \setminus U}{D = E - U}, both non-empty. The states of
+#'   \eqn{U} can be seen as operating modes of the system, and those of \eqn{D} as failures. For a
+#'   model of order \eqn{k}, time \eqn{t = 0} corresponds to the word \eqn{X_0 \ldots X_{k-1}}, and
+#'   time \eqn{t} to the state \eqn{X_{t+k-1}}: the measures are computed for
+#'   \eqn{t = 0, \ldots, n - k + 1}. They are not defined for models of order 0.
 #'
-#' @param x An object of class \code{dmm}
-#' @param k1 Start position (default value=0) :  a positive integer giving the start position along the sequence from which the reliabilities of the DMM should be computed, such that \code{k1}<\code{k2}
-#' @param k2 End position :  a positive integer giving the end position along the sequence until which the reliabilities of the DMM should be computed, such that \code{k2}>\code{k1}
-#' @param upstates Character vector of the subspace working states among the state space vector such that upstates < s
-#' @param output_file (Optional) A file containing matrix of reliability probabilities (e.g, "C:/.../REL.txt")
-#' @param plot \code{FALSE} (default); \code{TRUE} (display a figure plot of reliability probabilities by position)
-#' @param ncpu Default=2. Kept for compatibility: the computation is sequential.
+#' @param x An object of class \code{dmm} of order at least 1.
+#' @param k1 Start of the frame of times (default 0).
+#' @param k2 End of the frame of times: an integer such that \code{k1 < k2 <= n - k + 1}, where
+#'   \eqn{n} is the length and \eqn{k} the order of the model.
+#' @param upstates Character vector of the working states \eqn{U}, a non-empty subset of the
+#'   states that does not contain all of them.
+#'
+#' @param output_file Optional name of a file where the table is written.
+#' @param plot If \code{TRUE}, the graph of the reliability against time is also returned
+#'   (default \code{FALSE}).
+#'
+#' @param ncpu Kept for compatibility; the computation is sequential.
 #' @author Alexandre Seiller
 #'
-#' @return A vector of length k + 1 giving the values of the reliability for the period \eqn{[0 \ldots k]}
+#' @return A list of two elements: a matrix with the columns \code{positions} (the times from
+#'   \code{k1} to \code{k2}) and \code{reliability}, and the \pkg{ggplot2} graph if
+#'   \code{plot = TRUE} (otherwise \code{NULL}).
+#'
 #' @import ggplot2
 #' @importFrom Rdpack reprompt
 #' @references
 #' \insertRef{BaVe2018}{drimmR}
+#' \insertRef{Ver08}{drimmR}
 #' @export
-#' @seealso \link[drimmR]{fitdmm}, \link[drimmR]{getTransitionMatrix}
+#' @seealso \link[drimmR]{availability}, \link[drimmR]{maintainability}, \link[drimmR]{failure_rate}
+#'
 #' @examples
 #' data(lambda, package = "drimmR")
-#' dmm <- fitdmm(lambda, 1, 1, c('a','c','g','t'), init.estim = "freq",
-#' fit.method="sum")
-#' k1 <- 1
-#' k2 <- 200
-#' upstates <- c("c","t")  # vector of working states
-#' reliability(dmm,k1,k2,upstates,plot=TRUE)
-
+#' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+#' upstates <- c("c", "t")
+#' reliability(x, k1 = 0, k2 = 200, upstates = upstates, plot = TRUE)
 reliability <- function(x, k1=0L,k2, upstates, output_file=NULL, plot=FALSE, ncpu=2) {
 
-  if (missing(k2)) stop("<End> not specified.")
+  if (missing(k2)) stop("'k2' (end of the frame) must be given", call. = FALSE)
   if (is.null(k1)) k1 <- 0L
   .check_frame(x, k1, k2)
 
@@ -233,46 +259,54 @@ reliability <- function(x, k1=0L,k2, upstates, output_file=NULL, plot=FALSE, ncp
   return(list(getR,if(isTRUE(plot)){fig}))
 }
 
-#' Maintainability function
+#' Maintainability of a Drifting Markov Model
 #'
-#' @description Maintainability of a system at time \eqn{k \in N} is the probability that the system is repaired up to time \eqn{k},
-#' given that is has failed at time \eqn{k=0}.
+#' @description Computes the maintainability \eqn{M(t) = 1 - P(}all the states up to time
+#'   \eqn{t} are down states\eqn{)}: the probability that the system has left the down states at
+#'   the latest at time \eqn{t}, which is the usual maintainability (probability of being repaired
+#'   by time \eqn{t}) for a system that is down at time 0.
 #'
+#' @details Let \eqn{E} be the state space, split into the working states \eqn{U} (the
+#'   \code{upstates}) and the down states \eqn{D = E \setminus U}{D = E - U}, both non-empty. The states of
+#'   \eqn{U} can be seen as operating modes of the system, and those of \eqn{D} as failures. For a
+#'   model of order \eqn{k}, time \eqn{t = 0} corresponds to the word \eqn{X_0 \ldots X_{k-1}}, and
+#'   time \eqn{t} to the state \eqn{X_{t+k-1}}: the measures are computed for
+#'   \eqn{t = 0, \ldots, n - k + 1}. They are not defined for models of order 0.
 #'
-#' @details Consider a system (or a component) System whose possible states during its evolution in time are
-#' \eqn{E = \{1 \ldots s \}}. Denote by \eqn{U = \{1 \ldots s_1 \}} the subset of operational states of the system (the upstates) and by \eqn{D =\{s_{1}+1 \ldots s \}} the subset of failure states (the down states), with 0 < s1 < s(obviously, \eqn{E = U \cup D and U \cap D = \emptyset, U \neq \emptyset, D \neq \emptyset}). One can think of the states of U as
-#' different operating modes or performance levels of the system, whereas the states of D can be seen as failures of the systems with different modes.
+#' @param x An object of class \code{dmm} of order at least 1.
+#' @param k1 Start of the frame of times (default 0).
+#' @param k2 End of the frame of times: an integer such that \code{k1 < k2 <= n - k + 1}, where
+#'   \eqn{n} is the length and \eqn{k} the order of the model.
+#' @param upstates Character vector of the working states \eqn{U}, a non-empty subset of the
+#'   states that does not contain all of them.
 #'
-#' @param x An object of class \code{dmm}
-#' @param k1 Start position (default value=0) :  a positive integer giving the start position along the sequence from which the maintainabilities of the DMM should be computed, such that \code{k1}<\code{k2}
-#' @param k2 End position :  a positive integer giving the end position along the sequence until which the maintainabilities of the DMM should be computed, such that \code{k2}>\code{k1}
-#' @param upstates Character vector of the subspace working states among the state space vector such that upstates < s
-#' @param output_file (Optional) A file containing matrix of maintainability probabilities (e.g, "C:/.../MAIN.txt")
-#' @param plot \code{FALSE} (default); \code{TRUE} (display a figure plot of maintainability probabilities by position)
-#' @param ncpu Default=2. Kept for compatibility: the computation is sequential.
+#' @param output_file Optional name of a file where the table is written.
+#' @param plot If \code{TRUE}, the graph of the maintainability against time is also returned
+#'   (default \code{FALSE}).
+#'
+#' @param ncpu Kept for compatibility; the computation is sequential.
 #' @author Alexandre Seiller
 #'
-#' @return A vector of length k + 1 giving the values of the maintainability for the period \eqn{[0 \ldots k]}
+#' @return A list of two elements: a matrix with the columns \code{positions} (the times from
+#'   \code{k1} to \code{k2}) and \code{maintainability}, and the \pkg{ggplot2} graph if
+#'   \code{plot = TRUE} (otherwise \code{NULL}).
+#'
 #' @import ggplot2
 #' @importFrom Rdpack reprompt
 #' @references
 #' \insertRef{BaVe2018}{drimmR}
+#' \insertRef{Ver08}{drimmR}
 #' @export
+#' @seealso \link[drimmR]{availability}, \link[drimmR]{reliability}, \link[drimmR]{failure_rate}
 #'
-#' @seealso \link[drimmR]{fitdmm}, \link[drimmR]{getTransitionMatrix}
-
 #' @examples
 #' data(lambda, package = "drimmR")
-#' dmm <- fitdmm(lambda, 1, 1, c('a','c','g','t'),
-#' init.estim = "freq", fit.method="sum")
-#' k1 <- 1
-#' k2 <- 200
-#' upstates <- c("c","t")  # vector of working states
-#' maintainability(dmm,k1,k2,upstates,plot=TRUE)
-
+#' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+#' upstates <- c("c", "t")
+#' maintainability(x, k1 = 0, k2 = 200, upstates = upstates, plot = TRUE)
 maintainability <- function(x, k1=0L,k2, upstates, output_file=NULL, plot=FALSE, ncpu=2) {
 
-  if (missing(k2)) stop("<End> not specified.")
+  if (missing(k2)) stop("'k2' (end of the frame) must be given", call. = FALSE)
   .check_frame(x, k1, k2)
 
   # M(t) = 1 - P(all the states up to X_{t+k-1} are in D)
@@ -288,59 +322,60 @@ maintainability <- function(x, k1=0L,k2, upstates, output_file=NULL, plot=FALSE,
   return(list(getM,if(isTRUE(plot)){fig}))
 }
 
-#' Failure rates function
+#' Failure Rates of a Drifting Markov Model
 #'
-#' @description Computation of two different definition of the failure rate : the BMP-failure rate and RG-failure rate.
+#' @description Computes the BMP-failure rate or the RG-failure rate of the system.
 #'
-#' As for BMP-failure rate, consider a system S starting to work at time \eqn{k = 0}. The BMP-failure rate at time \eqn{k \in N} is
-#' the conditional probability that the failure of the system occurs at time \eqn{k}, given that the system has
-#' worked until time \eqn{k - 1}. The BMP-failure rate denoted by \eqn{\lambda(k), k \in N} is usually considered for
-#' continuous time systems.
+#' @details The BMP-failure rate, named after Barlow, Marshall and Proschan, is
+#'   \eqn{\lambda(t) = 1 - R(t)/R(t-1)} (and \eqn{\lambda(0) = 1 - R(0)}): the probability that the
+#'   system fails at time \eqn{t}, given that it has worked until time \eqn{t - 1}. The RG-failure
+#'   rate of Roy and Gupta (1992), adapted to discrete time, is
+#'   \eqn{r(t) = -\log(R(t)/R(t-1))}{r(t) = -log(R(t)/R(t-1))} (and \eqn{r(0) = -\log R(0)}{r(0) = -log R(0)}). Here \eqn{R} is the
+#'   reliability (see \link[drimmR]{reliability}).
 #'
-#' The RG-failure rate is a discrete-time adapted failure-rate proposed by D. Roy and R. Gupta. Classification of discrete
-#' lives. \emph{Microelectronics Reliability}, 32(10):1459–1473, 1992. The RG-failure rate is denoted by \eqn{r(k), k \in N}.
+#'   Let \eqn{E} be the state space, split into the working states \eqn{U} (the \code{upstates})
+#'   and the down states \eqn{D = E \setminus U}{D = E - U}, both non-empty. For a model of order \eqn{k},
+#'   time \eqn{t = 0} corresponds to the word \eqn{X_0 \ldots X_{k-1}}, and time \eqn{t} to the
+#'   state \eqn{X_{t+k-1}}. The failure rates are not defined for models of order 0.
 #'
+#' @param x An object of class \code{dmm} of order at least 1.
+#' @param k1 Start of the frame of times (default 0).
+#' @param k2 End of the frame of times: an integer such that \code{k1 < k2 <= n - k + 1}, where
+#'   \eqn{n} is the length and \eqn{k} the order of the model.
+#' @param upstates Character vector of the working states \eqn{U}, a non-empty subset of the
+#'   states that does not contain all of them.
 #'
-#' @details Consider a system (or a component) System whose possible states during its evolution in time are
-#' \eqn{E = \{1 \ldots s \}}. Denote by \eqn{U = \{1 \ldots s_1 \}} the subset of operational states of the system (the upstates) and by \eqn{D =\{s_{1}+1 \ldots s \}} the subset of failure states (the down states), with 0 < s1 < s(obviously, \eqn{E = U \cup D and U \cap D = \emptyset, U \neq \emptyset, D \neq \emptyset}). One can think of the states of U as
-#' different operating modes or performance levels of the system, whereas the states of D can be seen as failures of the systems with different modes.
+#' @param failure.rate \code{"BMP"} (default) for the BMP-failure rate, \code{"RG"} for the
+#'   RG-failure rate.
 #'
+#' @param output_file Optional name of a file where the table is written.
+#' @param plot If \code{TRUE}, the graph of the failure rate against time is also returned
+#'   (default \code{FALSE}).
 #'
-#' @param x An object of class \code{dmm}
-#' @param k1 Start position (default value=0) :  a positive integer giving the start position along the sequence from which the failure rates of the DMM should be computed, such that \code{k1}<\code{k2}
-#' @param k2 End position :  a positive integer giving the end position along the sequence until which the failure rates of the DMM should be computed, such that \code{k2}>\code{k1}
-#' @param failure.rate Default="BMP", then BMP-failure-rate is the method used to compute the failure rate. If \code{failure.rate}= "RG",
-#' then RG-failure rate is the method used to compute the failure rate.
-#' @param upstates Character vector of the subspace working states among the state space vector such that upstates < s
-#' @param output_file (Optional) A file containing matrix of failure rates at each position (e.g, "C:/.../ER.txt")
-#' @param plot \code{FALSE} (default); \code{TRUE} (display a figure plot of failure rates by position)
 #' @author Alexandre Seiller
-#'
-#' @return A vector of length k + 1 giving the values of the BMP (or RG) -failure rate for the period \eqn{[0 \ldots k]}
+#' @return A list of two elements: a matrix with the columns \code{positions} (the times from
+#'   \code{k1} to \code{k2}) and \code{BMP} or \code{RG}, and the \pkg{ggplot2} graph if
+#'   \code{plot = TRUE} (otherwise \code{NULL}).
 #' @import ggplot2
 #' @importFrom Rdpack reprompt
 #' @references
 #' \insertRef{BaVe2018}{drimmR}
+#' \insertRef{Ver08}{drimmR}
 #' \insertRef{roygup1992}{drimmR}
 #' @export
-#' @seealso \link[drimmR]{fitdmm}, \link[drimmR]{getTransitionMatrix}, \link[drimmR]{reliability}
+#' @seealso \link[drimmR]{reliability}, \link[drimmR]{availability}, \link[drimmR]{maintainability}
+#'
 #' @examples
 #' data(lambda, package = "drimmR")
-#' dmm <- fitdmm(lambda, 1, 1, c('a','c','g','t'), init.estim = "freq",
-#'  fit.method="sum")
-#' k1 <- 1
-#' k2 <- 200
-#' upstates <- c("c","t")  # vector of working states
-#' failureRate(dmm,k1,k2,upstates,failure.rate="BMP",plot=TRUE)
+#' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+#' upstates <- c("c", "t")
+#' failure_rate(x, k1 = 0, k2 = 200, upstates = upstates, failure.rate = "BMP", plot = TRUE)
+failure_rate <- function(x, k1=0L,k2, upstates,failure.rate=c("BMP","RG"), output_file=NULL, plot=FALSE) {
 
-failureRate <- function(x, k1=0L,k2, upstates,failure.rate=c("BMP","RG"), output_file=NULL, plot=FALSE) {
-
-  if(is.null(failure.rate)){
-    # BMP failure rate as default method
-    failure.rate <- "BMP"
-  }
-  failure.rate <- match.arg(failure.rate)
-  if (missing(k2)) stop("<End> not specified.")
+  if (is.null(failure.rate) || identical(failure.rate, c("BMP", "RG"))) failure.rate <- "BMP"
+  if (!(is.character(failure.rate) && length(failure.rate) == 1L && failure.rate %in% c("BMP", "RG")))
+    stop("'failure.rate' must be \"BMP\" or \"RG\"", call. = FALSE)
+  if (missing(k2)) stop("'k2' (end of the frame) must be given", call. = FALSE)
   .check_frame(x, k1, k2)
 
   # BMP: lambda(t) = 1 - R(t)/R(t-1), RG: r(t) = -log(R(t)/R(t-1)), with R(-1) = 1
@@ -361,9 +396,14 @@ failureRate <- function(x, k1=0L,k2, upstates,failure.rate=c("BMP","RG"), output
 
 # upstates given as a vector of states or as a string of states ("ac")
 .upstates <- function(x, upstates) {
+  if (missing(upstates) || !is.character(upstates) || length(upstates) == 0L || anyNA(upstates))
+    stop("'upstates' must be a character vector of states of the model (the working states)", call. = FALSE)
   up <- unlist(strsplit(upstates, split = ""))
-  if (!all(up %in% x$states)) stop("'upstates' must be states of the model")
-  if (length(setdiff(x$states, up)) == 0L) stop("'upstates' must not contain all the states")
+  if (!all(up %in% x$states))
+    stop("'upstates' must be states of the model (", paste(x$states, collapse = ", "), "), not ",
+         .show(upstates), call. = FALSE)
+  if (length(setdiff(x$states, up)) == 0L)
+    stop("'upstates' must not contain all the states (at least one down state is needed)", call. = FALSE)
   x$states[x$states %in% up]
 }
 
@@ -377,13 +417,13 @@ failureRate <- function(x, k1=0L,k2, upstates,failure.rate=c("BMP","RG"), output
   words[apply(digits, 1L, function(d) all(x$states[d] %in% U))]
 }
 
-# Checks shared by availability, reliability, maintainability and failureRate
+# Checks shared by availability, reliability, maintainability and failure_rate
 .check_frame <- function(x, k1, k2) {
-  if(isFALSE(inherits(x, "dmm"))){stop("'x' parameter must be of class 'dmm'")}
-  if (!(.is_count(k1) && .is_count(k2))) stop("<Start> and <end> positions of the frame must be non-negative integers")
-  if (k1 >= k2) stop("k1 must be stricly inferior to k2")
-  if (x$order == 0L) stop("This measure is not relevant for DMM of order 0")
-  if (k2 + x$order - 1L > x$length) stop("k2 + order - 1 must not exceed the model length")
+  .check_dmm(x)
+  if (x$order == 0L) stop("This measure is not relevant for DMM of order 0", call. = FALSE)
+  hi <- x$length - x$order + 1L
+  .check_pos(k1, x, "k1", hi = hi - 1L)
+  .check_pos(k2, x, "k2", lo = k1 + 1L, hi = hi)
 }
 
 # Values at steps 0..k2 of v_0 = init[W], v_t = v_{t-1} P_t[W, W], where P_t is

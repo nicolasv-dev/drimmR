@@ -2,41 +2,54 @@
 % Please edit documentation in R/word.R
 \name{words_probabilities}
 \alias{words_probabilities}
-\title{Probability of appearance of several words at several positions of a DMM}
+\title{Probabilities of Several Words over a Range of Positions}
 \usage{
 words_probabilities(words, pos, x, output_file = NULL, plot = FALSE)
 }
 \arguments{
-\item{words}{A vector of characters containing words}
+\item{words}{A character vector of words, each one a character string of states.}
 
-\item{pos}{A vector of integer positions}
+\item{pos}{A vector \code{c(start, end)}, with \code{start < end}, giving the first and last
+starting positions.}
 
-\item{x}{An object of class \code{dmm}}
+\item{x}{An object of class \code{dmm}.}
 
-\item{output_file}{(Optional) A file containing the matrix of probabilities (e.g,"C:/.../PROB.txt")}
+\item{output_file}{Optional name of a file where the table is written.}
 
-\item{plot}{\code{FALSE} (default); \code{TRUE} (display figure plots of words' probabilities by position)}
+\item{plot}{If \code{TRUE}, the graphs of the probabilities against the position (one for each
+word) are also returned (default \code{FALSE}).}
 }
 \value{
-A dataframe of word probabilities along the positions of the sequence
+A list of two elements: a data frame with the column \code{position} and one column of
+  probabilities for each word, and the list of \pkg{ggplot2} graphs if \code{plot = TRUE}
+  (otherwise \code{NULL}).
 }
 \description{
-Probability of appearance of several words at several positions of a DMM
+Computes the probabilities of appearance of several words at each position of a
+  frame of a drifting Markov model.
+}
+\details{
+The probability of the word \eqn{w_1 \ldots w_m} starting at position \eqn{p},
+  \eqn{P(X_p = w_1, \ldots, X_{p+m-1} = w_m)}, is exact: the law of the states preceding the
+  word is obtained by propagating the initial law of the model with the transition matrices
+  from the beginning of the sequence (as in \link[drimmR]{state_distribution}). The sum of the
+  probabilities of a word over the positions is therefore its expected number of occurrences.
+  The word must end at most at position \eqn{n}. Up to version 1.2.0, the first \eqn{k}
+  states of the word were drawn from the stationary law of \eqn{\Pi_{p/n}}, an approximation
+  that is accurate only when the drift is slow.
 }
 \examples{
 data(lambda, package = "drimmR")
-dmm <- fitdmm(lambda, 1, 1, c('a','c','g','t'), init.estim = "freq",
-fit.method="sum")
+x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
 words <- c("atcgattc", "taggct", "ggatcgg")
-pos <- c(100,300)
-words_probabilities(words=words,pos=pos,dmm,plot=TRUE)
+words_probabilities(words, pos = c(100, 300), x, plot = TRUE)
 }
 \references{
 \insertRef{BaVe2018}{drimmR}
 \insertRef{Ver08}{drimmR}
 }
 \seealso{
-\link[drimmR]{fitdmm}, \link[drimmR]{getTransitionMatrix}, \link[drimmR]{word_probability}, \link[drimmR]{word_probabilities}
+\link[drimmR]{word_probability}, \link[drimmR]{word_probabilities}
 }
 \author{
 Victor Mataigne, Alexandre Seiller

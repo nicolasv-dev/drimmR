@@ -14,15 +14,15 @@ Pi1 <- matrix(c(0.70, 0.10, 0.10, 0.10,
                 0.10, 0.10, 0.10, 0.70), nrow = 4, byrow = TRUE)
 model <- dmm(states = states, init = init, matrices = list(Pi0, Pi1),
              order = 1, degree = 1, length = 10000)
-print(getTransitionMatrix(model, pos = 5000))
+print(transition_matrix(model, pos = 5000))
 
 H <- 10
 seqs <- simulate(model, nsim = H)
-estimate <- fitdmm(sequences = seqs, order = 1, degree = 1, states = states,
+estimate <- fit_dmm(sequences = seqs, order = 1, degree = 1, states = states,
                    init.estim = "freq")
 
 data(lambda, package = "drimmR")
-dmm <- fitdmm(sequences = lambda, order = 1, degree = 1, states = states,
+dmm <- fit_dmm(sequences = lambda, order = 1, degree = 1, states = states,
               init.estim = "freq", fit.method = "sum")
 print(reliability(dmm, k1 = 0, k2 = 5, upstates = c("a", "c"))[[1]])
 print(dmm)

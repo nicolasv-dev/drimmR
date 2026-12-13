@@ -2,26 +2,26 @@ data(lambda, package = "drimmR")
 dna <- c("a", "c", "g", "t")
 seq1 <- lambda[1:2000]
 
-test_that("fitdmm accepts a custom initial law", {
+test_that("fit_dmm accepts a custom initial law", {
   for (init in list(c(0.1, 0.2, 0.3, 0.4), c(0.7, 0.1, 0.1, 0.1), c(0.6, 0.2, 0.1, 0.1))) {
-    fit <- fitdmm(seq1, 1, 1, dna, init.estim = init)
+    fit <- fit_dmm(seq1, 1, 1, dna, init.estim = init)
     expect_equal(unname(fit$init), init)
     expect_equal(names(fit$init), dna)
   }
-  expect_error(fitdmm(seq1, 1, 1, dna, init.estim = c(0.5, 0.2, 0.2, 0.2)), "sum")
-  expect_error(fitdmm(seq1, 1, 1, dna, init.estim = c(0.5, 0.5)), "Length")
+  expect_error(fit_dmm(seq1, 1, 1, dna, init.estim = c(0.5, 0.2, 0.2, 0.2)), "sum")
+  expect_error(fit_dmm(seq1, 1, 1, dna, init.estim = c(0.5, 0.5)), "Length")
 })
 
-test_that("fitdmm checks its arguments", {
-  expect_error(fitdmm(matrix(seq1, ncol = 2), 1, 1, dna), "matrix")
-  expect_error(fitdmm(seq1, 1.5, 1, dna), "integer")
-  expect_error(fitdmm(seq1, 1, 1, c("a", "c")), "not in 'states'")
-  expect_error(fitdmm(seq1, 1, 1, dna, fit.method = "other"))
+test_that("fit_dmm checks its arguments", {
+  expect_error(fit_dmm(matrix(seq1, ncol = 2), 1, 1, dna), "matrix")
+  expect_error(fit_dmm(seq1, 1.5, 1, dna), "integer")
+  expect_error(fit_dmm(seq1, 1, 1, c("a", "c")), "not in 'states'")
+  expect_error(fit_dmm(seq1, 1, 1, dna, fit.method = "other"))
 })
 
 test_that("the order of the states does not change the model", {
-  sorted <- fitdmm(seq1, 1, 1, dna, init.estim = "freq")
-  reversed <- fitdmm(seq1, 1, 1, rev(dna), init.estim = "freq")
+  sorted <- fit_dmm(seq1, 1, 1, dna, init.estim = "freq")
+  reversed <- fit_dmm(seq1, 1, 1, rev(dna), init.estim = "freq")
   expect_equal(reversed$states, dna)
   expect_equal(reversed$matrices, sorted$matrices)
   expect_equal(reversed$init, sorted$init)
@@ -35,11 +35,77 @@ test_that("dmm keeps the user's order of unnamed rows and columns", {
   expect_equal(unname(x$matrices$Pi0["a", ]), c(0.6, 0.4))
 })
 
-test_that("fitdmm estimates the transition matrices of a simulated model", {
+test_that("fit_dmm estimates the transition matrices of a simulated model", {
   set.seed(1)
   x <- model_ab1(length = 20000)
   s <- simulate(x, sequence_size = 20001)
-  fit <- fitdmm(s, 1, 1, ab, init.estim = "freq")
+  fit <- fit_dmm(s, 1, 1, ab, init.estim = "freq")
   expect_equal(fit$matrices$Pi0, x$matrices$Pi0, tolerance = 0.05)
   expect_equal(fit$matrices$Pi1, x$matrices$Pi1, tolerance = 0.05)
+})
+
+test_that("positions = 'relative' with fit.method = 'sum'", {
+  data(lambda, package = "drimmR")
+  dna <- c("a", "c", "g", "t")
+  s1 <- lambda[1:1501]; s2 <- lambda[3001:3801]
+  a <- fit_dmm(list(s1, s2), 1, 2, dna, init.estim = "freq")
+  expect_equal(a$positions, "absolute")
+  r <- fit_dmm(list(s1, s2), 1, 2, dna, init.estim = "freq", positions = "relative")
+  expect_equal(r$positions, "relative")
+  expect_false(isTRUE(all.equal(a$matrices, r$matrices)))
+  # sequences of the same length: relative = absolute
+  expect_equal(fit_dmm(list(s2, s2), 1, 2, dna, positions = "relative")$matrices,
+               fit_dmm(list(s2, s2), 1, 2, dna)$matrices)
+  # with relative positions, the log-likelihood of each sequence uses its own length
+  ll <- attr(logLik(r, list(s1, s2)), "by.sequence")
+  r1 <- r; r1$positions <- NULL; r1$length <- 1500L
+  r2 <- r; r2$positions <- NULL; r2$length <- 800L
+  expect_equal(unname(ll), c(as.numeric(logLik(r1, list(s1))), as.numeric(logLik(r2, list(s2)))))
+  # "mean" has relative positions by default
+  expect_equal(fit_dmm(list(s1, s2), 1, 1, dna, fit.method = "mean")$positions, "relative")
+  expect_error(fit_dmm(list(s1, s2), 1, 1, dna, positions = "x"))
+})
+
+test_that("model.size: common size or one size per sample path, sum and mean", {
+  data(lambda, package = "drimmR")
+  dna <- c("a", "c", "g", "t")
+  s1 <- lambda[1:1501]; s2 <- lambda[3001:3801]          # m_1 = 1500, m_2 = 800
+  # degree 2 on short sequences: negative estimates are expected (and corrected)
+  fs <- function(...) suppressWarnings(fit_dmm(list(s1, s2), 1, 2, dna, init.estim = "freq", ...))
+  # NULL: positions decide; model.size = max length - 1 is "absolute"
+  expect_equal(fs()$model.sizes, c(1500L, 1500L))
+  expect_equal(fs(model.size = 1500)$matrices, fs()$matrices)
+  # one size per sample path equal to the lengths - 1 is "relative"
+  expect_equal(fs(model.size = c(1500, 800))$matrices, fs(positions = "relative")$matrices)
+  expect_equal(fs(fit.method = "mean", model.size = c(1500, 800))$matrices,
+               fs(fit.method = "mean")$matrices)
+  # larger common size: the model has this length
+  m <- fs(model.size = 3000)
+  expect_equal(m$length, 3000L)
+  expect_equal(m$positions, "absolute")
+  expect_false(isTRUE(all.equal(m$matrices, fs()$matrices)))
+  # "mean" with a common size (absolute positions) is allowed, as -sm -n in DRIMM: mean of the
+  # fits of the sample paths with this size (here without negative values to correct, since the
+  # raw solutions are averaged before the correction)
+  t1 <- lambda[1:5001]; t2 <- lambda[10001:14001]
+  mm <- fit_dmm(list(t1, t2), 1, 1, dna, init.estim = "freq", fit.method = "mean", model.size = 6000)
+  f1 <- fit_dmm(list(t1), 1, 1, dna, init.estim = "freq", model.size = 6000)
+  f2 <- fit_dmm(list(t2), 1, 1, dna, init.estim = "freq", model.size = 6000)
+  expect_equal(mm$matrices, Map(function(a, b) (a + b) / 2, f1$matrices, f2$matrices))
+  expect_no_error(fs(fit.method = "mean", positions = "absolute"))
+  # (b4) one size per sample path
+  b4 <- fs(model.size = c(2000, 1000))
+  expect_equal(b4$model.sizes, c(2000L, 1000L))
+  expect_equal(b4$positions, "given")
+  expect_equal(b4$length, 2000L)
+  ll <- attr(logLik(b4, list(s1, s2)), "by.sequence")
+  y1 <- b4; y1$positions <- NULL; y1$length <- 2000L
+  y2 <- b4; y2$positions <- NULL; y2$length <- 1000L
+  expect_equal(unname(ll), c(as.numeric(logLik(y1, list(s1))), as.numeric(logLik(y2, list(s2)))))
+  expect_error(logLik(b4, list(s2)), "same order")
+  # errors
+  expect_error(fs(model.size = 1000), "at least")
+  expect_error(fs(model.size = c(1500, 700)), "at least")
+  expect_error(fs(model.size = c(1500, 800, 900)), "one integer")
+  expect_error(fs(model.size = 1500, positions = "relative"), "either")
 })

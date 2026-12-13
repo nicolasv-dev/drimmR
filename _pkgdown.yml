@@ -14,31 +14,22 @@ reference:
   desc: Specify a drifting Markov model or estimate it from sequences.
   contents:
   - dmm
-  - fitdmm
+  - fit_dmm
 - title: Display a model
   contents:
   - print.dmm
   - summary.dmm
   - plot.dmm
 - title: Goodness of fit
-  desc: Log-likelihood, AIC and BIC of sequences (methods of stats); loglik, aic and bic are deprecated.
+  desc: Log-likelihood, AIC and BIC of sequences (methods of the generic functions of stats).
   contents:
   - logLik.dmm
-  - loglik
-  - loglik.dmm
-  - aic
-  - aic.dmm
-  - bic
-  - bic.dmm
 - title: Transition matrices and laws
   desc: Transition matrices, stationary laws and laws of the states along the sequence.
   contents:
-  - getTransitionMatrix
-  - getTransitionMatrix.dmm
-  - getStationaryLaw
-  - getStationaryLaw.dmm
-  - getDistribution
-  - getDistribution.dmm
+  - transition_matrix
+  - stationary_law
+  - state_distribution
   - stationary_distributions
   - distributions
 - title: Word probabilities
@@ -46,16 +37,19 @@ reference:
   - word_probability
   - word_probabilities
   - words_probabilities
-  - lengthWord_probabilities
+  - length_word_probabilities
 - title: Reliability measures
   contents:
   - reliability
   - availability
   - maintainability
-  - failureRate
+  - failure_rate
 - title: Simulation
   contents:
   - simulate.dmm
 - title: Data
   contents:
   - lambda
+- title: Deprecated functions
+  contents:
+  - drimmR-deprecated

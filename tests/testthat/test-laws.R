@@ -17,13 +17,13 @@ test_that("aic and bic are computed from loglik", {
   expect_equal(BIC(x, s), -2 * ll + nb * log(5))
 })
 
-test_that("getDistribution and distributions give the law of X_t", {
+test_that("state_distribution and distributions give the law of X_t", {
   for (x in list(model_ab1(), model_ab2())) {
     m <- x$length
     ap <- all_paths(x, m)
     exact <- t(vapply(0:m, function(t) tapply(ap$prob, ap$paths[, t + 1], sum)[ab], numeric(2)))
     k <- x$order
-    all <- getDistribution(x, all.pos = TRUE)
+    all <- state_distribution(x, all.pos = TRUE)
     expect_equal(unname(all), unname(exact[(k:m) + 1, ]))
     d <- distributions(x)[[1]]
     expect_equal(d[, "position"], 1:m)
@@ -31,7 +31,7 @@ test_that("getDistribution and distributions give the law of X_t", {
     expect_equal(unname(distributions(x, start = 0, end = 0)[[1]][, ab]), unname(exact[1, ]))
   }
   x <- model_ab1()
-  expect_equal(as.vector(getDistribution(x, pos = 4)), unname(getDistribution(x, all.pos = TRUE)[4, ]))
+  expect_equal(as.vector(state_distribution(x, pos = 4)), unname(state_distribution(x, all.pos = TRUE)[4, ]))
 })
 
 test_that("reliability, availability, maintainability and failure rates", {
@@ -52,21 +52,33 @@ test_that("reliability, availability, maintainability and failure rates", {
     expect_equal(maintainability(x, k1 = 0, k2 = k2, upstates = U)[[1]][, "maintainability"], exactM)
     expect_equal(reliability(x, k1 = 2, k2 = k2, upstates = U)[[1]][, "reliability"], exactR[3:5])
 
-    bmp <- failureRate(x, k1 = 0, k2 = k2, upstates = U, failure.rate = "BMP")[[1]][, "BMP"]
+    bmp <- failure_rate(x, k1 = 0, k2 = k2, upstates = U, failure.rate = "BMP")[[1]][, "BMP"]
     expect_equal(bmp, 1 - exactR / c(1, exactR[-(k2 + 1)]))
-    rg <- failureRate(x, k1 = 0, k2 = k2, upstates = U, failure.rate = "RG")[[1]][, "RG"]
+    rg <- failure_rate(x, k1 = 0, k2 = k2, upstates = U, failure.rate = "RG")[[1]][, "RG"]
     expect_equal(rg, -log(exactR / c(1, exactR[-(k2 + 1)])))
   }
 })
 
-test_that("word probabilities", {
+test_that("word probabilities are exact", {
+  # P(word at p), computed by enumerating all the sequences, for words longer and
+  # shorter than the order; their sum over the positions is E(number of occurrences)
+  for (x in list(model_ab1(length = 6), model_ab2(length = 6))) {
+    m <- x$length
+    ap <- all_paths(x, m)
+    seqs <- apply(ap$paths, 1, paste, collapse = "")
+    for (w in c("a", "ab", "aba", "bbab")) {
+      h <- nchar(w)
+      exact <- vapply(0:(m + 1 - h), function(p) sum(ap$prob[substr(seqs, p + 1, p + h) == w]), numeric(1))
+      got <- words_probabilities(w, c(0, m + 1 - h), x)[[1]][, 2]
+      if (m + 1 - h == 0) got <- unname(word_probability(w, 0, x))
+      expect_equal(got, exact)
+    }
+  }
   x <- model_ab1(length = 10)
-  # P(word "ab" at 3) = stationary law of Pi_3 at "a" times Pi_4(a, b)
-  st <- getStationaryLaw(x, 3, internal = TRUE)
   expect_equal(unname(word_probability("ab", 3, x)),
-               unname(st[1] * getTransitionMatrix(x, 4)["a", "b"]))
+               unname(state_distribution(x, pos = 3)[1, "a"] * transition_matrix(x, 4)["a", "b"]))
   s <- c("a", "b", "b", "a", "a", "b")
-  res <- lengthWord_probabilities(2, s, c(1, 4), x)[[1]]
+  res <- length_word_probabilities(2, s, c(1, 4), x)[[1]]
   expect_type(res$position, "integer")
   expect_type(res$probability, "double")
   expect_equal(res$word, c("ab", "bb", "ba", "aa"))

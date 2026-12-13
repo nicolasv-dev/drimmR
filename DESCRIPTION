@@ -1,7 +1,7 @@
 Type: Package
 Package: drimmR
 Title: Estimation, Simulation and Reliability of Drifting Markov Models
-Version: 1.2.0.9000
+Version: 1.2.0.9002
 Authors@R: c(person(given = "Nicolas",
                     family = "Vergne",
                     role = c("aut", "cre"),
@@ -41,8 +41,9 @@ Description: Estimation, simulation and exact computation of reliability
     appearance of words along a sequence are also computed. The methods are
     described in Vergne (2008) <doi:10.2202/1544-6115.1326> and Barbu and
     Vergne (2019) <doi:10.1007/s11009-018-9682-8>.
-URL: https://plmlab.math.cnrs.fr/lmrs/statistique/drimmR,
-    https://github.com/nicolasv-dev/drimmR
+URL: https://github.com/nicolasv-dev/drimmR,
+    https://plmlab.math.cnrs.fr/lmrs/statistique/drimmR,
+    https://lmrs.pages.math.cnrs.fr/statistique/drimmR/
 BugReports: https://github.com/nicolasv-dev/drimmR/issues
 License: GPL-3
 Depends: R (>= 3.5.0)

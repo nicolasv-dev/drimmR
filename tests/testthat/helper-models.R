@@ -26,7 +26,7 @@ all_paths <- function(x, m) {
   prob <- apply(paths, 1, function(p) {
     pr <- x$init[[paste(p[seq_len(k)], collapse = "")]]
     for (t in k:m) {
-      P <- getTransitionMatrix(x, t)
+      P <- transition_matrix(x, t)
       pr <- pr * P[paste(p[(t - k + 1):t], collapse = ""), p[t + 1]]
     }
     pr

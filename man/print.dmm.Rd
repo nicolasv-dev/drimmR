@@ -2,19 +2,19 @@
 % Please edit documentation in R/methods.R
 \name{print.dmm}
 \alias{print.dmm}
-\title{Print a drifting Markov model}
+\title{Print a Drifting Markov Model}
 \usage{
 \method{print}{dmm}(x, digits = 4, ...)
 }
 \arguments{
-\item{x}{An object of class \code{dmm}}
+\item{x}{An object of class \code{dmm}.}
 
-\item{digits}{Default=4. Number of significant digits of the probabilities}
+\item{digits}{Number of significant digits of the probabilities (default 4).}
 
-\item{...}{Not used}
+\item{...}{Not used.}
 }
 \value{
-\code{x}, invisibly
+\code{x}, invisibly.
 }
 \description{
 Prints the order, the degree, the length, the state space, the number of
@@ -22,9 +22,9 @@ Prints the order, the degree, the length, the state space, the number of
 }
 \examples{
 data(lambda, package = "drimmR")
-x <- fitdmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
 x
 }
 \seealso{
-\link[drimmR]{fitdmm}, \link[drimmR]{dmm}, \link[drimmR]{summary.dmm}, \link[drimmR]{plot.dmm}
+\link[drimmR]{fit_dmm}, \link[drimmR]{dmm}, \link[drimmR]{summary.dmm}, \link[drimmR]{plot.dmm}
 }

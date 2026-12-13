@@ -2,7 +2,7 @@
 % Please edit documentation in R/metrics.R
 \name{reliability}
 \alias{reliability}
-\title{Reliability function}
+\title{Reliability of a Drifting Markov Model}
 \usage{
 reliability(
   x,
@@ -15,43 +15,52 @@ reliability(
 )
 }
 \arguments{
-\item{x}{An object of class \code{dmm}}
+\item{x}{An object of class \code{dmm} of order at least 1.}
 
-\item{k1}{Start position (default value=0) :  a positive integer giving the start position along the sequence from which the reliabilities of the DMM should be computed, such that \code{k1}<\code{k2}}
+\item{k1}{Start of the frame of times (default 0).}
 
-\item{k2}{End position :  a positive integer giving the end position along the sequence until which the reliabilities of the DMM should be computed, such that \code{k2}>\code{k1}}
+\item{k2}{End of the frame of times: an integer such that \code{k1 < k2 <= n - k + 1}, where
+\eqn{n} is the length and \eqn{k} the order of the model.}
 
-\item{upstates}{Character vector of the subspace working states among the state space vector such that upstates < s}
+\item{upstates}{Character vector of the working states \eqn{U}, a non-empty subset of the
+states that does not contain all of them.}
 
-\item{output_file}{(Optional) A file containing matrix of reliability probabilities (e.g, "C:/.../REL.txt")}
+\item{output_file}{Optional name of a file where the table is written.}
 
-\item{plot}{\code{FALSE} (default); \code{TRUE} (display a figure plot of reliability probabilities by position)}
+\item{plot}{If \code{TRUE}, the graph of the reliability against time is also returned
+(default \code{FALSE}).}
 
-\item{ncpu}{Default=2. Kept for compatibility: the computation is sequential.}
+\item{ncpu}{Kept for compatibility; the computation is sequential.}
 }
 \value{
-A vector of length k + 1 giving the values of the reliability for the period \eqn{[0 \ldots k]}
+A list of two elements: a matrix with the columns \code{positions} (the times from
+  \code{k1} to \code{k2}) and \code{reliability}, and the \pkg{ggplot2} graph if
+  \code{plot = TRUE} (otherwise \code{NULL}).
 }
 \description{
-Reliability or the survival function of a system at time \eqn{k \in N}
+Computes the reliability (survival function) \eqn{R(t)}, the probability that the
+  system has been in working states during the whole period \eqn{[0, t]}.
 }
 \details{
-The reliability at time \eqn{k \in N} is the probability that the system has functioned without failure in the period \eqn{[0, k]}
+Let \eqn{E} be the state space, split into the working states \eqn{U} (the
+  \code{upstates}) and the down states \eqn{D = E \setminus U}{D = E - U}, both non-empty. The states of
+  \eqn{U} can be seen as operating modes of the system, and those of \eqn{D} as failures. For a
+  model of order \eqn{k}, time \eqn{t = 0} corresponds to the word \eqn{X_0 \ldots X_{k-1}}, and
+  time \eqn{t} to the state \eqn{X_{t+k-1}}: the measures are computed for
+  \eqn{t = 0, \ldots, n - k + 1}. They are not defined for models of order 0.
 }
 \examples{
 data(lambda, package = "drimmR")
-dmm <- fitdmm(lambda, 1, 1, c('a','c','g','t'), init.estim = "freq",
-fit.method="sum")
-k1 <- 1
-k2 <- 200
-upstates <- c("c","t")  # vector of working states
-reliability(dmm,k1,k2,upstates,plot=TRUE)
+x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+upstates <- c("c", "t")
+reliability(x, k1 = 0, k2 = 200, upstates = upstates, plot = TRUE)
 }
 \references{
 \insertRef{BaVe2018}{drimmR}
+\insertRef{Ver08}{drimmR}
 }
 \seealso{
-\link[drimmR]{fitdmm}, \link[drimmR]{getTransitionMatrix}
+\link[drimmR]{availability}, \link[drimmR]{maintainability}, \link[drimmR]{failure_rate}
 }
 \author{
 Alexandre Seiller

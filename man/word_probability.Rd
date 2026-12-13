@@ -2,43 +2,54 @@
 % Please edit documentation in R/word.R
 \name{word_probability}
 \alias{word_probability}
-\title{Probability of a word at a position t of a DMM}
+\title{Probability of a Word at a Position}
 \usage{
 word_probability(word, pos, x, output_file = NULL, internal = FALSE, ncpu = 2)
 }
 \arguments{
-\item{word}{A subsequence (string of characters)}
+\item{word}{A word, as a character string of states (for example \code{"acg"}), or a character
+vector of such words.}
 
-\item{pos}{A position (numeric): the word starts at \eqn{X_{pos}}, the first \eqn{k} states being
-drawn from the stationary law of \eqn{\Pi_{\frac{pos}{n}}} and the next ones with the transition matrices
-at their positions}
+\item{pos}{Starting position \eqn{p} of the word: an integer between 0 and the length \eqn{n} of
+the model.}
 
-\item{x}{An object of class \code{dmm}}
+\item{x}{An object of class \code{dmm}.}
 
-\item{output_file}{(Optional) A file containing the probability (e.g,"C:/.../PROB.txt")}
+\item{output_file}{Optional name of a file where the probabilities are written.}
 
-\item{internal}{\code{FALSE} (default). For internal use only: with \code{TRUE}, the result is not
-named}
+\item{internal}{For internal use only: with \code{TRUE}, the result is not named.}
 
-\item{ncpu}{Default=2. Kept for compatibility: the computation is sequential.}
+\item{ncpu}{Kept for compatibility; the computation is sequential.}
 }
 \value{
-A numeric, probability of \code{word}
+A named numeric vector: the probability of each word at the position \code{pos}.
 }
 \description{
-Probability of a word at a position t of a DMM
+Computes the probability of appearance of a word at a given position of a drifting
+  Markov model.
+}
+\details{
+The probability of the word \eqn{w_1 \ldots w_m} starting at position \eqn{p},
+  \eqn{P(X_p = w_1, \ldots, X_{p+m-1} = w_m)}, is exact: the law of the states preceding the
+  word is obtained by propagating the initial law of the model with the transition matrices
+  from the beginning of the sequence (as in \link[drimmR]{state_distribution}). The sum of the
+  probabilities of a word over the positions is therefore its expected number of occurrences.
+  The word must end at most at position \eqn{n}. Up to version 1.2.0, the first \eqn{k}
+  states of the word were drawn from the stationary law of \eqn{\Pi_{p/n}}, an approximation
+  that is accurate only when the drift is slow.
 }
 \examples{
 data(lambda, package = "drimmR")
-dmm <- fitdmm(lambda, 1, 1, c('a','c','g','t'), init.estim = "freq", fit.method="sum")
-word_probability("aggctga",4,dmm)
+x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+word_probability("aggctga", 4, x)
 }
 \references{
 \insertRef{BaVe2018}{drimmR}
 \insertRef{Ver08}{drimmR}
 }
 \seealso{
-\link[drimmR]{fitdmm}, \link[drimmR]{getTransitionMatrix}, \link[drimmR]{word_probabilities}, \link[drimmR]{words_probabilities}
+\link[drimmR]{word_probabilities}, \link[drimmR]{words_probabilities},
+  \link[drimmR]{length_word_probabilities}
 }
 \author{
 Victor Mataigne, Alexandre Seiller

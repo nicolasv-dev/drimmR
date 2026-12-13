@@ -1,71 +1,45 @@
-#' Log-likelihood of the drifting Markov Model
+#' Deprecated Functions of drimmR
 #'
-#' @description Deprecated: use \code{\link[=logLik.dmm]{logLik}(x, sequences)}. Generic function
-#'   computing the log-likelihood of the model \code{x}, with the list of sequences \code{sequences}.
+#' @description These functions still work but give a deprecation warning. Use instead the
+#'   methods of the generic functions of \pkg{stats} (see \link[drimmR]{logLik.dmm}):
+#'   \itemize{
+#'   \item \code{loglik(x, sequences)}: use \code{logLik(x, sequences)};
+#'   \item \code{aic(x, sequences)}: use \code{AIC(x, sequences)};
+#'   \item \code{bic(x, sequences)}: use \code{BIC(x, sequences)}.
+#'   }
+#'   Unlike the new methods, which sum over the sequences, the deprecated functions return one
+#'   value for each sequence.
 #'
-#' @param x An object for which the log-likelihood of the DMM can be computed.
-#' @param sequences A vector of character or list of vectors representing the sequences for which the
-#' @param ncpu Default=2. Kept for compatibility: the computation is sequential.
-#'   log-likelihood of the model must be computed.
-#' @author Annthomy Gilles, Alexandre Seiller
-#' @return A list of loglikelihood (numeric)
-#'
+#' @param x An object of class \code{dmm}.
+#' @param sequences A character vector (one sequence) or a list of character vectors (several
+#'   sequences).
+#' @param ncpu Kept for compatibility; the computation is sequential.
+#' @author Annthomy Gilles, Victor Mataigne, Alexandre Seiller
+#' @return A list with one value for each sequence: log-likelihood, AIC or BIC.
+#' @seealso \link[drimmR]{logLik.dmm}
+#' @name drimmR-deprecated
+#' @rdname drimmR-deprecated
 #' @importFrom Rdpack reprompt
 #' @references
 #' \insertRef{BaVe2018}{drimmR}
 #' \insertRef{Ver08}{drimmR}
-#'
-#'
 #' @export
-#'
 loglik <- function(x, sequences, ncpu=2) {
   UseMethod("loglik", x)
 }
 
 
 
-#' Akaike Information Criterion (AIC)
-#'
-#' @description Deprecated: use \code{\link[=logLik.dmm]{AIC}(x, sequences)}. Generic function
-#'   computing the Akaike Information Criterion of the model \code{x}, with the list of sequences
-#'   \code{sequences}.
-#'
-#' @param x An object for which the log-likelihood of the DMM can be computed.
-#' @param sequences A vector of characters or a list of vector of characters representing the sequences for which the AIC will be computed based on \code{x}.
-#' @param ncpu Default=2. Kept for compatibility: the computation is sequential.
-#' @author  Victor Mataigne, Alexandre Seiller
-#' @return A list of AIC (numeric)
-#' @importFrom Rdpack reprompt
-#' @references
-#' \insertRef{BaVe2018}{drimmR}
-#' \insertRef{Ver08}{drimmR}
-#'
+#' @rdname drimmR-deprecated
 #' @export
-#'
 aic <- function(x, sequences, ncpu=2) {
   UseMethod("aic", x)
 }
 
 
 
-#' Bayesian Information Criterion (BIC)
-#'
-#' @description Deprecated: use \code{\link[=logLik.dmm]{BIC}(x, sequences)}. Generic function
-#'   computing the Bayesian Information Criterion of the model \code{x}, with the list of sequences
-#'   \code{sequences}.
-#'
-#' @param x An object for which the log-likelihood of the DMM can be computed.
-#' @param sequences A list of vectors representing the sequences for which the BIC will be computed based on \code{x}.
-#' @param ncpu Default=2. Kept for compatibility: the computation is sequential.
-#' @author  Victor Mataigne, Alexandre Seiller
-#' @return A list of BIC (numeric)
-#' @importFrom Rdpack reprompt
-#' @references
-#' \insertRef{BaVe2018}{drimmR}
-#' \insertRef{Ver08}{drimmR}
-#'
+#' @rdname drimmR-deprecated
 #' @export
-#'
 bic <- function(x, sequences, ncpu=2) {
   UseMethod("bic", x)
 }
@@ -78,23 +52,31 @@ bic <- function(x, sequences, ncpu=2) {
 ## Transition Matrices and Steady State
 ## =====================================================
 
-#' Transition matrix of the drifting Markov Model
+#' Transition Matrix of a Drifting Markov Model at a Position
 #'
-#' @description Generic function evaluating the transition matrix of a model \code{x} at a given position \code{pos}
+#' @description Computes the transition matrix \eqn{\Pi_{t/n}} of a drifting Markov model at a
+#'   position \eqn{t}.
 #'
-#' @param x An object for which the transition matrices of the DMM can be computed.
-#' @param pos A positive integer giving the position along the sequence on which the transition matrix of the DMM should be computed
+#' @details Negative probabilities, which the least squares estimator may give for high orders
+#'   and degrees, are set to 0 and the rows are normalized.
+#'
+#' @param x An object of class \code{dmm}.
+#' @param pos Position \eqn{t}: an integer between 0 and the length \eqn{n} of the model.
 #' @author Victor Mataigne, Alexandre Seiller
-#'
-#' @return A transition matrix at a given position
+#' @return A matrix with \eqn{s^k} rows (the words of length \eqn{k}) and \eqn{s} columns (the
+#'   states).
 #' @export
 #' @importFrom Rdpack reprompt
 #' @references
 #' \insertRef{BaVe2018}{drimmR}
 #' \insertRef{Ver08}{drimmR}
-#'
-getTransitionMatrix <- function(x, pos) {
-  UseMethod("getTransitionMatrix", x)
+#' @seealso \link[drimmR]{fit_dmm}, \link[drimmR]{stationary_law}, \link[drimmR]{plot.dmm}
+#' @examples
+#' data(lambda, package = "drimmR")
+#' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+#' transition_matrix(x, pos = 10)
+transition_matrix <- function(x, pos) {
+  UseMethod("transition_matrix", x)
 }
 
 
@@ -102,28 +84,41 @@ getTransitionMatrix <- function(x, pos) {
 ## Stationary laws
 ## =====================================================
 
-#' Stationary laws of the drifting Markov Model
+#' Stationary Law of a Drifting Markov Model
 #'
+#' @description Computes the stationary law of the transition matrix \eqn{\Pi_{t/n}} at a position
+#'   \eqn{t}, or at every position.
 #'
-#' @description Generic function evaluating the stationary law of a model \code{x} at a given position \code{pos} or at every position \code{all.pos}
+#' @details The stationary law \eqn{\mu_t} at position \eqn{t} is the solution of
+#'   \eqn{\mu_t \Pi_{t/n} = \mu_t}. For order \eqn{k > 1}, it is computed on the words of length
+#'   \eqn{k}, and the law of the states is its marginal on the last state of the word.
 #'
-#' @details  Stationary law at position t is evaluated by solving \eqn{\mu_t \ \pi_{\frac{t}{n}} = \mu}
-#' @param x An object for which the stationary laws of the DMM can be computed.
-#' @param pos A positive integer giving the position along the sequence on which the stationary law of the DMM should be computed
-#' @param all.pos `FALSE` (default, evaluation at position index) ; `TRUE` (evaluation for all position indices)
-#' @param internal `FALSE` (default). For internal use only (the value \code{TRUE} may change without notice)
-#' @param ncpu Default=2. Kept for compatibility: the computation is sequential.
+#' @param x An object of class \code{dmm}.
+#' @param pos Position \eqn{t}: an integer between 0 and the length \eqn{n} of the model. Not used
+#'   if \code{all.pos = TRUE}.
+#' @param all.pos If \code{FALSE} (default), the stationary law at the position \code{pos}; if
+#'   \code{TRUE}, the stationary laws at all the positions from 0 to \eqn{n}.
+#' @param internal For internal use only (the meaning of \code{TRUE} may change without notice):
+#'   with \code{TRUE}, the stationary law of the words of length \eqn{k} instead of that of the
+#'   states.
+#' @param ncpu Kept for compatibility; the computation is sequential.
 #' @author Alexandre Seiller
-#'
-#' @return A vector or matrix of stationary law probabilities
+#' @return With \code{all.pos = FALSE}, a named vector giving the stationary law of the states at
+#'   the position \code{pos}; with \code{all.pos = TRUE}, a matrix giving it at each position from 0
+#'   to \eqn{n} (one row for each position). For order 0, the law of the state at each position.
 #' @export
 #' @importFrom Rdpack reprompt
 #' @references
 #' \insertRef{BaVe2018}{drimmR}
 #' \insertRef{Ver08}{drimmR}
-#'
-getStationaryLaw <- function(x, pos, all.pos=FALSE, internal=FALSE, ncpu=2) {
-  UseMethod("getStationaryLaw", x)
+#' @seealso \link[drimmR]{stationary_distributions}, \link[drimmR]{state_distribution},
+#'   \link[drimmR]{transition_matrix}
+#' @examples
+#' data(lambda, package = "drimmR")
+#' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+#' stationary_law(x, pos = 10)
+stationary_law <- function(x, pos, all.pos=FALSE, internal=FALSE, ncpu=2) {
+  UseMethod("stationary_law", x)
 }
 
 
@@ -131,25 +126,42 @@ getStationaryLaw <- function(x, pos, all.pos=FALSE, internal=FALSE, ncpu=2) {
 ## Distributions
 ## =====================================================
 
-#' Distributions of the drifting Markov Model
+#' Distribution of a Drifting Markov Model at a Position
 #'
+#' @description Computes the law of the state at a position \eqn{l} of a drifting Markov model,
+#'   starting from its initial law, or at every position.
 #'
-#' @description Generic function evaluating the distribution of a model \code{x} at a given position \code{pos} or at every position \code{all.pos}
+#' @details For order \eqn{k}, the law of the word of length \eqn{k} ending at position
+#'   \eqn{l \ge k} is \eqn{\mu_l = \mu_0 \prod_{t=k}^{l} \Pi_{t/n}}, where \eqn{\mu_0} is the
+#'   initial law of the first \eqn{k} states and the \eqn{\Pi_{t/n}} are written on the words of
+#'   length \eqn{k}.
 #'
-#' @details Distribution at position l is evaluated by \eqn{\mu_{l} =\mu_0 \prod_{t=k}^{l} \ \pi_{\frac{t}{n}}}, \eqn{\forall l \ge k, k \in N^*} order of the DMM
-#' @param x An object for which the distributions of the DMM can be computed.
-#' @param pos A positive integer giving the position along the sequence on which the distribution of the DMM should be computed
-#' @param all.pos `FALSE` (evaluation at position index) ; `TRUE` (evaluation for all position indices)
-#' @param internal `FALSE` (default). For internal use only (the value \code{TRUE} may change without notice)
-#' @param ncpu Default=2. Kept for compatibility: the computation is sequential.
+#' @param x An object of class \code{dmm}.
+#' @param pos Position \eqn{l}: an integer between the order \eqn{k} and the length \eqn{n} of the
+#'   model. Not used if \code{all.pos = TRUE}.
+#' @param all.pos If \code{FALSE} (default), the law at the position \code{pos}; if \code{TRUE},
+#'   the law of the state at all the positions from \eqn{k} to \eqn{n}.
+#' @param internal For internal use only (the meaning of \code{TRUE} may change without notice):
+#'   with \code{TRUE}, only the product of the transition matrices from position \eqn{k} to
+#'   \code{pos}, without the initial law.
+#' @param ncpu Kept for compatibility; the computation is sequential.
 #' @author Alexandre Seiller
+#' @return With \code{all.pos = FALSE}, a one-row matrix giving the law of the state (order 1) or
+#'   of the word of length \eqn{k} ending at \code{pos} (order \eqn{k > 1}). With
+#'   \code{all.pos = TRUE}, a matrix giving the law of the state at each position from \eqn{k} to
+#'   \eqn{n} (one row for each position).
+#' @export
 #' @importFrom Rdpack reprompt
 #' @references
 #' \insertRef{BaVe2018}{drimmR}
 #' \insertRef{Ver08}{drimmR}
-#' @return A vector or matrix of distribution probabilities
-#' @export
-getDistribution <- function(x, pos, all.pos=FALSE, internal=FALSE, ncpu=2) {
-  UseMethod("getDistribution", x)
+#' @seealso \link[drimmR]{distributions}, \link[drimmR]{stationary_law},
+#'   \link[drimmR]{transition_matrix}
+#' @examples
+#' data(lambda, package = "drimmR")
+#' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+#' state_distribution(x, pos = 10)
+state_distribution <- function(x, pos, all.pos=FALSE, internal=FALSE, ncpu=2) {
+  UseMethod("state_distribution", x)
 }
 

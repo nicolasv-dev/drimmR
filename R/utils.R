@@ -1,12 +1,78 @@
-# Test for integer values Author : Geoffray Brelurut
-
-.is_valid_integer <- function(num) {
-  return(num >= 0 & (num - as.integer(num)) == 0)
+# TRUE for a single non-negative finite integer value
+.is_count <- function(num) {
+  is.numeric(num) && length(num) == 1L && is.finite(num) && num >= 0 && num == round(num)
 }
 
-# TRUE for a single non-negative integer value
-.is_count <- function(num) {
-  is.numeric(num) && length(num) == 1L && !is.na(num) && num >= 0 && num == round(num)
+# Checks of the arguments, with error messages that name the argument and the
+# allowed values (call. = FALSE: the message is about the user's argument, not
+# about the internal call)
+.check_dmm <- function(x, name = "x") {
+  if (!inherits(x, "dmm")) stop("'", name, "' must be an object of class 'dmm'", call. = FALSE)
+}
+
+.check_flag <- function(value, name) {
+  if (!(is.logical(value) && length(value) == 1L && !is.na(value)))
+    stop("'", name, "' must be TRUE or FALSE", call. = FALSE)
+}
+
+# number of significant digits for printing
+.check_digits <- function(digits) {
+  if (!(.is_count(digits) && digits >= 1))
+    stop("'digits' must be a positive integer", call. = FALSE)
+}
+
+# state space: at least two distinct states
+.check_states <- function(states) {
+  if (!is.character(states) || is.matrix(states) || length(states) < 2L || anyNA(states) ||
+      anyDuplicated(states) > 0L)
+    stop("'states' must be a character vector of s >= 2 unique states", call. = FALSE)
+}
+
+# order: the model has s^order contexts, which must remain reasonable
+.check_order <- function(order, s) {
+  if (!.is_count(order)) stop("'order' must be a non-negative integer", call. = FALSE)
+  if (order * log(s) > log(1e6))
+    stop("'order' is too large: the model would have s^order = ", format(s^order, digits = 3),
+         " contexts (at most 1e6)", call. = FALSE)
+}
+
+# a single position between lo and hi (by default 0 and n)
+.check_pos <- function(pos, x, name = "pos", lo = 0L, hi = x$length) {
+  if (is.null(pos)) stop("'", name, "' must be given", call. = FALSE)
+  if (!.is_count(pos) || pos < lo || pos > hi)
+    stop("'", name, "' must be an integer between ", lo, " and ",
+         if (hi == x$length) "n = " else "", hi, ", not ", .show(pos), call. = FALSE)
+}
+
+# a frame c(start, end) of positions between lo and hi
+.check_frame_pos <- function(pos, x, lo = 0L, hi = x$length, strict = FALSE, name = "pos") {
+  ok <- is.numeric(pos) && length(pos) == 2L && all(is.finite(pos)) && all(pos == round(pos))
+  if (!ok) stop("'", name, "' must be a vector c(start, end) of two integers, not ", .show(pos),
+                call. = FALSE)
+  if (pos[1] < lo || pos[2] > hi)
+    stop("The positions of '", name, "' must be between ", lo, " and ", hi, ", not ", .show(pos),
+         call. = FALSE)
+  if (if (strict) pos[1] >= pos[2] else pos[1] > pos[2])
+    stop("'", name, "': start must be ", if (strict) "smaller than" else "at most", " end, not ",
+         .show(pos), call. = FALSE)
+}
+
+# short printable form of a value for the error messages
+.show <- function(v) {
+  if (is.null(v)) return("NULL")
+  txt <- if (is.character(v)) paste0("\"", v, "\"") else format(v, trim = TRUE)
+  if (length(v) == 1L) txt else paste0("c(", paste(utils::head(txt, 5), collapse = ", "),
+                                        if (length(v) > 5) ", ..." else "", ")")
+}
+
+# words: character vector of words made of states of the model
+.check_words <- function(words, x, name = "word") {
+  if (!is.character(words) || length(words) == 0L || anyNA(words) || any(!nzchar(words)))
+    stop("'", name, "' must be a non-empty character string (or vector) of states", call. = FALSE)
+  bad <- !vapply(strsplit(words, ""), function(l) all(l %in% x$states), logical(1))
+  if (any(bad))
+    stop("'", name, "' contains letters that are not states of the model (",
+         paste(x$states, collapse = ", "), "): ", .show(words[bad]), call. = FALSE)
 }
 
 # Check the parameter 'sequences' and return a list of character vectors
@@ -28,7 +94,7 @@
 
 # Transition matrix on the words of length k (order 1 matrix) at position pos
 .word_transition_matrix <- function(x, pos) {
-  P <- getTransitionMatrix(x, pos)
+  P <- transition_matrix(x, pos)
   if (x$order > 1L) P <- .overlap_states(P)
   P
 }
@@ -124,7 +190,7 @@
     if (length(p) == 0) return(rep(0, degree + 1))
     # Get Polynomials for every positions
     # p is the R index of the last letter of the word, i.e. t + 1 for X_t:
-    # position of X_t normalized as t / n, as in getTransitionMatrix()
+    # position of X_t normalized as t / n, as in transition_matrix()
     p <- (p - 1) / model.length
     Polynomials <- coef %*% .powers_pos(p, degree)
     # Return sums
@@ -235,7 +301,7 @@
 
 # Transition matrices at the given positions, as an array
 # [position, context (word of length k), state]: Pi_{t/n} = sum_i A_i(t/n) Pi_{i/d},
-# negative values set to 0, then each row normalized (as getTransitionMatrix).
+# negative values set to 0, then each row normalized (as transition_matrix).
 .transition_array <- function(x, positions) {
   s <- length(x$states)
   nbl <- s^x$order
@@ -320,19 +386,56 @@
   res
 }
 
-# Probabilities of the words words[i] at the positions positions[i]: the k
-# first states are drawn from the stationary law of Pi_{p/n}, the next ones
-# with the transition matrices at their positions (as word_probability)
+# Exact laws of the words of length k (contexts) (X_{T-k+1}, ..., X_T) at the
+# positions T (k - 1 <= T <= n): the law x$init of X_0 ... X_{k-1} is propagated
+# with the transition matrices Pi_{t/n}, t = k .. max(T). Rows: positions T,
+# columns: words of length k (in the order of the rows of the matrices).
+.context_laws <- function(x, Tpos) {
+  s <- length(x$states)
+  k <- x$order
+  nbl <- s^k
+  Tpos <- sort(unique(Tpos))
+  res <- matrix(NA_real_, length(Tpos), nbl)
+  v <- as.vector(x$init)
+  if (Tpos[1] == k - 1L) res[1, ] <- v
+  if (max(Tpos) >= k) {
+    shift <- .shift_index(s, k)
+    .for_positions(x, k:max(Tpos), function(P, p) {
+      v <<- .word_step(v, matrix(P, nbl), shift)
+      j <- match(p, Tpos)
+      if (!is.na(j)) res[j, ] <<- v
+    })
+  }
+  list(T = Tpos, law = res)
+}
+
+# Exact probabilities of the words words[i] at the positions positions[i]:
+# P(X_p ... X_{p+m-1} = w), the law of the context being propagated from the
+# initial law x$init (drimmR 1.2.0.9000; 1.2.0 used the stationary law of
+# Pi_{p/n} for the k first states of the word, an approximation)
 .word_probs_pairs <- function(x, words, positions) {
   k <- x$order
   states <- x$states
   s <- length(states)
   lett <- strsplit(words, "")
   L <- lengths(lett)
-  if (!all(unlist(lett) %in% states)) stop("State is not in the state space")
-  if (any(positions < 0)) stop("pos < 0 does not exist")
-  if (any(positions + pmax(L - 1L, 0L) > x$length)) stop("Position outside model size")
+  if (!all(unlist(lett) %in% states))
+    stop("The words contain letters that are not states of the model (",
+         paste(states, collapse = ", "), ")", call. = FALSE)
+  if (any(positions < 0)) stop("The positions must be non-negative", call. = FALSE)
+  if (any(positions + pmax(L - 1L, 0L) > x$length))
+    stop("A word starting at position p must end at most at position n = ", x$length,
+         " (p + length of the word - 1 <= n)", call. = FALSE)
   prob <- numeric(length(words))
+  if (k > 0L) {
+    rows <- rownames(x$matrices$Pi0)
+    long <- L >= k
+    # position of the context window: ending at the k-th letter of the word (long
+    # words), at its last letter, or X_0 ... X_{k-1} for a short word inside it
+    Tw <- ifelse(long, positions + k - 1L, pmax(positions + L - 1L, k - 1L))
+    cl <- .context_laws(x, Tw)
+    ti <- match(Tw, cl$T)
+  }
   # blocks of pairs, to bound the memory used by the arrays
   for (b in split(seq_along(words), ceiling(seq_along(words) / 5000))) {
     pb <- positions[b]
@@ -349,18 +452,21 @@
         pr[sel] <- pr[sel] * A[cbind(at(pb[sel] + j - 1L), 1L, letter_at(sel, j))]
       }
     } else {
-      rows <- rownames(x$matrices$Pi0)
-      up <- unique(pb)
-      shift <- .shift_index(s, k)
-      stat <- t(vapply(up, function(p) .stationary_words(matrix(A[at(p), , ], s^k), shift, s^k),
-                       numeric(s^k)))
-      stat <- matrix(stat, ncol = s^k, dimnames = list(NULL, rows))
-      si <- match(pb, up)
       pr <- numeric(length(b))
-      long <- Lb >= k
+      lg <- long[b]
+      tb <- ti[b]
       first <- vapply(lb, function(l) paste(l[seq_len(min(k, length(l)))], collapse = ""), "")
-      pr[long] <- stat[cbind(si[long], match(first[long], rows))]
-      for (i in which(!long)) pr[i] <- sum(stat[si[i], substr(rows, 1, Lb[i]) == first[i]])
+      pr[lg] <- cl$law[cbind(tb[lg], match(first[lg], rows))]
+      for (i in which(!lg)) {
+        if (pb[i] + Lb[i] - 1L >= k - 1L) {
+          # window ending with the word
+          sel <- substr(rows, k - Lb[i] + 1L, k) == first[i]
+        } else {
+          # word inside X_0 ... X_{k-1}, at offset pb[i]
+          sel <- substr(rows, pb[i] + 1L, pb[i] + Lb[i]) == first[i]
+        }
+        pr[i] <- sum(cl$law[tb[i], sel])
+      }
       if (max(Lb) > k) for (j in (k + 1):max(Lb)) {
         sel <- Lb >= j
         ctx <- vapply(lb[sel], function(l) paste(l[(j - k):(j - 1)], collapse = ""), "")

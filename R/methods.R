@@ -2,25 +2,30 @@
 ## =====================================================================
 
 
-#' Print a drifting Markov model
+#' Print a Drifting Markov Model
 #'
 #' @description Prints the order, the degree, the length, the state space, the number of
 #'   parameters, the initial law and the points of support of a drifting Markov model.
 #'
-#' @param x An object of class \code{dmm}
-#' @param digits Default=4. Number of significant digits of the probabilities
-#' @param ... Not used
-#' @return \code{x}, invisibly
+#' @param x An object of class \code{dmm}.
+#' @param digits Number of significant digits of the probabilities (default 4).
+#' @param ... Not used.
+#' @return \code{x}, invisibly.
 #' @export
-#' @seealso \link[drimmR]{fitdmm}, \link[drimmR]{dmm}, \link[drimmR]{summary.dmm}, \link[drimmR]{plot.dmm}
+#' @seealso \link[drimmR]{fit_dmm}, \link[drimmR]{dmm}, \link[drimmR]{summary.dmm}, \link[drimmR]{plot.dmm}
 #' @examples
 #' data(lambda, package = "drimmR")
-#' x <- fitdmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+#' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
 #' x
 print.dmm <- function(x, digits = 4, ...) {
+  .check_digits(digits)
   cat("Drifting Markov model of order ", x$order, " and degree ", x$degree,
       " (length n = ", x$length, ")\n", sep = "")
   cat("States:", paste(x$states, collapse = " "), "\n")
+  if (identical(x$positions, "relative"))
+    cat("Relative positions (each sequence normalized by its own length)\n")
+  if (identical(x$positions, "given"))
+    cat("Sizes of the chains of the sequences (model.size):", x$model.sizes, "\n")
   cat("Number of parameters:", .nb_param(x), "\n")
   if (x$order > 0L) {
     cat(if (x$order == 1L) "\nInitial law of the first state:\n" else
@@ -37,26 +42,26 @@ print.dmm <- function(x, digits = 4, ...) {
 }
 
 
-#' Summary of a drifting Markov model
+#' Summary of a Drifting Markov Model
 #'
 #' @description Summarizes a drifting Markov model: its characteristics, the stationary laws
 #'   of the states at the beginning, in the middle and at the end of the sequence and, when
 #'   sequences are given, their length, log-likelihood, AIC and BIC.
 #'
-#' @param object An object of class \code{dmm}
-#' @param sequences (Optional) A character vector or a list of character vectors
-#'   representing one or several sequences
-#' @param ... Not used
+#' @param object An object of class \code{dmm}.
+#' @param sequences Optional character vector (one sequence) or list of character vectors
+#'   (several sequences).
+#' @param ... Not used.
 #' @return An object of class \code{summary.dmm}: a list with the elements \code{order},
 #'   \code{degree}, \code{length}, \code{states}, \code{nb.param}, \code{init},
 #'   \code{stationary} (matrix of the stationary laws of the states at the positions 0,
 #'   \eqn{n/2} and \eqn{n}) and \code{fit} (data frame with the length, log-likelihood, AIC and
-#'   BIC of each sequence, or \code{NULL})
+#'   BIC of each sequence, or \code{NULL}).
 #' @export
-#' @seealso \link[drimmR]{loglik}, \link[drimmR]{aic}, \link[drimmR]{bic}, \link[drimmR]{getStationaryLaw}
+#' @seealso \link[drimmR]{logLik.dmm}, \link[drimmR]{stationary_law}
 #' @examples
 #' data(lambda, package = "drimmR")
-#' x <- fitdmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+#' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
 #' summary(x, lambda)
 summary.dmm <- function(object, sequences = NULL, ...) {
   if (isFALSE(inherits(object, "dmm"))) stop("'object' parameter must be of class 'dmm'")
@@ -88,10 +93,11 @@ summary.dmm <- function(object, sequences = NULL, ...) {
 
 
 #' @rdname summary.dmm
-#' @param x An object of class \code{summary.dmm}
-#' @param digits Default=4. Number of significant digits
+#' @param x An object of class \code{summary.dmm}.
+#' @param digits Number of significant digits (default 4).
 #' @export
 print.summary.dmm <- function(x, digits = 4, ...) {
+  .check_digits(digits)
   cat("Drifting Markov model of order ", x$order, " and degree ", x$degree,
       " (length n = ", x$length, ")\n", sep = "")
   cat("States:", paste(x$states, collapse = " "), "\n")
@@ -106,29 +112,28 @@ print.summary.dmm <- function(x, digits = 4, ...) {
 }
 
 
-#' Plot a drifting Markov model
+#' Plot a Drifting Markov Model
 #'
 #' @description Plots the transition probabilities, or the stationary laws of the states,
 #'   along the sequence.
 #'
-#' @param x An object of class \code{dmm}
-#' @param what Default="transition". If \code{what}="transition", one panel is drawn for each
-#'   context (word of length \code{order}), giving the probabilities of the next state along
-#'   the sequence; if \code{what}="stationary", the stationary laws of the states are drawn
-#'   along the sequence
-#' @param contexts (Optional) The contexts (rows of the transition matrices) to draw when
-#'   \code{what}="transition"; by default all of them, at most 16
-#' @param npoints Default=200. Number of positions at which the curves are evaluated
-#' @param ... Graphical parameters passed to \code{\link[graphics]{matplot}}
+#' @param x An object of class \code{dmm}.
+#' @param what What to draw: \code{"transition"} (default), one panel for each context (word of
+#'   length \code{order}) giving the probabilities of the next state along the sequence, or
+#'   \code{"stationary"}, the stationary laws of the states along the sequence.
+#' @param contexts Optional contexts (rows of the transition matrices) to draw when
+#'   \code{what = "transition"}; by default all of them, at most 16.
+#' @param npoints Number of positions at which the curves are evaluated (default 200).
+#' @param ... Graphical parameters passed to \code{\link[graphics]{matplot}}.
 #' @return Invisibly, a list with the positions and the plotted values (an array
-#'   [position, context, state] for \code{what}="transition", a matrix [position, state] for
-#'   \code{what}="stationary")
+#'   [position, context, state] for \code{what = "transition"}, a matrix [position, state] for
+#'   \code{what = "stationary"}).
 #' @export
 #' @importFrom graphics matplot legend par
-#' @seealso \link[drimmR]{getTransitionMatrix}, \link[drimmR]{getStationaryLaw}
+#' @seealso \link[drimmR]{transition_matrix}, \link[drimmR]{stationary_law}
 #' @examples
 #' data(lambda, package = "drimmR")
-#' x <- fitdmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+#' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
 #' plot(x)
 #' plot(x, what = "stationary")
 plot.dmm <- function(x, what = c("transition", "stationary"), contexts = NULL,
@@ -160,7 +165,8 @@ plot.dmm <- function(x, what = c("transition", "stationary"), contexts = NULL,
     contexts <- utils::head(rows, 16)
     if (length(rows) > 16) message("Only the 16 first contexts are drawn (argument 'contexts')")
   }
-  if (!all(contexts %in% rows)) stop("'contexts' must be words of length order (rows of the transition matrices)")
+  if (!is.character(contexts) || length(contexts) == 0L || !all(contexts %in% rows))
+    stop("'contexts' must be words of length order (rows of the transition matrices)", call. = FALSE)
   nc <- length(contexts)
   ncol <- ceiling(sqrt(nc))
   # the legend (next states) is drawn once, in the top outer margin

@@ -6,6 +6,17 @@
 - Log-likelihood and information criteria through the generic functions of `stats`, as in `smmR`: `logLik(x, sequences)` (summed over the sequences, one value per sequence in the attribute `by.sequence`), `AIC(x, sequences)`, `BIC(x, sequences)`. The functions `loglik()`, `aic()` and `bic()` are deprecated (they still work, with a warning); their names were also those of other packages for drifting Markov models, which masked each other.
 - `simulate()`: the argument giving the length of the simulated sequences is renamed `sequence_size` (number of simulated states: `sequence_size = m + 1` gives `X_0, ..., X_m`, at most `n + 1` for a model of length `n`). Its former name `model_size` suggested the length `n` of the model; it still works, with the same meaning, but gives a deprecation warning. Giving both is an error.
 - The error message of `simulate()` for a too long sequence gives the maximum `n + 1`.
+- Checks of the arguments: positions (`pos`, `start`, `end`, `k1`, `k2`), frames `c(start, end)`, words, `upstates` and logical flags are checked by all the functions, with error messages that name the argument and give the allowed values (for example, `getTransitionMatrix(x, pos = Inf)` gave an internal error and `pos = -1` the message "Position must not have decimal parts"). `stationary_distributions()` now checks that `end` does not exceed the length of the model.
+
+## Bug Fixes
+
+- `word_probability()` with several words returned `NA` for all the words but the first.
+
+## Documentation
+
+- The help pages were proofread and rewritten: titles in title case, complete descriptions of the arguments and of the returned values, formulas readable in the text help.
+- The generic functions and their `dmm` methods (`getTransitionMatrix()`, `getStationaryLaw()`, `getDistribution()`) share a single help page; the deprecated functions `loglik()`, `aic()` and `bic()` are documented together in `?"drimmR-deprecated"`.
+- The references of the help pages are corrected (Barbu and Vergne, 2019, volume 21, pages 1407--1429; Roy and Gupta, 1992).
 
 ---
 

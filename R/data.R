@@ -1,4 +1,4 @@
-#' Genome of the bacteriophage lambda
+#' Genome of the Bacteriophage Lambda
 #'
 #' Complete DNA sequence of the bacteriophage lambda (48,502 nucleotides).
 #'

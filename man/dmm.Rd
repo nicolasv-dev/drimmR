@@ -2,60 +2,60 @@
 % Please edit documentation in R/dmm.R
 \name{dmm}
 \alias{dmm}
-\title{Drifting Markov model specification}
+\title{Specification of a Drifting Markov Model}
 \usage{
 dmm(states, init, matrices, order, degree = length(matrices) - 1, length)
 }
 \arguments{
-\item{states}{Vector of states space of length s > 1}
+\item{states}{Character vector of the \eqn{s > 1} states.}
 
-\item{init}{Initial law of the \eqn{k} first states: a numeric vector of length \eqn{s^k}
-(named, or in the order of the words of length \eqn{k} built from `states`), or "unif" for the uniform
-law, or "stationary" for the stationary law of \eqn{\Pi_{\frac{k-1}{n}}}.}
+\item{init}{Initial law of the first \eqn{k} states: a numeric vector of length \eqn{s^k} (named,
+or in the order of the words of length \eqn{k} built from \code{states}), \code{"unif"} for the
+uniform law, or \code{"stationary"} for the stationary law of \eqn{\Pi_{(k-1)/n}}.}
 
-\item{matrices}{A list of \code{degree}+1 transition matrices of dimension \eqn{(s^k, s)}
-(the points of support \eqn{\Pi_0, \ldots, \Pi_1})}
+\item{matrices}{A list of \code{degree + 1} transition matrices of dimension \eqn{s^k \times s}{s^k x s}:
+the points of support \eqn{\Pi_0, \ldots, \Pi_1}.}
 
-\item{order}{Order of the Markov chain}
+\item{order}{Order \eqn{k} of the Markov chain (non-negative integer).}
 
-\item{degree}{Default=\code{length(matrices) - 1}. Degree of the polynomials (e.g., linear drifting if \code{degree}=1, etc.)}
+\item{degree}{Degree \eqn{d} of the polynomials; by default \code{length(matrices) - 1}.}
 
-\item{length}{Length \eqn{n} of the drifting Markov chain (the sequence is \eqn{X_0, \ldots, X_n})}
+\item{length}{Length \eqn{n} of the drifting Markov chain, whose states are
+\eqn{X_0, \ldots, X_n}.}
 }
 \value{
-An object of class \code{dmm}
+An object of class \code{dmm} (see \link[drimmR]{fitdmm}).
 }
 \description{
-Creates a drifting Markov model object \code{dmm} from parameters given by the user.
+Creates an object of class \code{dmm} from parameters given by the user, without
+  estimation.
 }
 \details{
-This function creates a drifting Markov model object \code{dmm} without estimation,
-starting from the points of support transition matrices and the initial law specified by the user.
-The resulting object has the same structure as the one returned by \link[drimmR]{fitdmm}, so that
-it can be used with all the functions of the package (e.g., \link[drimmR]{simulate.dmm},
-\link[drimmR]{getTransitionMatrix}, \link[drimmR]{reliability}, etc.).
+The returned object has the same structure as the one returned by
+  \link[drimmR]{fitdmm}, so that it can be used with all the functions of the package
+  (\link[drimmR]{simulate.dmm}, \link[drimmR]{getTransitionMatrix}, \link[drimmR]{reliability},
+  ...).
 
-A polynomial drifting Markov chain of order \eqn{k}, degree \eqn{d} and length \eqn{n}
-is defined by \eqn{d+1} Markov transition matrices (of order \eqn{k})
-\eqn{\Pi_{\frac{i}{d}}}, \eqn{i = 0, \ldots, d}, called points of support. The transition matrix
-at position \eqn{t}, \eqn{t = 1, \ldots, n}, is
-\eqn{\Pi_{\frac{t}{n}} = \sum_{i=0}^d A_i(t) \Pi_{\frac{i}{d}}}, where \eqn{A_i} are the Lagrange
-polynomials of degree \eqn{d} such that \eqn{A_i(\frac{nj}{d}) = 1_{\{i=j\}}}.
-For a linear drifting Markov chain (\eqn{d = 1}), we have
-\eqn{\Pi_{\frac{t}{n}} = ( 1 - \frac{t}{n}) \Pi_0 + \frac{t}{n} \Pi_1}.
+  A polynomial drifting Markov chain of order \eqn{k}, degree \eqn{d} and length \eqn{n} is
+  defined by \eqn{d + 1} Markov transition matrices of order \eqn{k}, \eqn{\Pi_{i/d}},
+  \eqn{i = 0, \ldots, d}, called points of support. The transition matrix at position \eqn{t},
+  \eqn{t = 1, \ldots, n}, is
+  \deqn{\Pi_{t/n} = \sum_{i=0}^d A_i(t) \Pi_{i/d},}
+  where the \eqn{A_i} are the Lagrange polynomials of degree \eqn{d} such that
+  \eqn{A_i(nj/d) = 1} if \eqn{i = j} and 0 otherwise. For a linear drifting Markov chain
+  (\eqn{d = 1}), \eqn{\Pi_{t/n} = (1 - t/n) \Pi_0 + (t/n) \Pi_1}.
 
-Each matrix of `matrices` has \eqn{s^k} rows (one for each word of length \eqn{k}) and
-\eqn{s} columns (one for each state). Without names, the columns are in the order of `states`
-and the rows are the words of length \eqn{k} built from `states` in this order (for
-\code{states = c("u", "d")} and \eqn{k = 2}: uu, ud, du, dd); with names, they are reordered
-according to their names. The same applies to `init`. In the returned object, the states are
-sorted in alphabetical order, as in \link[drimmR]{fitdmm}, and the rows of the matrices and the
-initial law are reordered accordingly.
+  Each matrix of \code{matrices} has \eqn{s^k} rows (one for each word of length \eqn{k}) and
+  \eqn{s} columns (one for each state). Without names, the columns are in the order of
+  \code{states} and the rows are the words of length \eqn{k} built from \code{states} in this
+  order (for \code{states = c("u", "d")} and \eqn{k = 2}: uu, ud, du, dd); with names, they are
+  reordered according to their names. The same rule applies to \code{init}. In the returned
+  object, the states are sorted in alphabetical order, as in \link[drimmR]{fitdmm}, and the rows
+  of the matrices and the initial law are reordered accordingly.
 }
 \examples{
 states <- c("a", "c", "g", "t")
-
-# Points of support transition matrices
+# points of support
 Pi0 <- matrix(c(0.25, 0.25, 0.25, 0.25,
                 0.10, 0.40, 0.40, 0.10,
                 0.30, 0.20, 0.20, 0.30,
@@ -66,7 +66,6 @@ Pi1 <- matrix(c(0.70, 0.10, 0.10, 0.10,
                 0.10, 0.10, 0.70, 0.10,
                 0.10, 0.10, 0.10, 0.70),
               nrow = 4, byrow = TRUE)
-
 model <- dmm(states = states, init = c(0.25, 0.25, 0.25, 0.25),
              matrices = list(Pi0, Pi1), order = 1, degree = 1, length = 1000)
 getTransitionMatrix(model, pos = 500)

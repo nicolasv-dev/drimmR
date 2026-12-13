@@ -21,24 +21,18 @@ reference:
   - summary.dmm
   - plot.dmm
 - title: Goodness of fit
-  desc: Log-likelihood, AIC and BIC of sequences (methods of stats); loglik, aic and bic are deprecated.
+  desc: Log-likelihood, AIC and BIC of sequences (methods of the generic functions of stats).
   contents:
   - logLik.dmm
-  - loglik
-  - loglik.dmm
-  - aic
-  - aic.dmm
-  - bic
-  - bic.dmm
+- title: Deprecated functions
+  contents:
+  - drimmR-deprecated
 - title: Transition matrices and laws
   desc: Transition matrices, stationary laws and laws of the states along the sequence.
   contents:
   - getTransitionMatrix
-  - getTransitionMatrix.dmm
   - getStationaryLaw
-  - getStationaryLaw.dmm
   - getDistribution
-  - getDistribution.dmm
   - stationary_distributions
   - distributions
 - title: Word probabilities

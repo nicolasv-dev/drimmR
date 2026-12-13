@@ -1,36 +1,44 @@
-#' Probability of a word at a position t of a DMM
+#' Probability of a Word at a Position
 #'
-#' @param word A subsequence (string of characters)
-#' @param pos A position (numeric): the word starts at \eqn{X_{pos}}, the first \eqn{k} states being
-#'   drawn from the stationary law of \eqn{\Pi_{\frac{pos}{n}}} and the next ones with the transition matrices
-#'   at their positions
-#' @param x An object of class \code{dmm}
-#' @param output_file (Optional) A file containing the probability (e.g,"C:/.../PROB.txt")
-#' @param internal \code{FALSE} (default). For internal use only: with \code{TRUE}, the result is not
-#'   named
-#' @param ncpu Default=2. Kept for compatibility: the computation is sequential.
+#' @description Computes the probability of appearance of a word at a given position of a drifting
+#'   Markov model.
+#'
+#' @details The probability of the word \eqn{w_1 \ldots w_m} starting at position \eqn{p} is
+#'   \eqn{P(X_p = w_1, \ldots, X_{p+m-1} = w_m)}, where the first \eqn{k} states (\eqn{k} the order)
+#'   are drawn from the stationary law of \eqn{\Pi_{p/n}} on the words of length \eqn{k}, and the
+#'   next ones with the transition matrices at their positions. The word must end at most at
+#'   position \eqn{n}.
+#'
+#' @param word A word, as a character string of states (for example \code{"acg"}), or a character
+#'   vector of such words.
+#' @param pos Starting position \eqn{p} of the word: an integer between 0 and the length \eqn{n} of
+#'   the model.
+#' @param x An object of class \code{dmm}.
+#' @param output_file Optional name of a file where the probabilities are written.
+#' @param internal For internal use only: with \code{TRUE}, the result is not named.
+#' @param ncpu Kept for compatibility; the computation is sequential.
 #' @author Victor Mataigne, Alexandre Seiller
-#'
-#' @return A numeric, probability of \code{word}
-#' @export
+#' @return A named numeric vector: the probability of each word at the position \code{pos}.
 #' @importFrom Rdpack reprompt
 #' @references
 #' \insertRef{BaVe2018}{drimmR}
 #' \insertRef{Ver08}{drimmR}
-#' @seealso \link[drimmR]{fitdmm}, \link[drimmR]{getTransitionMatrix}, \link[drimmR]{word_probabilities}, \link[drimmR]{words_probabilities}
+#' @export
+#' @seealso \link[drimmR]{word_probabilities}, \link[drimmR]{words_probabilities},
+#'   \link[drimmR]{lengthWord_probabilities}
 #' @examples
 #' data(lambda, package = "drimmR")
-#' dmm <- fitdmm(lambda, 1, 1, c('a','c','g','t'), init.estim = "freq", fit.method="sum")
-#' word_probability("aggctga",4,dmm)
-
+#' x <- fitdmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+#' word_probability("aggctga", 4, x)
 word_probability <-function(word, pos, x, output_file=NULL, internal=FALSE, ncpu=2){
 
-  if (missing(pos)) {
-    stop("Error : positions not specified.")
-  }
-  if (!.is_count(pos)) {stop("Position must be a non-negative integer")}
+  .check_dmm(x)
+  .check_words(word, x)
+  if (missing(pos)) stop("'pos' must be given", call. = FALSE)
+  .check_pos(pos, x)
+  .check_flag(internal, "internal")
 
-  word_proba <- .word_probs_pairs(x, word, pos)
+  word_proba <- .word_probs_pairs(x, word, rep(pos, length(word)))
 
   if(isFALSE(internal)){names(word_proba) <- word}
 
@@ -42,39 +50,46 @@ word_probability <-function(word, pos, x, output_file=NULL, internal=FALSE, ncpu
 }
 
 
-#' Probabilities of a word at several positions of a DMM
+#' Probabilities of a Word over a Range of Positions
 #'
-#' @param word A subsequence (string of characters)
-#' @param pos A vector of integer positions
-#' @param x An object of class \code{dmm}
-#' @param output_file (Optional) A file containing the vector of probabilities (e.g,"C:/.../PROB.txt")
-#' @param plot \code{FALSE} (default); \code{TRUE} (display figure plot of word's probabilities by position)
+#' @description Computes the probability of appearance of a word at each position of a frame
+#'   of a drifting Markov model.
+#'
+#' @details The probability of the word \eqn{w_1 \ldots w_m} starting at position \eqn{p} is
+#'   \eqn{P(X_p = w_1, \ldots, X_{p+m-1} = w_m)}, where the first \eqn{k} states (\eqn{k} the order)
+#'   are drawn from the stationary law of \eqn{\Pi_{p/n}} on the words of length \eqn{k}, and the
+#'   next ones with the transition matrices at their positions. The word must end at most at
+#'   position \eqn{n}.
+#'
+#' @param word A word, as a character string of states (for example \code{"acg"}).
+#' @param pos A vector \code{c(start, end)} giving the first and last starting positions.
+#' @param x An object of class \code{dmm}.
+#' @param output_file Optional name of a file where the table is written.
+#' @param plot If \code{TRUE}, the graph of the probabilities against the position is also
+#'   returned (default \code{FALSE}).
 #' @author Victor Mataigne, Alexandre Seiller
-#'
-#' @return A numeric vector, probabilities of \code{word}
+#' @return A list of two elements: a data frame with the columns \code{position} and
+#'   \code{probability}, and the \pkg{ggplot2} graph if \code{plot = TRUE} (otherwise \code{NULL}).
 #' @import ggplot2
 #' @importFrom Rdpack reprompt
 #' @references
 #' \insertRef{BaVe2018}{drimmR}
 #' \insertRef{Ver08}{drimmR}
 #' @export
-#' @seealso \link[drimmR]{fitdmm}, \link[drimmR]{getTransitionMatrix}, \link[drimmR]{word_probability}, \link[drimmR]{words_probabilities}
+#' @seealso \link[drimmR]{word_probability}, \link[drimmR]{words_probabilities}
 #' @examples
 #' data(lambda, package = "drimmR")
-#' dmm <- fitdmm(lambda, 1, 1, c('a','c','g','t'),
-#' init.estim = "freq", fit.method="sum")
-#' word_probabilities("aggctga",c(100,300),dmm, plot=TRUE)
-
+#' x <- fitdmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+#' word_probabilities("aggctga", c(100, 300), x, plot = TRUE)
 word_probabilities <-function(word, pos, x,  output_file=NULL,plot=FALSE){
   proba <- c()
 
-  if (missing(pos)) {
-    stop("Error : positions not specified.")
-  }
-
-  if (pos[1] > pos[2]) {
-    stop("Wrong arguments : start > end")
-  }
+  .check_dmm(x)
+  .check_words(word, x)
+  if (length(word) != 1L) stop("'word' must be a single word (see words_probabilities() for several words)", call. = FALSE)
+  if (missing(pos)) stop("'pos' must be given as c(start, end)", call. = FALSE)
+  .check_frame_pos(pos, x)
+  .check_flag(plot, "plot")
 
   proba <- .word_probs_pairs(x, rep(word, length(pos[1]:pos[2])), pos[1]:pos[2])
 
@@ -82,7 +97,7 @@ word_probabilities <-function(word, pos, x,  output_file=NULL,plot=FALSE){
   colnames(word_probabilities) <- c("position","probability")
 
   if (!is.null(output_file))
-    write.table(word_probabilities, file=output_file, sep=",",col.names= colnames(word_probabilities))
+    utils::write.table(word_probabilities, file=output_file, sep=",",col.names= colnames(word_probabilities))
 
 
   # probability plot on overall frame
@@ -101,41 +116,47 @@ word_probabilities <-function(word, pos, x,  output_file=NULL,plot=FALSE){
 
 }
 
-#' Probability of appearance of several words at several positions of a DMM
+#' Probabilities of Several Words over a Range of Positions
 #'
-#' @param words A vector of characters containing words
-#' @param pos A vector of integer positions
-#' @param x An object of class \code{dmm}
-#' @param output_file (Optional) A file containing the matrix of probabilities (e.g,"C:/.../PROB.txt")
-#' @param plot \code{FALSE} (default); \code{TRUE} (display figure plots of words' probabilities by position)
-
+#' @description Computes the probabilities of appearance of several words at each position of a
+#'   frame of a drifting Markov model.
+#'
+#' @details The probability of the word \eqn{w_1 \ldots w_m} starting at position \eqn{p} is
+#'   \eqn{P(X_p = w_1, \ldots, X_{p+m-1} = w_m)}, where the first \eqn{k} states (\eqn{k} the order)
+#'   are drawn from the stationary law of \eqn{\Pi_{p/n}} on the words of length \eqn{k}, and the
+#'   next ones with the transition matrices at their positions. The word must end at most at
+#'   position \eqn{n}.
+#'
+#' @param words A character vector of words, each one a character string of states.
+#' @param pos A vector \code{c(start, end)}, with \code{start < end}, giving the first and last
+#'   starting positions.
+#' @param x An object of class \code{dmm}.
+#' @param output_file Optional name of a file where the table is written.
+#' @param plot If \code{TRUE}, the graphs of the probabilities against the position (one for each
+#'   word) are also returned (default \code{FALSE}).
 #' @author Victor Mataigne, Alexandre Seiller
-#'
-#' @return A dataframe of word probabilities along the positions of the sequence
-#' @import  ggplot2
+#' @return A list of two elements: a data frame with the column \code{position} and one column of
+#'   probabilities for each word, and the list of \pkg{ggplot2} graphs if \code{plot = TRUE}
+#'   (otherwise \code{NULL}).
+#' @import ggplot2
 #' @importFrom Rdpack reprompt
 #' @references
 #' \insertRef{BaVe2018}{drimmR}
 #' \insertRef{Ver08}{drimmR}
 #' @export
-#' @seealso \link[drimmR]{fitdmm}, \link[drimmR]{getTransitionMatrix}, \link[drimmR]{word_probability}, \link[drimmR]{word_probabilities}
+#' @seealso \link[drimmR]{word_probability}, \link[drimmR]{word_probabilities}
 #' @examples
 #' data(lambda, package = "drimmR")
-#' dmm <- fitdmm(lambda, 1, 1, c('a','c','g','t'), init.estim = "freq",
-#' fit.method="sum")
+#' x <- fitdmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
 #' words <- c("atcgattc", "taggct", "ggatcgg")
-#' pos <- c(100,300)
-#' words_probabilities(words=words,pos=pos,dmm,plot=TRUE)
-
+#' words_probabilities(words, pos = c(100, 300), x, plot = TRUE)
 words_probabilities <- function(words, pos, x, output_file=NULL, plot=FALSE) {
 
-  if (missing(pos)) {
-    stop("Error : positions not specified.")
-  }
-
-  if (pos[1] >= pos[2]) {
-    stop("Wrong arguments : start >= end")
-  }
+  .check_dmm(x)
+  .check_words(words, x, "words")
+  if (missing(pos)) stop("'pos' must be given as c(start, end)", call. = FALSE)
+  .check_frame_pos(pos, x, strict = TRUE)
+  .check_flag(plot, "plot")
 
   probabilities <- matrix(0, nrow=length(pos[1]:pos[2]), ncol=length(words)+1)
 
@@ -148,7 +169,7 @@ words_probabilities <- function(words, pos, x, output_file=NULL, plot=FALSE) {
 
 
   if (!is.null(output_file))
-    write.table(words_probabilities, file=output_file, sep=",", col.names=colnames(words_probabilities))
+    utils::write.table(words_probabilities, file=output_file, sep=",", col.names=colnames(words_probabilities))
 
   # probability plot
   if(isTRUE(plot)){
@@ -170,47 +191,60 @@ words_probabilities <- function(words, pos, x, output_file=NULL, plot=FALSE) {
 
 
 
-#' Probability of occurrence of the observed word of size m in a sequence at several positions
+#' Probabilities of the Observed Words of a Given Length along a Sequence
 #'
-#' @param m An integer, the length word
-#' @param sequence A vector of characters
-#' @param pos A vector of two indices of \code{sequence} (start and end): the word beginning at
-#'   \code{sequence[i]} = \eqn{X_{i-1}} is studied at position \eqn{i-1} of the model
-#' @param x An object of class \code{dmm}
-#' @param output_file (Optional) A file containing the vector of probabilities (e.g,"C:/.../PROB.txt")
-#' @param plot \code{FALSE} (default); \code{TRUE} (display figure plots of probabilities of occurrence of the observed word of size \code{m} by position)
+#' @description For each index \eqn{i} of a frame of a sequence, computes the probability, under a
+#'   drifting Markov model, of the word of length \code{m} observed in the sequence from index
+#'   \eqn{i}.
+#'
+#' @details The probability of the word \eqn{w_1 \ldots w_m} starting at position \eqn{p} is
+#'   \eqn{P(X_p = w_1, \ldots, X_{p+m-1} = w_m)}, where the first \eqn{k} states (\eqn{k} the order)
+#'   are drawn from the stationary law of \eqn{\Pi_{p/n}} on the words of length \eqn{k}, and the
+#'   next ones with the transition matrices at their positions. The word must end at most at
+#'   position \eqn{n}.
+#'
+#'   The element \code{sequence[i]} is the state \eqn{X_{i-1}}: the word observed from index
+#'   \eqn{i} starts at position \eqn{i - 1} of the model.
+#'
+#' @param m Length of the words (positive integer).
+#' @param sequence A character vector of states.
+#' @param pos A vector \code{c(start, end)}, with \code{start < end}, of indices of
+#'   \code{sequence} (1 for its first element).
+#' @param x An object of class \code{dmm}.
+#' @param output_file Optional name of a file where the table is written.
+#' @param plot If \code{TRUE}, the graphs of the probabilities against the position are also
+#'   returned: one for all the words, then one for each last state of the words (default
+#'   \code{FALSE}).
 #' @author Victor Mataigne, Alexandre Seiller
-#'
-#' @return A dataframe of probability by position
+#' @return A list of two elements: a data frame with the columns \code{position}, \code{word} and
+#'   \code{probability}, and the list of \pkg{ggplot2} graphs if \code{plot = TRUE} (otherwise
+#'   \code{NULL}).
 #' @import ggplot2
 #' @importFrom Rdpack reprompt
 #' @references
 #' \insertRef{BaVe2018}{drimmR}
 #' \insertRef{Ver08}{drimmR}
 #' @export
-#' @seealso \link[drimmR]{fitdmm}, \link[drimmR]{getTransitionMatrix}, \link[drimmR]{word_probability}
+#' @seealso \link[drimmR]{word_probability}, \link[drimmR]{words_probabilities}
 #' @examples
 #' data(lambda, package = "drimmR")
-#' length(lambda) <- 1000
-#' dmm <- fitdmm(lambda, 1, 1, c('a','c','g','t'), init.estim = "freq", fit.method="sum")
-#' m <- 2
-#' lengthWord_probabilities(m, lambda, c(1,length(lambda)-m), dmm, plot=TRUE)
-
+#' x <- fitdmm(lambda[1:1000], 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+#' lengthWord_probabilities(2, lambda, c(1, 998), x, plot = TRUE)
 lengthWord_probabilities <- function(m, sequence, pos, x, output_file=NULL, plot=FALSE) {
 
 
-  if (missing(pos)) {
-    stop("Error : positions not specified.")
-  }
-
-  # Make sure that DMMLength in not shorter than the sequence !
-
-  if (pos[1] >= pos[2]) {
-    stop("Wrong arguments : start >= end")
-  }
+  .check_dmm(x)
+  if (!(.is_count(m) && m >= 1)) stop("'m' (length of the words) must be a positive integer", call. = FALSE)
+  if (!is.character(sequence) || length(sequence) < m)
+    stop("'sequence' must be a character vector of states, of length at least 'm'", call. = FALSE)
+  if (!all(sequence %in% x$states)) stop("'sequence' contains states that are not in the model", call. = FALSE)
+  if (missing(pos)) stop("'pos' must be given as c(start, end)", call. = FALSE)
+  # pos are indices in 'sequence' (1 = first letter): the word starting at sequence[i]
+  # starts at position i - 1 of the model
+  .check_frame_pos(pos, x, lo = 1L, hi = min(length(sequence) - m + 1L, x$length - m + 2L), strict = TRUE)
+  .check_flag(plot, "plot")
 
   positions <- pos[1]:pos[2]
-  if (pos[2] + m - 1 > length(sequence)) stop("The words go beyond the end of the sequence")
 
   # probabilities computation
   words <- vapply(positions, function(i) paste(sequence[i:(i+m-1)], collapse=""), character(1))
@@ -222,7 +256,7 @@ lengthWord_probabilities <- function(m, sequence, pos, x, output_file=NULL, plot
   ##################### output file
 
   if (!is.null(output_file))
-    write.table(probabilities, file=output_file, sep=",", col.names=colnames(probabilities))
+    utils::write.table(probabilities, file=output_file, sep=",", col.names=colnames(probabilities))
 
 
   ##################### display figure plots

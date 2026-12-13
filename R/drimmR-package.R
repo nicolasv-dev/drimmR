@@ -1,15 +1,24 @@
 ## drimmR-package
 ## =====================================================================
 
-#' drimmR-package
+#' drimmR: Estimation, Simulation and Reliability of Drifting Markov Models
 #'
-#' @description This package performs the estimation, simulation and the exact computation of associated
-#' reliability measures of drifting Markov models (DMMs). These are particular non-homogeneous Markov chains
-#' for which the Markov transition matrix is a linear (polynomial) function of two (several) Markov transition matrices.
-#' Several statistical frameworks are taken into account (one or several samples, complete or incomplete samples, models
-#' of the same length). Computation of probabilities of appearance of a word along a sequence
-#' under a given model are also considered.
+#' @description Estimation, simulation and exact computation of reliability measures of drifting
+#'   Markov models (DMMs). These non-homogeneous Markov chains have a transition matrix that is a
+#'   linear (or polynomial) function of the position, defined by two (or several) Markov
+#'   transition matrices. The models can be estimated from one or several sequences, complete or
+#'   incomplete, of equal or different lengths. The probabilities of appearance of words along a
+#'   sequence are also computed.
 #'
+#' @details The main functions are \link[drimmR]{fitdmm} (estimation), \link[drimmR]{dmm}
+#'   (specification), \code{\link[drimmR]{simulate.dmm}} (simulation),
+#'   \code{\link[drimmR]{logLik.dmm}} (log-likelihood, AIC and BIC), \link[drimmR]{reliability},
+#'   \link[drimmR]{availability}, \link[drimmR]{maintainability} and \link[drimmR]{failureRate}
+#'   (reliability measures), and \link[drimmR]{word_probability} (probabilities of words). Objects
+#'   of class \code{dmm} have \code{print()}, \code{summary()} and \code{plot()} methods.
+#'
+#' @references
+#' \insertRef{Ver08}{drimmR}
+#'
+#' \insertRef{BaVe2018}{drimmR}
 "_PACKAGE"
-
-

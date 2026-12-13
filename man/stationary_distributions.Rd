@@ -2,7 +2,7 @@
 % Please edit documentation in R/metrics.R
 \name{stationary_distributions}
 \alias{stationary_distributions}
-\title{Stationary laws for a range of positions between <start> and <end>}
+\title{Stationary Laws of a Drifting Markov Model over a Range of Positions}
 \usage{
 stationary_distributions(
   x,
@@ -14,35 +14,38 @@ stationary_distributions(
 )
 }
 \arguments{
-\item{x}{An object of class \code{dmm}}
+\item{x}{An object of class \code{dmm}.}
 
-\item{start}{Start position :  a positive integer giving the start position along the sequence from which the stationary laws of the DMM should be computed}
+\item{start}{First position (default 1).}
 
-\item{end}{End position : a positive integer giving the end position along the sequence until which the stationary laws of the DMM should be computed}
+\item{end}{Last position, at most the length \eqn{n} of the model (by default \eqn{n}).}
 
-\item{step}{Default=1. A step (integer)}
+\item{step}{Step between two positions (default 1).}
 
-\item{output_file}{(Optional) A file containing matrix of stationary laws (e.g, "C:/.../SL.txt")}
+\item{output_file}{Optional name of a file where the table is written.}
 
-\item{plot}{\code{FALSE} (default); \code{TRUE} (display a figure plot of stationary distribution probabilities by position)}
+\item{plot}{If \code{TRUE}, the graph of the stationary laws against the position is also
+returned (default \code{FALSE}).}
 }
 \value{
-A matrix with positions and stationary laws of states
+A list of two elements: a matrix with the column \code{position} and one column for
+  each state, and the \pkg{ggplot2} graph if \code{plot = TRUE} (otherwise \code{NULL}).
 }
 \description{
-Stationary laws for a range of positions between <start> and <end>
+Computes the stationary laws of the states at the positions
+  \code{start}, \code{start + step}, ..., up to \code{end} (see \link[drimmR]{getStationaryLaw}).
 }
 \examples{
 data(lambda, package = "drimmR")
-dmm <- fitdmm(lambda, 1, 1, c('a','c','g','t'), init.estim = "freq",fit.method="sum")
-stationary_distributions(dmm,start=1,end=1000,step=100, plot=TRUE)
+x <- fitdmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+stationary_distributions(x, start = 1, end = 1000, step = 100, plot = TRUE)
 }
 \references{
 \insertRef{BaVe2018}{drimmR}
 \insertRef{Ver08}{drimmR}
 }
 \seealso{
-\link[drimmR]{fitdmm}, \link[drimmR]{getStationaryLaw}
+\link[drimmR]{getStationaryLaw}, \link[drimmR]{distributions}
 }
 \author{
 Alexandre Seiller

@@ -2,7 +2,7 @@
 % Please edit documentation in R/metrics.R
 \name{distributions}
 \alias{distributions}
-\title{Distributions for a range of positions between <start> and <end>}
+\title{Distributions of a Drifting Markov Model over a Range of Positions}
 \usage{
 distributions(
   x,
@@ -15,31 +15,35 @@ distributions(
 )
 }
 \arguments{
-\item{x}{An object of class \code{dmm}}
+\item{x}{An object of class \code{dmm}.}
 
-\item{start}{Start position :  a positive integer giving the start position along the sequence from which the distributions of the DMM should be computed}
+\item{start}{First position (default 1).}
 
-\item{end}{End position :  a positive integer giving the end position along the sequence until which the distributions of the DMM should be computed}
+\item{end}{Last position, at most the length \eqn{n} of the model (by default \eqn{n}).}
 
-\item{step}{Default=1. A step (integer)}
+\item{step}{Step between two positions (default 1).}
 
-\item{output_file}{(Optional) A file containing matrix of distributions (e.g, "C:/.../DIST.txt")}
+\item{output_file}{Optional name of a file where the table is written.}
 
-\item{plot}{\code{FALSE} (default); \code{TRUE} (display a figure plot of distribution probabilities by position)}
+\item{plot}{If \code{TRUE}, the graph of the laws against the position is also returned
+(default \code{FALSE}).}
 
-\item{ncpu}{Default=2. Kept for compatibility: the computation is sequential.}
+\item{ncpu}{Kept for compatibility; the computation is sequential.}
 }
 \value{
-A matrix with positions and distributions of states
+A list of two elements: a matrix with the column \code{position} and one column for
+  each state, and the \pkg{ggplot2} graph if \code{plot = TRUE} (otherwise \code{NULL}).
 }
 \description{
-Distributions for a range of positions between <start> and <end>
+Computes the laws of the state at the positions \code{start},
+  \code{start + step}, ..., up to \code{end}, starting from the initial law of the model (see
+  \link[drimmR]{getDistribution}).
 }
 \examples{
 \donttest{
 data(lambda, package = "drimmR")
-dmm <- fitdmm(lambda, 1, 1, c('a','c','g','t'), init.estim = "freq", fit.method="sum")
-distributions(dmm,start=1,end=1000,step=100, plot=TRUE)
+x <- fitdmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+distributions(x, start = 1, end = 1000, step = 100, plot = TRUE)
 }
 }
 \references{
@@ -47,7 +51,7 @@ distributions(dmm,start=1,end=1000,step=100, plot=TRUE)
 \insertRef{Ver08}{drimmR}
 }
 \seealso{
-\link[drimmR]{fitdmm}, \link[drimmR]{getDistribution}, \link[drimmR]{getStationaryLaw}
+\link[drimmR]{getDistribution}, \link[drimmR]{stationary_distributions}
 }
 \author{
 Alexandre Seiller

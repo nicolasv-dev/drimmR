@@ -3,30 +3,30 @@
 \name{summary.dmm}
 \alias{summary.dmm}
 \alias{print.summary.dmm}
-\title{Summary of a drifting Markov model}
+\title{Summary of a Drifting Markov Model}
 \usage{
 \method{summary}{dmm}(object, sequences = NULL, ...)
 
 \method{print}{summary.dmm}(x, digits = 4, ...)
 }
 \arguments{
-\item{object}{An object of class \code{dmm}}
+\item{object}{An object of class \code{dmm}.}
 
-\item{sequences}{(Optional) A character vector or a list of character vectors
-representing one or several sequences}
+\item{sequences}{Optional character vector (one sequence) or list of character vectors
+(several sequences).}
 
-\item{...}{Not used}
+\item{...}{Not used.}
 
-\item{x}{An object of class \code{summary.dmm}}
+\item{x}{An object of class \code{summary.dmm}.}
 
-\item{digits}{Default=4. Number of significant digits}
+\item{digits}{Number of significant digits (default 4).}
 }
 \value{
 An object of class \code{summary.dmm}: a list with the elements \code{order},
   \code{degree}, \code{length}, \code{states}, \code{nb.param}, \code{init},
   \code{stationary} (matrix of the stationary laws of the states at the positions 0,
   \eqn{n/2} and \eqn{n}) and \code{fit} (data frame with the length, log-likelihood, AIC and
-  BIC of each sequence, or \code{NULL})
+  BIC of each sequence, or \code{NULL}).
 }
 \description{
 Summarizes a drifting Markov model: its characteristics, the stationary laws
@@ -39,5 +39,5 @@ x <- fitdmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
 summary(x, lambda)
 }
 \seealso{
-\link[drimmR]{loglik}, \link[drimmR]{aic}, \link[drimmR]{bic}, \link[drimmR]{getStationaryLaw}
+\link[drimmR]{logLik.dmm}, \link[drimmR]{getStationaryLaw}
 }

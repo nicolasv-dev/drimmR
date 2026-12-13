@@ -5,119 +5,87 @@
 
 
 
-#' Point by point estimates of a k-th order drifting Markov Model
+#' Estimation of a Drifting Markov Model
 #'
-#'@description Estimation of d+1 points of support transition matrices and \eqn{|E|^{k}} initial law of a k-th
-#'   order drifting Markov Model starting from one or several sequences.
+#' @description Estimates a drifting Markov model (DMM) of order \eqn{k} and degree \eqn{d} from
+#'   one or several sequences: the \eqn{d + 1} transition matrices \eqn{\Pi_{i/d}},
+#'   \eqn{i = 0, \ldots, d}, called points of support, and the initial law of the first \eqn{k} states.
 #'
-#' @details The \link[drimmR]{fitdmm} function creates a drifting Markov model object \code{dmm}.
+#' @details Let \eqn{E = \{1, \ldots, s\}}{E = {1, ..., s}} be a finite state space. A sequence
+#'   \eqn{X_0, X_1, \ldots, X_n} with values in \eqn{E} is a linear drifting Markov chain of order 1
+#'   and length \eqn{n} between the Markov transition matrices \eqn{\Pi_0} and \eqn{\Pi_1} if
+#'   \deqn{P(X_t = v \mid X_{t-1} = u, X_{t-2}, \ldots) = \Pi_{t/n}(u, v), \quad t = 1, \ldots, n,}{P(X_t = v | X_{t-1} = u, X_{t-2}, ...) = Pi_{t/n}(u, v), t = 1, ..., n,}
+#'   where \eqn{\Pi_{t/n} = (1 - t/n) \Pi_0 + (t/n) \Pi_1}. Polynomial drifting Markov chains of
+#'   order \eqn{k} and degree \eqn{d} are defined in the same way from \eqn{d + 1} transition
+#'   matrices of order \eqn{k}, with Lagrange polynomials of degree \eqn{d} instead of the linear
+#'   weights (see \link[drimmR]{dmm}).
 #'
-#' The least squares estimator may give negative probabilities, mainly for high orders and
-#' degrees; they are set to 0 at the support points and the rows are normalized (as the option
-#' \code{-Poly} of DRIMM), and the transition matrices between the support points are corrected
-#' in the same way when they are used. Estimators under stochasticity constraints (least squares
-#' or maximum likelihood) and with a logistic link are available in the package \pkg{gdrimmR}.
+#'   The points of support are estimated by least squares. The data can be
+#'   \itemize{
+#'   \item one sequence \eqn{X_0, \ldots, X_m} of a model of length \eqn{n}, complete
+#'     (\eqn{m = n}) or incomplete (\eqn{m < n});
+#'   \item several independent sequences, complete or incomplete, of equal or different lengths.
+#'     With \code{fit.method = "sum"}, the least squares criterion is summed over the sequences;
+#'     with \code{fit.method = "mean"}, the estimators computed on each sequence are averaged.
+#'   }
 #'
+#'   The least squares estimator may give negative probabilities, mainly for high orders and
+#'   degrees. They are set to 0 at the points of support and the rows are normalized; the
+#'   transition matrices between the points of support are corrected in the same way when they
+#'   are used. Estimators under stochasticity constraints (least squares or maximum likelihood)
+#'   and with a logistic link are available in the package \pkg{gdrimmR}.
 #'
-#' Let \eqn{E={1,\ldots, s}}, s < \eqn{\infty} be random system with finite state space,
-#' with a time evolution governed by discrete-time stochastic process of values in \eqn{E}.
-#' A sequence \eqn{X_0, X_1, \ldots, X_n} with state space \eqn{E= {1, 2, \ldots, s}} is said to be a
-#' linear drifting Markov chain (of order 1) of length \eqn{n} between the Markov transition matrices
-#' \eqn{\Pi_0} and  \eqn{\Pi_1} if the distribution of \eqn{X_t}, \eqn{t = 1, \ldots, n}, is defined by
-#' \eqn{P(X_t=v \mid X_{t-1}	= u, X_{t-2}, \ldots ) = \Pi_{\frac{t}{n}}(u, v), ; u, v \in E}, where
-#' \eqn{\Pi_{\frac{t}{n}}(u, v) = ( 1 - \frac{t}{n}) \Pi_0(u, v) + \frac{t}{n} \Pi_1(u, v), \; u, v \in E}.
-#' The linear drifting Markov model of order \eqn{1} can be generalized to polynomial drifting Markov model of
-#' order \eqn{k} and degree \eqn{d}.Let \eqn{\Pi_{\frac{i}{d}} = (\Pi_{\frac{i}{d}}(u_1, \dots, u_k, v))_{u_1, \dots, u_k,v \in E}}
-#' be \eqn{d} Markov transition matrices (of order \eqn{k}) over a state space \eqn{E}.
+#'   The initial law is the law of the word \eqn{X_0 \ldots X_{k-1}} of the first \eqn{k} states.
+#'   It is given by the user (numeric vector) or estimated by one of the following methods:
+#'   \describe{
+#'   \item{\code{"stationary"} (default)}{the stationary law, on the words of length \eqn{k}, of
+#'     the transition matrix \eqn{\Pi_{(k-1)/n}} at the position of the last state of the word;
+#'     it adds no parameter to the model.}
+#'   \item{\code{"mle"}}{the maximum likelihood estimator \eqn{\hat\mu_i = N^{start}_i / L}{mu_i = N^start_i / L},
+#'     where \eqn{N^{start}_i} is the number of sequences beginning with the word \eqn{i} and
+#'     \eqn{L} the number of sequences (a Dirac mass for a single sequence); it is reliable when
+#'     \eqn{L} is large.}
+#'   \item{\code{"freq"}}{the relative frequencies \eqn{\hat\mu_i = N_i / N}{mu_i = N_i / N} of the words of
+#'     length \eqn{k} in all the sequences.}
+#'   \item{\code{"prod"}}{the product of the relative frequencies of the states of the word in all
+#'     the sequences.}
+#'   \item{\code{"unif"}}{the uniform law on the words of length \eqn{k}.}
+#'   }
 #'
+#' @param sequences A character vector (one sequence) or a list of character vectors (several
+#'   sequences).
+#' @param order Order \eqn{k} of the Markov chain (non-negative integer).
+#' @param degree Degree \eqn{d} of the polynomials (positive integer): \code{degree = 1} gives a
+#'   linear drift.
+#' @param states Character vector of the \eqn{s > 1} states. In the returned object, the states are
+#'   sorted in alphabetical order, and the rows and columns of the transition matrices follow this
+#'   order.
+#' @param init.estim Initial law: one of the methods \code{"stationary"} (default), \code{"mle"},
+#'   \code{"freq"}, \code{"prod"} and \code{"unif"} described in Details, or a numeric vector of
+#'   length \eqn{s^k} (named by the words of length \eqn{k}, or in the order of the words built from
+#'   \code{states} as given).
+#' @param fit.method Method for several sequences: \code{"sum"} (default) for the least squares
+#'   estimator over all the sequences, \code{"mean"} for the mean of the estimators of the sequences.
+#'   Both give the same result for a single sequence.
+#' @param ncpu Kept for compatibility; the estimation is sequential.
+#' @author Geoffray Brelurut, Alexandre Seiller
 #'
-#' The estimation of DMMs is carried out for 4 different types of data :
-#' \describe{
-#'    \item{One can observe one sample path :}{It is denoted by \eqn{H(m,n):= (X_0,X_1, \ldots,X_{m})},
-#'     where m denotes the length of the sample path and \eqn{n} the length of the drifting Markov chain.
-#'     Two cases can be considered: \enumerate{
-#'     \item m=n (a complete sample path),
-#'     \item m < n (an incomplete sample path).}}
-#'     \item{One can also observe \eqn{H} i.i.d. sample paths :}{It is denoted by \eqn{H_i(m_i,n_i), i=1, \ldots, H}.
-#'      Two cases cases are considered : \enumerate{
-#'     \item \eqn{m_i=n_i=n \forall i=1, \ldots, H} (complete sample paths of drifting Markov chains of the same length),
-#'     \item \eqn{n_i=n  \forall i=1, \ldots, H} (incomplete sample paths of drifting Markov chains of the same length).
-#'     In this case, an usual LSE over the sample paths is used.}}
-#'  }
-#'
-#'
-#'  The initial distribution of a k-th order drifting Markov Model is defined as
-#'  \eqn{\mu_i = P(X_1 = i)}. The initial distribution of the k first letters is freely
-#'  customisable by the user, but five methods are proposed for the estimation
-#'  of the latter :
-#'  \describe{
-#'    \item{Estimation based on the Maximum Likelihood Estimator:}{
-#'      The Maximum Likelihood Estimator for the initial distribution. The
-#'      formula is: \eqn{\widehat{\mu_i} = \frac{Nstart_i}{L}}, where
-#'      \eqn{Nstart_i} is the number of occurences of the word \eqn{i} (of
-#'      length \eqn{k}) at the beginning of each sequence and \eqn{L} is the
-#'      number of sequences. This estimator is reliable when the number of
-#'      sequences \eqn{L} is high.}
-#'    \item{Estimation based on the frequency:}{The initial distribution is
-#'      estimated by taking the frequences of the words of length k for all
-#'      sequences. The formula is \eqn{\widehat{\mu_i} = \frac{N_i}{N}}, where
-#'      \eqn{N_i} is the number of occurences of the word \eqn{i} (of length \eqn{k})
-#'      in the sequences and \eqn{N} is the sum of the lengths of the sequences.}
-#'    \item{Estimation based on the product of the frequences of each state:}{
-#'      The initial distribution is estimated by using the product of the
-#'      frequences of each state (for all the sequences) in the word of length
-#'      \eqn{k}.}
-#'       \item{Estimation based on the stationary law of point of support
-#'       transition matrix for a word of length k :}{
-#'      The initial distribution is estimated using \eqn{\mu(\Pi_{\frac{k-1}{n}})
-#'      }}
-#'       \item{Estimation based on the uniform law :}{
-#'       \eqn{\frac{1}{s}}}
-#'  }
-#'
-#' @param sequences A list of character vector(s) representing one (several) sequence(s)
-#' @param order Order of the Markov chain
-#' @param degree Degree of the polynomials (e.g., linear drifting if \code{degree}=1, etc.)
-#' @param states Vector of states space of length s > 1. The states are sorted in alphabetical order
-#'   in the returned object (the rows and columns of the transition matrices follow this order).
-#' @param init.estim Default="stationary". Method used to estimate the initial law, i.e., the
-#'   law of the word \eqn{X_0 \cdots X_{k-1}} of the first \eqn{k} states.
-#'   If \code{init.estim} = "stationary" (default), the initial law is the stationary law, on
-#'   the words of length \eqn{k}, of the transition matrix \eqn{\Pi_{\frac{k-1}{n}}} (at the
-#'   position of the last state of the word); it adds no parameter to the model.
-#'   If \code{init.estim} = "mle", then the classical Maximum Likelihood Estimator
-#'   (frequencies of the first words of the sequences; a Dirac mass for a single sequence)
-#'   is used, if \code{init.estim} = "freq", then, the initial distribution \code{init.estim}
-#'   is estimated by taking the frequences of the words of length k for all
-#'   sequences. If \code{init.estim} = "prod", then, \code{init.estim} is estimated by using
-#'   the product of the frequences of each letter (for all the sequences) in
-#'   the word of length k. If \code{init.estim} = "stationary", then \code{init.estim} is
-#'   estimated by using the stationary law of the point of support transition
-#'   matrices of each letter. If \code{init.estim} = "unif",
-#'   then, \code{init.estim} of each letter is estimated by using \eqn{\frac{1}{s}}. Or
-#'   `init.estim`= customisable vector of length \eqn{|E|^k} (named, or in the order of the words of
-#'   length k built from `states` as given). See Details for the formulas.
-#' @param fit.method Default="sum". If \code{sequences} is a list of several character vectors,
-#'   \code{fit.method}="sum" gives the usual LSE over all the sample paths (a list of a single character
-#'   vector is its special case) and \code{fit.method}="mean" gives the mean of the estimators
-#'   computed on each sequence.
-#' @param ncpu Default=2. Kept for compatibility: the estimation is sequential.
-#' @author  Geoffray Brelurut, Alexandre Seiller
-#'
-#' @return An object of class \code{dmm}
+#' @return An object of class \code{dmm}, a list with the elements \code{states}, \code{order},
+#'   \code{degree}, \code{length} (the length \eqn{n} of the model), \code{matrices} (the points of
+#'   support \code{Pi0}, \code{Pi1}, ...) and \code{init} (the initial law).
 #' @export
 #' @import seqinr
 #' @importFrom Rdpack reprompt
 #' @references
 #' \insertRef{BaVe2018}{drimmR}
 #' \insertRef{Ver08}{drimmR}
+#' @seealso \link[drimmR]{dmm}, \link[drimmR]{logLik.dmm}, \link[drimmR]{simulate.dmm},
+#'   \link[drimmR]{summary.dmm}
 #' @examples
 #' data(lambda, package = "drimmR")
-#' states <- c("a","c","g","t")
-#' order <- 1
-#' degree <- 1
-#' fitdmm(lambda,order,degree,states, init.estim = "freq",fit.method="sum")
-
+#' x <- fitdmm(lambda, order = 1, degree = 1, states = c("a", "c", "g", "t"),
+#'             init.estim = "freq", fit.method = "sum")
+#' x
 fitdmm <- function(sequences, order, degree, states,  init.estim = c("stationary", "mle", "freq", "prod", "unif"), fit.method=c("sum", "mean"), ncpu=2){
 
 
@@ -338,45 +306,46 @@ fitdmm <- function(sequences, order, degree, states,  init.estim = c("stationary
 
 
 
-#' Drifting Markov model specification
+#' Specification of a Drifting Markov Model
 #'
-#' @description Creates a drifting Markov model object \code{dmm} from parameters given by the user.
+#' @description Creates an object of class \code{dmm} from parameters given by the user, without
+#'   estimation.
 #'
-#' @details This function creates a drifting Markov model object \code{dmm} without estimation,
-#' starting from the points of support transition matrices and the initial law specified by the user.
-#' The resulting object has the same structure as the one returned by \link[drimmR]{fitdmm}, so that
-#' it can be used with all the functions of the package (e.g., \link[drimmR]{simulate.dmm},
-#' \link[drimmR]{getTransitionMatrix}, \link[drimmR]{reliability}, etc.).
+#' @details The returned object has the same structure as the one returned by
+#'   \link[drimmR]{fitdmm}, so that it can be used with all the functions of the package
+#'   (\link[drimmR]{simulate.dmm}, \link[drimmR]{getTransitionMatrix}, \link[drimmR]{reliability},
+#'   ...).
 #'
-#' A polynomial drifting Markov chain of order \eqn{k}, degree \eqn{d} and length \eqn{n}
-#' is defined by \eqn{d+1} Markov transition matrices (of order \eqn{k})
-#' \eqn{\Pi_{\frac{i}{d}}}, \eqn{i = 0, \ldots, d}, called points of support. The transition matrix
-#' at position \eqn{t}, \eqn{t = 1, \ldots, n}, is
-#' \eqn{\Pi_{\frac{t}{n}} = \sum_{i=0}^d A_i(t) \Pi_{\frac{i}{d}}}, where \eqn{A_i} are the Lagrange
-#' polynomials of degree \eqn{d} such that \eqn{A_i(\frac{nj}{d}) = 1_{\{i=j\}}}.
-#' For a linear drifting Markov chain (\eqn{d = 1}), we have
-#' \eqn{\Pi_{\frac{t}{n}} = ( 1 - \frac{t}{n}) \Pi_0 + \frac{t}{n} \Pi_1}.
+#'   A polynomial drifting Markov chain of order \eqn{k}, degree \eqn{d} and length \eqn{n} is
+#'   defined by \eqn{d + 1} Markov transition matrices of order \eqn{k}, \eqn{\Pi_{i/d}},
+#'   \eqn{i = 0, \ldots, d}, called points of support. The transition matrix at position \eqn{t},
+#'   \eqn{t = 1, \ldots, n}, is
+#'   \deqn{\Pi_{t/n} = \sum_{i=0}^d A_i(t) \Pi_{i/d},}
+#'   where the \eqn{A_i} are the Lagrange polynomials of degree \eqn{d} such that
+#'   \eqn{A_i(nj/d) = 1} if \eqn{i = j} and 0 otherwise. For a linear drifting Markov chain
+#'   (\eqn{d = 1}), \eqn{\Pi_{t/n} = (1 - t/n) \Pi_0 + (t/n) \Pi_1}.
 #'
-#' Each matrix of `matrices` has \eqn{s^k} rows (one for each word of length \eqn{k}) and
-#' \eqn{s} columns (one for each state). Without names, the columns are in the order of `states`
-#' and the rows are the words of length \eqn{k} built from `states` in this order (for
-#' \code{states = c("u", "d")} and \eqn{k = 2}: uu, ud, du, dd); with names, they are reordered
-#' according to their names. The same applies to `init`. In the returned object, the states are
-#' sorted in alphabetical order, as in \link[drimmR]{fitdmm}, and the rows of the matrices and the
-#' initial law are reordered accordingly.
+#'   Each matrix of \code{matrices} has \eqn{s^k} rows (one for each word of length \eqn{k}) and
+#'   \eqn{s} columns (one for each state). Without names, the columns are in the order of
+#'   \code{states} and the rows are the words of length \eqn{k} built from \code{states} in this
+#'   order (for \code{states = c("u", "d")} and \eqn{k = 2}: uu, ud, du, dd); with names, they are
+#'   reordered according to their names. The same rule applies to \code{init}. In the returned
+#'   object, the states are sorted in alphabetical order, as in \link[drimmR]{fitdmm}, and the rows
+#'   of the matrices and the initial law are reordered accordingly.
 #'
-#' @param states Vector of states space of length s > 1
-#' @param init Initial law of the \eqn{k} first states: a numeric vector of length \eqn{s^k}
-#'   (named, or in the order of the words of length \eqn{k} built from `states`), or "unif" for the uniform
-#'   law, or "stationary" for the stationary law of \eqn{\Pi_{\frac{k-1}{n}}}.
-#' @param matrices A list of \code{degree}+1 transition matrices of dimension \eqn{(s^k, s)}
-#'   (the points of support \eqn{\Pi_0, \ldots, \Pi_1})
-#' @param order Order of the Markov chain
-#' @param degree Default=\code{length(matrices) - 1}. Degree of the polynomials (e.g., linear drifting if \code{degree}=1, etc.)
-#' @param length Length \eqn{n} of the drifting Markov chain (the sequence is \eqn{X_0, \ldots, X_n})
+#' @param states Character vector of the \eqn{s > 1} states.
+#' @param init Initial law of the first \eqn{k} states: a numeric vector of length \eqn{s^k} (named,
+#'   or in the order of the words of length \eqn{k} built from \code{states}), \code{"unif"} for the
+#'   uniform law, or \code{"stationary"} for the stationary law of \eqn{\Pi_{(k-1)/n}}.
+#' @param matrices A list of \code{degree + 1} transition matrices of dimension \eqn{s^k \times s}{s^k x s}:
+#'   the points of support \eqn{\Pi_0, \ldots, \Pi_1}.
+#' @param order Order \eqn{k} of the Markov chain (non-negative integer).
+#' @param degree Degree \eqn{d} of the polynomials; by default \code{length(matrices) - 1}.
+#' @param length Length \eqn{n} of the drifting Markov chain, whose states are
+#'   \eqn{X_0, \ldots, X_n}.
 #' @author Georges Sadaka
 #'
-#' @return An object of class \code{dmm}
+#' @return An object of class \code{dmm} (see \link[drimmR]{fitdmm}).
 #' @export
 #' @importFrom Rdpack reprompt
 #' @references
@@ -385,8 +354,7 @@ fitdmm <- function(sequences, order, degree, states,  init.estim = c("stationary
 #' @seealso \link[drimmR]{fitdmm}, \link[drimmR]{simulate.dmm}, \link[drimmR]{getTransitionMatrix}
 #' @examples
 #' states <- c("a", "c", "g", "t")
-#'
-#' # Points of support transition matrices
+#' # points of support
 #' Pi0 <- matrix(c(0.25, 0.25, 0.25, 0.25,
 #'                 0.10, 0.40, 0.40, 0.10,
 #'                 0.30, 0.20, 0.20, 0.30,
@@ -397,11 +365,9 @@ fitdmm <- function(sequences, order, degree, states,  init.estim = c("stationary
 #'                 0.10, 0.10, 0.70, 0.10,
 #'                 0.10, 0.10, 0.10, 0.70),
 #'               nrow = 4, byrow = TRUE)
-#'
 #' model <- dmm(states = states, init = c(0.25, 0.25, 0.25, 0.25),
 #'              matrices = list(Pi0, Pi1), order = 1, degree = 1, length = 1000)
 #' getTransitionMatrix(model, pos = 500)
-
 dmm <- function(states, init, matrices, order, degree = length(matrices) - 1, length) {
 
   ############################
@@ -536,38 +502,13 @@ dmm <- function(states, init, matrices, order, degree = length(matrices) - 1, le
 ## Getting Transition Matrices and Steady State
 ## =====================================================
 
-#' Get transition matrix of the drifting Markov Model
-#'
-#' @description Evaluate the transition matrix of the DMM at a given position
-#'
-#' @param x An object of class \code{dmm}
-#' @param pos  A positive integer giving the position along the sequence on which the transition matrix of the DMM should be computed
-#' @author Victor Mataigne, Alexandre Seiller
-#'
-#' @return A transition matrix at a given position
+#' @rdname getTransitionMatrix
 #' @export
-#'
-#' @importFrom Rdpack reprompt
-#' @references
-#' \insertRef{BaVe2018}{drimmR}
-#' \insertRef{Ver08}{drimmR}
-#' @seealso \link[drimmR]{fitdmm}
-#' @examples
-#' data(lambda, package = "drimmR")
-#' dmm <- fitdmm(lambda, 1, 1, c('a','c','g','t'),init.estim = "freq", fit.method="sum")
-#' t <- 10
-#' getTransitionMatrix(dmm,pos=t)
-
 getTransitionMatrix.dmm <- function(x, pos) {
 
-  if(isFALSE(inherits(x, "dmm"))){stop("'x' parameter must be of class 'dmm'")}
-
-  if (!(.is_valid_integer(pos) )){stop("Position must not have decimal parts")}
-
-  if(pos<0){ stop("pos < 0 does not exist")}
-
-  # model size  is of length n :
-  if(pos>x$length){stop("Position outside model size")}
+  .check_dmm(x)
+  if (missing(pos)) stop("'pos' must be given", call. = FALSE)
+  .check_pos(pos, x)
 
   # negative probabilities (possible when degree > 1) are set to 0, then each row is normalized
   getTransitionMatrix <- matrix(.transition_array(x, pos)[1, , ], ncol = length(x$states))
@@ -582,39 +523,17 @@ getTransitionMatrix.dmm <- function(x, pos) {
 
 
 
-#' Get the stationary laws of the DMM
-#'
-#' @description Evaluate the stationary law of the DMM at a given position or at every position
-#'
-#' @details Stationary law at position t is evaluated by solving \eqn{\mu_t \ \pi_{\frac{t}{n}} = \mu}
-
-#'
-#' @param x An object of class \code{dmm}
-#' @param pos A positive integer giving the position along the sequence on which the stationary law of the DMM should be computed
-#' @param all.pos `FALSE` (default, evaluation at position index) ; `TRUE` (evaluation for all position indices)
-#' @param internal `FALSE` (default). For internal use only (the value \code{TRUE} may change without
-#'   notice): returns the stationary law of the words of length \code{order} instead of that of the states
-#' @param ncpu Default=2. Kept for compatibility: the computation is sequential.
-#' @author Alexandre Seiller
-
-#' @return With \code{all.pos = FALSE}, the stationary law at position \code{pos}; with
-#'   \code{all.pos = TRUE}, a matrix giving the stationary law of the states at each position
-#'   from 0 to n (for order 0, the law of the state at each position)
-#' @importFrom Rdpack reprompt
-#' @references
-#' \insertRef{BaVe2018}{drimmR}
-#' \insertRef{Ver08}{drimmR}
+#' @rdname getStationaryLaw
 #' @export
-#' @seealso \link[drimmR]{fitdmm}, \link[drimmR]{getTransitionMatrix}, \link[drimmR]{stationary_distributions}, \link[drimmR]{getDistribution}
-#' @examples
-#' data(lambda, package = "drimmR")
-#' dmm <- fitdmm(lambda, 1, 1, c('a','c','g','t'), init.estim = "freq", fit.method="sum")
-#' t <- 10
-#' getStationaryLaw(dmm,pos=t)
-
 getStationaryLaw.dmm <- function(x, pos, all.pos=FALSE, internal=FALSE, ncpu=2){
 
-  if(isFALSE(inherits(x, "dmm"))){stop("'x' parameter must be of class 'dmm'")}
+  .check_dmm(x)
+  .check_flag(all.pos, "all.pos")
+  .check_flag(internal, "internal")
+  if (isFALSE(all.pos)) {
+    if (missing(pos)) stop("'pos' must be given (or all.pos = TRUE)", call. = FALSE)
+    .check_pos(pos, x)
+  }
 
   seq.from <- Vectorize(seq.default, vectorize.args = c("from"))
 
@@ -671,39 +590,14 @@ getStationaryLaw.dmm <- function(x, pos, all.pos=FALSE, internal=FALSE, ncpu=2){
 
 
 
-#' Get the distributions of the DMM
-#'
-#' @description Evaluate the distribution of the DMM at a given position or at every position
-#'
-#' @details Distribution at position l is evaluated by \eqn{\mu_{l} =\mu_0 \prod_{t=k}^{l} \ \pi_{\frac{t}{n}}}, \eqn{\forall l \ge k, k \in N^*} order of the DMM
-
-#'
-#' @param x An object of class \code{dmm}
-#' @param pos A positive integer giving the position along the sequence on which the distribution of the DMM should be computed
-#' @param all.pos `FALSE` (default, evaluation at position index) ; `TRUE` (evaluation for all position indices)
-#' @param internal `FALSE` (default). For internal use only (the value \code{TRUE} may change without
-#'   notice): returns only the product of the transition matrices from position k to \code{pos}
-#' @param ncpu Default=2. Kept for compatibility: the computation is sequential.
-#' @author Alexandre Seiller
-#'
-#' @return With \code{all.pos = FALSE}, the law at position \code{pos} of the state (order 1) or of the
-#'   word of length k ending at \code{pos} (order k > 1). With \code{all.pos = TRUE}, a matrix giving
-#'   the law of the state at each position from k to n.
-#' @importFrom Rdpack reprompt
-#' @references
-#' \insertRef{BaVe2018}{drimmR}
-#' \insertRef{Ver08}{drimmR}
+#' @rdname getDistribution
 #' @export
-#' @seealso \link[drimmR]{fitdmm}, \link[drimmR]{getTransitionMatrix}, \link[drimmR]{distributions}, \link[drimmR]{getStationaryLaw}
-#' @examples
-#' data(lambda, package = "drimmR")
-#' dmm <- fitdmm(lambda, 1, 1, c('a','c','g','t'), init.estim = "freq", fit.method="sum")
-#' t <- 10
-#' getDistribution(dmm,pos=t)
-
 getDistribution.dmm <- function(x, pos, all.pos=FALSE, internal=FALSE, ncpu=2){
 
-  if(isFALSE(inherits(x, "dmm"))){stop("'x' parameter must be of class 'dmm'")}
+  .check_dmm(x)
+  .check_flag(all.pos, "all.pos")
+  .check_flag(internal, "internal")
+  if (isFALSE(all.pos) && missing(pos)) stop("'pos' must be given (or all.pos = TRUE)", call. = FALSE)
 
   order <- x$order
   states <- x$states
@@ -723,9 +617,8 @@ getDistribution.dmm <- function(x, pos, all.pos=FALSE, internal=FALSE, ncpu=2){
 
   if(isFALSE(all.pos)){
 
-    if (!.is_count(pos)) stop("'pos' must be a non-negative integer")
-    if(order>pos){stop("Order> position")}
-    if(pos>mod.length){stop("Position outside model size")}
+    # the law of the word of length k ending at pos is defined from pos = k
+    .check_pos(pos, x, lo = order)
 
     if(order>4L){warning("The getDistribution function is time consuming beyond order 4")}
 
@@ -781,29 +674,8 @@ getDistribution.dmm <- function(x, pos, all.pos=FALSE, internal=FALSE, ncpu=2){
 
 
 
-#' Evaluate the log-likelihood of a drifting Markov Model
-#'
-#' @param x An object of class \code{dmm}
-#' @param sequences A character vector or a list of character vectors representing the sequence
-#' @param ncpu Default=2. Kept for compatibility: the computation is sequential.
-#' @details The log-likelihood of a sequence \eqn{X_0, \ldots, X_{L-1}} is
-#'   \eqn{\log \mu(X_0 \ldots X_{k-1}) + \sum_{t=k}^{L-1} \log \Pi_{\frac{t}{n}}(X_{t-k} \ldots X_{t-1}, X_t)},
-#'   where \eqn{\mu} is the initial law \code{x$init}.
-#' @author Annthomy Gilles, Alexandre Seiller
-#'
-#' @return A list of log-likelihood (numeric), one for each sequence
+#' @rdname drimmR-deprecated
 #' @export
-#' @importFrom Rdpack reprompt
-#' @references
-#' \insertRef{BaVe2018}{drimmR}
-#' \insertRef{Ver08}{drimmR}
-#' @seealso \link[drimmR]{fitdmm}, \link[drimmR]{getTransitionMatrix}
-#' @examples
-#' data(lambda, package = "drimmR")
-#' sequence <- c("a","g","g","t","c","g","a","t","a","a","a")
-#' dmm <- fitdmm(lambda, 1, 1, c('a','c','g','t'), init.estim = "freq", fit.method="sum")
-#' loglik(dmm,sequence)
-
 loglik.dmm <- function(x, sequences, ncpu=2){
   .Deprecated(msg = "loglik() is deprecated: use logLik(x, sequences) (attribute 'by.sequence' for one value per sequence)")
   .loglik_dmm(x, sequences)
@@ -864,27 +736,8 @@ loglik.dmm <- function(x, sequences, ncpu=2){
 }
 
 
-#' Evaluate the AIC of a drifting Markov Model
-#'
-#' @description Computation of the Akaike Information Criterion.
-#'
-#' @param x An object of class \code{dmm}
-#' @param sequences A character vector or a list of character vector representing the sequences for which the AIC will be computed based on \code{x}.
-#' @param ncpu Default=2. Kept for compatibility: the computation is sequential.
-#' @author  Victor Mataigne, Alexandre Seiller
-#' @return A list of AIC (numeric)
+#' @rdname drimmR-deprecated
 #' @export
-#' @importFrom Rdpack reprompt
-#' @references
-#' \insertRef{BaVe2018}{drimmR}
-#' \insertRef{Ver08}{drimmR}
-#' @seealso \link[drimmR]{fitdmm}, \link[drimmR]{getTransitionMatrix}, \link[drimmR]{loglik}, \link[drimmR]{aic}
-#' @examples
-#' data(lambda, package = "drimmR")
-#' sequence <- c("a","g","g","t","c","g","a","t","a","a","a")
-#' dmm <- fitdmm(lambda, 1, 1, c('a','c','g','t'), init.estim = "freq", fit.method="sum")
-#' aic(dmm,sequence)
-
 aic.dmm <- function(x, sequences, ncpu=2) {
 
   if(isFALSE(inherits(x, "dmm"))){stop("'x' parameter must be of class 'dmm'")}
@@ -895,27 +748,8 @@ aic.dmm <- function(x, sequences, ncpu=2) {
   lapply(.loglik_dmm(x, sequences), function(ll) -2 * ll + 2 * nb.param)
 }
 
-#' Evaluate the BIC of a drifting Markov Model
-#'
-#' @description Computation of the Bayesian Information Criterion.
-#'
-#' @param x An object of class \code{dmm}
-#' @param sequences A character vector or a list of character vector representing the sequences for which the BIC will be computed based on \code{x}.
-#' @param ncpu Default=2. Kept for compatibility: the computation is sequential.
-#' @author  Victor Mataigne, Alexandre Seiller
-#' @return  A list of BIC (numeric).
+#' @rdname drimmR-deprecated
 #' @export
-#' @importFrom Rdpack reprompt
-#' @references
-#' \insertRef{BaVe2018}{drimmR}
-#' \insertRef{Ver08}{drimmR}
-#' @seealso \link[drimmR]{fitdmm}, \link[drimmR]{getTransitionMatrix}, \link[drimmR]{loglik}, \link[drimmR]{bic}
-#' @examples
-#' data(lambda, package = "drimmR")
-#' sequence <- c("a","g","g","t","c","g","a","t","a","a","a")
-#' dmm<- fitdmm(lambda, 1, 1, c('a','c','g','t'), init.estim = "freq", fit.method="sum")
-#' bic(dmm,sequence)
-
 bic.dmm <- function(x, sequences, ncpu=2) {
 
   if(isFALSE(inherits(x, "dmm"))){stop("'x' parameter must be of class 'dmm'")}
@@ -928,45 +762,45 @@ bic.dmm <- function(x, sequences, ncpu=2) {
 }
 
 
-#' Simulate a sequence under a drifting Markov model
+#' Simulation of Sequences under a Drifting Markov Model
 #'
-#' @description Simulate one or several sequences under a k-th order DMM
-#'   (method of \code{\link[stats]{simulate}}).
+#' @description Simulates one or several sequences under a drifting Markov model (method of the
+#'   generic function \code{\link[stats]{simulate}}).
 #'
-#' @param object An object of class \code{dmm}
-#' @param nsim Default=1. Number of sequences to simulate
-#' @param seed (Optional) Seed of the random number generator (passed to \code{\link[base]{set.seed}})
-#' @param output_file (Optional) File containing the simulated sequence(s) in FASTA format (e.g, "C:/.../SIM.txt")
-#' @param sequence_size Default=\code{object$length + 1}. Length of the simulated sequence(s), that is
-#'   the number of simulated states: \code{sequence_size = m + 1} gives \eqn{X_0, \ldots, X_m}. A complete
-#'   sequence \eqn{X_0, \ldots, X_n} of a model of length \eqn{n} has \eqn{n + 1} states, which is the
-#'   maximum
-#' @param model_size Deprecated: former name of \code{sequence_size}, with the same meaning
-#'   (number of simulated states, not the length \eqn{n} of the model)
-#' @param ... Not used
-#' @details The \code{order} first states are drawn according to the initial law \code{object$init};
-#'   then each state is drawn conditionally on the \code{order} previous states.
+#' @param object An object of class \code{dmm}.
+#' @param nsim Number of sequences to simulate (default 1).
+#' @param seed Optional seed of the random number generator, passed to \code{\link[base]{set.seed}}.
+#' @param output_file Optional name of a file where the simulated sequences are written in FASTA
+#'   format.
+#' @param sequence_size Number of simulated states: \code{sequence_size = m + 1} gives
+#'   \eqn{X_0, \ldots, X_m}. By default \code{object$length + 1}, a complete sequence
+#'   \eqn{X_0, \ldots, X_n} of the model of length \eqn{n}, which is the maximum.
+#' @param model_size Deprecated: former name of \code{sequence_size}, with the same meaning (the
+#'   number of simulated states, not the length \eqn{n} of the model).
+#' @param ... Not used.
+#' @details The first \eqn{k} states are drawn from the initial law \code{object$init}; then each
+#'   state \eqn{X_t} is drawn from the row of \eqn{\Pi_{t/n}} given by the \eqn{k} previous states.
 #'
-#'   The argument \code{model_size} is deprecated since drimmR 1.2.0.9000, because its name suggested
-#'   the length \eqn{n} of the model while it is the number of simulated states (at most \eqn{n + 1}):
-#'   use \code{sequence_size}, which has exactly the same meaning. The former call
-#'   \code{simulate(x, output_file, size)}, with positional arguments, still works but is deprecated:
-#'   name the arguments \code{output_file} and \code{sequence_size}.
-#' @author  Annthomy Gilles, Alexandre Seiller
-#' @importFrom stats simulate
+#'   The argument \code{model_size} is deprecated since \pkg{drimmR} 1.2.0.9000, because its name
+#'   suggested the length \eqn{n} of the model while it is the number of simulated states: use
+#'   \code{sequence_size}, which has the same meaning. The former call
+#'   \code{simulate(x, output_file, size)}, with positional arguments, still works but is
+#'   deprecated: name the arguments \code{output_file} and \code{sequence_size}.
+#' @author Annthomy Gilles, Alexandre Seiller
 #' @export
+#' @importFrom stats simulate
 #' @importFrom Rdpack reprompt
 #' @references
 #' \insertRef{BaVe2018}{drimmR}
 #' \insertRef{Ver08}{drimmR}
-#' @seealso \link[drimmR]{fitdmm}, \link[drimmR]{getTransitionMatrix}, \link[drimmR]{getStationaryLaw}
-#' @return The vector of the simulated sequence, or a list of \code{nsim} vectors if \code{nsim > 1}
+#' @seealso \link[drimmR]{fitdmm}, \link[drimmR]{dmm}, \link[drimmR]{logLik.dmm}
+#' @return A character vector (the simulated sequence) if \code{nsim = 1}, otherwise a list of
+#'   \code{nsim} character vectors.
 #' @examples
 #' data(lambda, package = "drimmR")
-#' dmm <- fitdmm(lambda, 1, 1, c('a','c','g','t'), init.estim = "freq", fit.method="sum")
-#' simulate(dmm, sequence_size = 100, seed = 1)
-#' simulate(dmm, nsim = 2, sequence_size = 50)
-
+#' x <- fitdmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+#' simulate(x, sequence_size = 100, seed = 1)
+#' simulate(x, nsim = 2, sequence_size = 50)
 simulate.dmm <- function(object, nsim = 1, seed = NULL, output_file = NULL, sequence_size = NULL,
                          model_size = NULL, ...) {
 

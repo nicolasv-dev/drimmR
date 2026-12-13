@@ -1,12 +1,58 @@
-# Test for integer values Author : Geoffray Brelurut
-
-.is_valid_integer <- function(num) {
-  return(num >= 0 & (num - as.integer(num)) == 0)
+# TRUE for a single non-negative finite integer value
+.is_count <- function(num) {
+  is.numeric(num) && length(num) == 1L && is.finite(num) && num >= 0 && num == round(num)
 }
 
-# TRUE for a single non-negative integer value
-.is_count <- function(num) {
-  is.numeric(num) && length(num) == 1L && !is.na(num) && num >= 0 && num == round(num)
+# Checks of the arguments, with error messages that name the argument and the
+# allowed values (call. = FALSE: the message is about the user's argument, not
+# about the internal call)
+.check_dmm <- function(x, name = "x") {
+  if (!inherits(x, "dmm")) stop("'", name, "' must be an object of class 'dmm'", call. = FALSE)
+}
+
+.check_flag <- function(value, name) {
+  if (!(is.logical(value) && length(value) == 1L && !is.na(value)))
+    stop("'", name, "' must be TRUE or FALSE", call. = FALSE)
+}
+
+# a single position between lo and hi (by default 0 and n)
+.check_pos <- function(pos, x, name = "pos", lo = 0L, hi = x$length) {
+  if (is.null(pos)) stop("'", name, "' must be given", call. = FALSE)
+  if (!.is_count(pos) || pos < lo || pos > hi)
+    stop("'", name, "' must be a single integer between ", lo, " and ", hi,
+         if (hi == x$length) " (the length n of the model)" else "",
+         ", not ", .show(pos), call. = FALSE)
+}
+
+# a frame c(start, end) of positions between lo and hi
+.check_frame_pos <- function(pos, x, lo = 0L, hi = x$length, strict = FALSE, name = "pos") {
+  ok <- is.numeric(pos) && length(pos) == 2L && all(is.finite(pos)) && all(pos == round(pos))
+  if (!ok) stop("'", name, "' must be a vector c(start, end) of two integers, not ", .show(pos),
+                call. = FALSE)
+  if (pos[1] < lo || pos[2] > hi)
+    stop("The positions of '", name, "' must be between ", lo, " and ", hi, ", not ", .show(pos),
+         call. = FALSE)
+  if (if (strict) pos[1] >= pos[2] else pos[1] > pos[2])
+    stop("'", name, "': start must be ", if (strict) "smaller than" else "at most", " end, not ",
+         .show(pos), call. = FALSE)
+}
+
+# short printable form of a value for the error messages
+.show <- function(v) {
+  if (is.null(v)) return("NULL")
+  txt <- if (is.character(v)) paste0("\"", v, "\"") else format(v, trim = TRUE)
+  if (length(v) == 1L) txt else paste0("c(", paste(utils::head(txt, 5), collapse = ", "),
+                                        if (length(v) > 5) ", ..." else "", ")")
+}
+
+# words: character vector of words made of states of the model
+.check_words <- function(words, x, name = "word") {
+  if (!is.character(words) || length(words) == 0L || anyNA(words) || any(!nzchar(words)))
+    stop("'", name, "' must be a non-empty character string (or vector) of states", call. = FALSE)
+  bad <- !vapply(strsplit(words, ""), function(l) all(l %in% x$states), logical(1))
+  if (any(bad))
+    stop("'", name, "' contains letters that are not states of the model (",
+         paste(x$states, collapse = ", "), "): ", .show(words[bad]), call. = FALSE)
 }
 
 # Check the parameter 'sequences' and return a list of character vectors
@@ -329,9 +375,13 @@
   s <- length(states)
   lett <- strsplit(words, "")
   L <- lengths(lett)
-  if (!all(unlist(lett) %in% states)) stop("State is not in the state space")
-  if (any(positions < 0)) stop("pos < 0 does not exist")
-  if (any(positions + pmax(L - 1L, 0L) > x$length)) stop("Position outside model size")
+  if (!all(unlist(lett) %in% states))
+    stop("The words contain letters that are not states of the model (",
+         paste(states, collapse = ", "), ")", call. = FALSE)
+  if (any(positions < 0)) stop("The positions must be non-negative", call. = FALSE)
+  if (any(positions + pmax(L - 1L, 0L) > x$length))
+    stop("A word starting at position p must end at most at position n = ", x$length,
+         " (p + length of the word - 1 <= n)", call. = FALSE)
   prob <- numeric(length(words))
   # blocks of pairs, to bound the memory used by the arrays
   for (b in split(seq_along(words), ceiling(seq_along(words) / 5000))) {

@@ -2,7 +2,7 @@
 % Please edit documentation in R/metrics.R
 \name{failureRate}
 \alias{failureRate}
-\title{Failure rates function}
+\title{Failure Rates of a Drifting Markov Model}
 \usage{
 failureRate(
   x,
@@ -15,55 +15,58 @@ failureRate(
 )
 }
 \arguments{
-\item{x}{An object of class \code{dmm}}
+\item{x}{An object of class \code{dmm} of order at least 1.}
 
-\item{k1}{Start position (default value=0) :  a positive integer giving the start position along the sequence from which the failure rates of the DMM should be computed, such that \code{k1}<\code{k2}}
+\item{k1}{Start of the frame of times (default 0).}
 
-\item{k2}{End position :  a positive integer giving the end position along the sequence until which the failure rates of the DMM should be computed, such that \code{k2}>\code{k1}}
+\item{k2}{End of the frame of times: an integer such that \code{k1 < k2 <= n - k + 1}, where
+\eqn{n} is the length and \eqn{k} the order of the model.}
 
-\item{upstates}{Character vector of the subspace working states among the state space vector such that upstates < s}
+\item{upstates}{Character vector of the working states \eqn{U}, a non-empty subset of the
+states that does not contain all of them.}
 
-\item{failure.rate}{Default="BMP", then BMP-failure-rate is the method used to compute the failure rate. If \code{failure.rate}= "RG",
-then RG-failure rate is the method used to compute the failure rate.}
+\item{failure.rate}{\code{"BMP"} (default) for the BMP-failure rate, \code{"RG"} for the
+RG-failure rate.}
 
-\item{output_file}{(Optional) A file containing matrix of failure rates at each position (e.g, "C:/.../ER.txt")}
+\item{output_file}{Optional name of a file where the table is written.}
 
-\item{plot}{\code{FALSE} (default); \code{TRUE} (display a figure plot of failure rates by position)}
+\item{plot}{If \code{TRUE}, the graph of the failure rate against time is also returned
+(default \code{FALSE}).}
 }
 \value{
-A vector of length k + 1 giving the values of the BMP (or RG) -failure rate for the period \eqn{[0 \ldots k]}
+A list of two elements: a matrix with the columns \code{positions} (the times from
+  \code{k1} to \code{k2}) and \code{BMP} or \code{RG}, and the \pkg{ggplot2} graph if
+  \code{plot = TRUE} (otherwise \code{NULL}).
 }
 \description{
-Computation of two different definition of the failure rate : the BMP-failure rate and RG-failure rate.
-
-As for BMP-failure rate, consider a system S starting to work at time \eqn{k = 0}. The BMP-failure rate at time \eqn{k \in N} is
-the conditional probability that the failure of the system occurs at time \eqn{k}, given that the system has
-worked until time \eqn{k - 1}. The BMP-failure rate denoted by \eqn{\lambda(k), k \in N} is usually considered for
-continuous time systems.
-
-The RG-failure rate is a discrete-time adapted failure-rate proposed by D. Roy and R. Gupta. Classification of discrete
-lives. \emph{Microelectronics Reliability}, 32(10):1459–1473, 1992. The RG-failure rate is denoted by \eqn{r(k), k \in N}.
+Computes the BMP-failure rate or the RG-failure rate of the system.
 }
 \details{
-Consider a system (or a component) System whose possible states during its evolution in time are
-\eqn{E = \{1 \ldots s \}}. Denote by \eqn{U = \{1 \ldots s_1 \}} the subset of operational states of the system (the upstates) and by \eqn{D =\{s_{1}+1 \ldots s \}} the subset of failure states (the down states), with 0 < s1 < s(obviously, \eqn{E = U \cup D and U \cap D = \emptyset, U \neq \emptyset, D \neq \emptyset}). One can think of the states of U as
-different operating modes or performance levels of the system, whereas the states of D can be seen as failures of the systems with different modes.
+The BMP-failure rate, named after Barlow, Marshall and Proschan, is
+  \eqn{\lambda(t) = 1 - R(t)/R(t-1)} (and \eqn{\lambda(0) = 1 - R(0)}): the probability that the
+  system fails at time \eqn{t}, given that it has worked until time \eqn{t - 1}. The RG-failure
+  rate of Roy and Gupta (1992), adapted to discrete time, is
+  \eqn{r(t) = -\log(R(t)/R(t-1))}{r(t) = -log(R(t)/R(t-1))} (and \eqn{r(0) = -\log R(0)}{r(0) = -log R(0)}). Here \eqn{R} is the
+  reliability (see \link[drimmR]{reliability}).
+
+  Let \eqn{E} be the state space, split into the working states \eqn{U} (the \code{upstates})
+  and the down states \eqn{D = E \setminus U}{D = E - U}, both non-empty. For a model of order \eqn{k},
+  time \eqn{t = 0} corresponds to the word \eqn{X_0 \ldots X_{k-1}}, and time \eqn{t} to the
+  state \eqn{X_{t+k-1}}. The failure rates are not defined for models of order 0.
 }
 \examples{
 data(lambda, package = "drimmR")
-dmm <- fitdmm(lambda, 1, 1, c('a','c','g','t'), init.estim = "freq",
- fit.method="sum")
-k1 <- 1
-k2 <- 200
-upstates <- c("c","t")  # vector of working states
-failureRate(dmm,k1,k2,upstates,failure.rate="BMP",plot=TRUE)
+x <- fitdmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+upstates <- c("c", "t")
+failureRate(x, k1 = 0, k2 = 200, upstates = upstates, failure.rate = "BMP", plot = TRUE)
 }
 \references{
 \insertRef{BaVe2018}{drimmR}
+\insertRef{Ver08}{drimmR}
 \insertRef{roygup1992}{drimmR}
 }
 \seealso{
-\link[drimmR]{fitdmm}, \link[drimmR]{getTransitionMatrix}, \link[drimmR]{reliability}
+\link[drimmR]{reliability}, \link[drimmR]{availability}, \link[drimmR]{maintainability}
 }
 \author{
 Alexandre Seiller

@@ -2,7 +2,7 @@
 % Please edit documentation in R/dmm.R
 \name{simulate.dmm}
 \alias{simulate.dmm}
-\title{Simulate a sequence under a drifting Markov model}
+\title{Simulation of Sequences under a Drifting Markov Model}
 \usage{
 \method{simulate}{dmm}(
   object,
@@ -15,53 +15,54 @@
 )
 }
 \arguments{
-\item{object}{An object of class \code{dmm}}
+\item{object}{An object of class \code{dmm}.}
 
-\item{nsim}{Default=1. Number of sequences to simulate}
+\item{nsim}{Number of sequences to simulate (default 1).}
 
-\item{seed}{(Optional) Seed of the random number generator (passed to \code{\link[base]{set.seed}})}
+\item{seed}{Optional seed of the random number generator, passed to \code{\link[base]{set.seed}}.}
 
-\item{output_file}{(Optional) File containing the simulated sequence(s) in FASTA format (e.g, "C:/.../SIM.txt")}
+\item{output_file}{Optional name of a file where the simulated sequences are written in FASTA
+format.}
 
-\item{sequence_size}{Default=\code{object$length + 1}. Length of the simulated sequence(s), that is
-the number of simulated states: \code{sequence_size = m + 1} gives \eqn{X_0, \ldots, X_m}. A complete
-sequence \eqn{X_0, \ldots, X_n} of a model of length \eqn{n} has \eqn{n + 1} states, which is the
-maximum}
+\item{sequence_size}{Number of simulated states: \code{sequence_size = m + 1} gives
+\eqn{X_0, \ldots, X_m}. By default \code{object$length + 1}, a complete sequence
+\eqn{X_0, \ldots, X_n} of the model of length \eqn{n}, which is the maximum.}
 
-\item{model_size}{Deprecated: former name of \code{sequence_size}, with the same meaning
-(number of simulated states, not the length \eqn{n} of the model)}
+\item{model_size}{Deprecated: former name of \code{sequence_size}, with the same meaning (the
+number of simulated states, not the length \eqn{n} of the model).}
 
-\item{...}{Not used}
+\item{...}{Not used.}
 }
 \value{
-The vector of the simulated sequence, or a list of \code{nsim} vectors if \code{nsim > 1}
+A character vector (the simulated sequence) if \code{nsim = 1}, otherwise a list of
+  \code{nsim} character vectors.
 }
 \description{
-Simulate one or several sequences under a k-th order DMM
-  (method of \code{\link[stats]{simulate}}).
+Simulates one or several sequences under a drifting Markov model (method of the
+  generic function \code{\link[stats]{simulate}}).
 }
 \details{
-The \code{order} first states are drawn according to the initial law \code{object$init};
-  then each state is drawn conditionally on the \code{order} previous states.
+The first \eqn{k} states are drawn from the initial law \code{object$init}; then each
+  state \eqn{X_t} is drawn from the row of \eqn{\Pi_{t/n}} given by the \eqn{k} previous states.
 
-  The argument \code{model_size} is deprecated since drimmR 1.2.0.9000, because its name suggested
-  the length \eqn{n} of the model while it is the number of simulated states (at most \eqn{n + 1}):
-  use \code{sequence_size}, which has exactly the same meaning. The former call
-  \code{simulate(x, output_file, size)}, with positional arguments, still works but is deprecated:
-  name the arguments \code{output_file} and \code{sequence_size}.
+  The argument \code{model_size} is deprecated since \pkg{drimmR} 1.2.0.9000, because its name
+  suggested the length \eqn{n} of the model while it is the number of simulated states: use
+  \code{sequence_size}, which has the same meaning. The former call
+  \code{simulate(x, output_file, size)}, with positional arguments, still works but is
+  deprecated: name the arguments \code{output_file} and \code{sequence_size}.
 }
 \examples{
 data(lambda, package = "drimmR")
-dmm <- fitdmm(lambda, 1, 1, c('a','c','g','t'), init.estim = "freq", fit.method="sum")
-simulate(dmm, sequence_size = 100, seed = 1)
-simulate(dmm, nsim = 2, sequence_size = 50)
+x <- fitdmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+simulate(x, sequence_size = 100, seed = 1)
+simulate(x, nsim = 2, sequence_size = 50)
 }
 \references{
 \insertRef{BaVe2018}{drimmR}
 \insertRef{Ver08}{drimmR}
 }
 \seealso{
-\link[drimmR]{fitdmm}, \link[drimmR]{getTransitionMatrix}, \link[drimmR]{getStationaryLaw}
+\link[drimmR]{fitdmm}, \link[drimmR]{dmm}, \link[drimmR]{logLik.dmm}
 }
 \author{
 Annthomy Gilles, Alexandre Seiller

@@ -2,7 +2,7 @@
 % Please edit documentation in R/dmm.R
 \name{fitdmm}
 \alias{fitdmm}
-\title{Point by point estimates of a k-th order drifting Markov Model}
+\title{Estimation of a Drifting Markov Model}
 \usage{
 fitdmm(
   sequences,
@@ -15,123 +15,94 @@ fitdmm(
 )
 }
 \arguments{
-\item{sequences}{A list of character vector(s) representing one (several) sequence(s)}
+\item{sequences}{A character vector (one sequence) or a list of character vectors (several
+sequences).}
 
-\item{order}{Order of the Markov chain}
+\item{order}{Order \eqn{k} of the Markov chain (non-negative integer).}
 
-\item{degree}{Degree of the polynomials (e.g., linear drifting if \code{degree}=1, etc.)}
+\item{degree}{Degree \eqn{d} of the polynomials (positive integer): \code{degree = 1} gives a
+linear drift.}
 
-\item{states}{Vector of states space of length s > 1. The states are sorted in alphabetical order
-in the returned object (the rows and columns of the transition matrices follow this order).}
+\item{states}{Character vector of the \eqn{s > 1} states. In the returned object, the states are
+sorted in alphabetical order, and the rows and columns of the transition matrices follow this
+order.}
 
-\item{init.estim}{Default="stationary". Method used to estimate the initial law, i.e., the
-law of the word \eqn{X_0 \cdots X_{k-1}} of the first \eqn{k} states.
-If \code{init.estim} = "stationary" (default), the initial law is the stationary law, on
-the words of length \eqn{k}, of the transition matrix \eqn{\Pi_{\frac{k-1}{n}}} (at the
-position of the last state of the word); it adds no parameter to the model.
-If \code{init.estim} = "mle", then the classical Maximum Likelihood Estimator
-(frequencies of the first words of the sequences; a Dirac mass for a single sequence)
-is used, if \code{init.estim} = "freq", then, the initial distribution \code{init.estim}
-is estimated by taking the frequences of the words of length k for all
-sequences. If \code{init.estim} = "prod", then, \code{init.estim} is estimated by using
-the product of the frequences of each letter (for all the sequences) in
-the word of length k. If \code{init.estim} = "stationary", then \code{init.estim} is
-estimated by using the stationary law of the point of support transition
-matrices of each letter. If \code{init.estim} = "unif",
-then, \code{init.estim} of each letter is estimated by using \eqn{\frac{1}{s}}. Or
-`init.estim`= customisable vector of length \eqn{|E|^k} (named, or in the order of the words of
-length k built from `states` as given). See Details for the formulas.}
+\item{init.estim}{Initial law: one of the methods \code{"stationary"} (default), \code{"mle"},
+\code{"freq"}, \code{"prod"} and \code{"unif"} described in Details, or a numeric vector of
+length \eqn{s^k} (named by the words of length \eqn{k}, or in the order of the words built from
+\code{states} as given).}
 
-\item{fit.method}{Default="sum". If \code{sequences} is a list of several character vectors,
-\code{fit.method}="sum" gives the usual LSE over all the sample paths (a list of a single character
-vector is its special case) and \code{fit.method}="mean" gives the mean of the estimators
-computed on each sequence.}
+\item{fit.method}{Method for several sequences: \code{"sum"} (default) for the least squares
+estimator over all the sequences, \code{"mean"} for the mean of the estimators of the sequences.
+Both give the same result for a single sequence.}
 
-\item{ncpu}{Default=2. Kept for compatibility: the estimation is sequential.}
+\item{ncpu}{Kept for compatibility; the estimation is sequential.}
 }
 \value{
-An object of class \code{dmm}
+An object of class \code{dmm}, a list with the elements \code{states}, \code{order},
+  \code{degree}, \code{length} (the length \eqn{n} of the model), \code{matrices} (the points of
+  support \code{Pi0}, \code{Pi1}, ...) and \code{init} (the initial law).
 }
 \description{
-Estimation of d+1 points of support transition matrices and \eqn{|E|^{k}} initial law of a k-th
-  order drifting Markov Model starting from one or several sequences.
+Estimates a drifting Markov model (DMM) of order \eqn{k} and degree \eqn{d} from
+  one or several sequences: the \eqn{d + 1} transition matrices \eqn{\Pi_{i/d}},
+  \eqn{i = 0, \ldots, d}, called points of support, and the initial law of the first \eqn{k} states.
 }
 \details{
-The \link[drimmR]{fitdmm} function creates a drifting Markov model object \code{dmm}.
+Let \eqn{E = \{1, \ldots, s\}}{E = {1, ..., s}} be a finite state space. A sequence
+  \eqn{X_0, X_1, \ldots, X_n} with values in \eqn{E} is a linear drifting Markov chain of order 1
+  and length \eqn{n} between the Markov transition matrices \eqn{\Pi_0} and \eqn{\Pi_1} if
+  \deqn{P(X_t = v \mid X_{t-1} = u, X_{t-2}, \ldots) = \Pi_{t/n}(u, v), \quad t = 1, \ldots, n,}{P(X_t = v | X_{t-1} = u, X_{t-2}, ...) = Pi_{t/n}(u, v), t = 1, ..., n,}
+  where \eqn{\Pi_{t/n} = (1 - t/n) \Pi_0 + (t/n) \Pi_1}. Polynomial drifting Markov chains of
+  order \eqn{k} and degree \eqn{d} are defined in the same way from \eqn{d + 1} transition
+  matrices of order \eqn{k}, with Lagrange polynomials of degree \eqn{d} instead of the linear
+  weights (see \link[drimmR]{dmm}).
 
-The least squares estimator may give negative probabilities, mainly for high orders and
-degrees; they are set to 0 at the support points and the rows are normalized (as the option
-\code{-Poly} of DRIMM), and the transition matrices between the support points are corrected
-in the same way when they are used. Estimators under stochasticity constraints (least squares
-or maximum likelihood) and with a logistic link are available in the package \pkg{gdrimmR}.
+  The points of support are estimated by least squares. The data can be
+  \itemize{
+  \item one sequence \eqn{X_0, \ldots, X_m} of a model of length \eqn{n}, complete
+    (\eqn{m = n}) or incomplete (\eqn{m < n});
+  \item several independent sequences, complete or incomplete, of equal or different lengths.
+    With \code{fit.method = "sum"}, the least squares criterion is summed over the sequences;
+    with \code{fit.method = "mean"}, the estimators computed on each sequence are averaged.
+  }
 
+  The least squares estimator may give negative probabilities, mainly for high orders and
+  degrees. They are set to 0 at the points of support and the rows are normalized; the
+  transition matrices between the points of support are corrected in the same way when they
+  are used. Estimators under stochasticity constraints (least squares or maximum likelihood)
+  and with a logistic link are available in the package \pkg{gdrimmR}.
 
-Let \eqn{E={1,\ldots, s}}, s < \eqn{\infty} be random system with finite state space,
-with a time evolution governed by discrete-time stochastic process of values in \eqn{E}.
-A sequence \eqn{X_0, X_1, \ldots, X_n} with state space \eqn{E= {1, 2, \ldots, s}} is said to be a
-linear drifting Markov chain (of order 1) of length \eqn{n} between the Markov transition matrices
-\eqn{\Pi_0} and  \eqn{\Pi_1} if the distribution of \eqn{X_t}, \eqn{t = 1, \ldots, n}, is defined by
-\eqn{P(X_t=v \mid X_{t-1}	= u, X_{t-2}, \ldots ) = \Pi_{\frac{t}{n}}(u, v), ; u, v \in E}, where
-\eqn{\Pi_{\frac{t}{n}}(u, v) = ( 1 - \frac{t}{n}) \Pi_0(u, v) + \frac{t}{n} \Pi_1(u, v), \; u, v \in E}.
-The linear drifting Markov model of order \eqn{1} can be generalized to polynomial drifting Markov model of
-order \eqn{k} and degree \eqn{d}.Let \eqn{\Pi_{\frac{i}{d}} = (\Pi_{\frac{i}{d}}(u_1, \dots, u_k, v))_{u_1, \dots, u_k,v \in E}}
-be \eqn{d} Markov transition matrices (of order \eqn{k}) over a state space \eqn{E}.
-
-
-The estimation of DMMs is carried out for 4 different types of data :
-\describe{
-   \item{One can observe one sample path :}{It is denoted by \eqn{H(m,n):= (X_0,X_1, \ldots,X_{m})},
-    where m denotes the length of the sample path and \eqn{n} the length of the drifting Markov chain.
-    Two cases can be considered: \enumerate{
-    \item m=n (a complete sample path),
-    \item m < n (an incomplete sample path).}}
-    \item{One can also observe \eqn{H} i.i.d. sample paths :}{It is denoted by \eqn{H_i(m_i,n_i), i=1, \ldots, H}.
-     Two cases cases are considered : \enumerate{
-    \item \eqn{m_i=n_i=n \forall i=1, \ldots, H} (complete sample paths of drifting Markov chains of the same length),
-    \item \eqn{n_i=n  \forall i=1, \ldots, H} (incomplete sample paths of drifting Markov chains of the same length).
-    In this case, an usual LSE over the sample paths is used.}}
- }
-
-
- The initial distribution of a k-th order drifting Markov Model is defined as
- \eqn{\mu_i = P(X_1 = i)}. The initial distribution of the k first letters is freely
- customisable by the user, but five methods are proposed for the estimation
- of the latter :
- \describe{
-   \item{Estimation based on the Maximum Likelihood Estimator:}{
-     The Maximum Likelihood Estimator for the initial distribution. The
-     formula is: \eqn{\widehat{\mu_i} = \frac{Nstart_i}{L}}, where
-     \eqn{Nstart_i} is the number of occurences of the word \eqn{i} (of
-     length \eqn{k}) at the beginning of each sequence and \eqn{L} is the
-     number of sequences. This estimator is reliable when the number of
-     sequences \eqn{L} is high.}
-   \item{Estimation based on the frequency:}{The initial distribution is
-     estimated by taking the frequences of the words of length k for all
-     sequences. The formula is \eqn{\widehat{\mu_i} = \frac{N_i}{N}}, where
-     \eqn{N_i} is the number of occurences of the word \eqn{i} (of length \eqn{k})
-     in the sequences and \eqn{N} is the sum of the lengths of the sequences.}
-   \item{Estimation based on the product of the frequences of each state:}{
-     The initial distribution is estimated by using the product of the
-     frequences of each state (for all the sequences) in the word of length
-     \eqn{k}.}
-      \item{Estimation based on the stationary law of point of support
-      transition matrix for a word of length k :}{
-     The initial distribution is estimated using \eqn{\mu(\Pi_{\frac{k-1}{n}})
-     }}
-      \item{Estimation based on the uniform law :}{
-      \eqn{\frac{1}{s}}}
- }
+  The initial law is the law of the word \eqn{X_0 \ldots X_{k-1}} of the first \eqn{k} states.
+  It is given by the user (numeric vector) or estimated by one of the following methods:
+  \describe{
+  \item{\code{"stationary"} (default)}{the stationary law, on the words of length \eqn{k}, of
+    the transition matrix \eqn{\Pi_{(k-1)/n}} at the position of the last state of the word;
+    it adds no parameter to the model.}
+  \item{\code{"mle"}}{the maximum likelihood estimator \eqn{\hat\mu_i = N^{start}_i / L}{mu_i = N^start_i / L},
+    where \eqn{N^{start}_i} is the number of sequences beginning with the word \eqn{i} and
+    \eqn{L} the number of sequences (a Dirac mass for a single sequence); it is reliable when
+    \eqn{L} is large.}
+  \item{\code{"freq"}}{the relative frequencies \eqn{\hat\mu_i = N_i / N}{mu_i = N_i / N} of the words of
+    length \eqn{k} in all the sequences.}
+  \item{\code{"prod"}}{the product of the relative frequencies of the states of the word in all
+    the sequences.}
+  \item{\code{"unif"}}{the uniform law on the words of length \eqn{k}.}
+  }
 }
 \examples{
 data(lambda, package = "drimmR")
-states <- c("a","c","g","t")
-order <- 1
-degree <- 1
-fitdmm(lambda,order,degree,states, init.estim = "freq",fit.method="sum")
+x <- fitdmm(lambda, order = 1, degree = 1, states = c("a", "c", "g", "t"),
+            init.estim = "freq", fit.method = "sum")
+x
 }
 \references{
 \insertRef{BaVe2018}{drimmR}
 \insertRef{Ver08}{drimmR}
+}
+\seealso{
+\link[drimmR]{dmm}, \link[drimmR]{logLik.dmm}, \link[drimmR]{simulate.dmm},
+  \link[drimmR]{summary.dmm}
 }
 \author{
 Geoffray Brelurut, Alexandre Seiller

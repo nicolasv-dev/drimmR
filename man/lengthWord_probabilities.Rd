@@ -2,43 +2,57 @@
 % Please edit documentation in R/word.R
 \name{lengthWord_probabilities}
 \alias{lengthWord_probabilities}
-\title{Probability of occurrence of the observed word of size m in a sequence at several positions}
+\title{Probabilities of the Observed Words of a Given Length along a Sequence}
 \usage{
 lengthWord_probabilities(m, sequence, pos, x, output_file = NULL, plot = FALSE)
 }
 \arguments{
-\item{m}{An integer, the length word}
+\item{m}{Length of the words (positive integer).}
 
-\item{sequence}{A vector of characters}
+\item{sequence}{A character vector of states.}
 
-\item{pos}{A vector of two indices of \code{sequence} (start and end): the word beginning at
-\code{sequence[i]} = \eqn{X_{i-1}} is studied at position \eqn{i-1} of the model}
+\item{pos}{A vector \code{c(start, end)}, with \code{start < end}, of indices of
+\code{sequence} (1 for its first element).}
 
-\item{x}{An object of class \code{dmm}}
+\item{x}{An object of class \code{dmm}.}
 
-\item{output_file}{(Optional) A file containing the vector of probabilities (e.g,"C:/.../PROB.txt")}
+\item{output_file}{Optional name of a file where the table is written.}
 
-\item{plot}{\code{FALSE} (default); \code{TRUE} (display figure plots of probabilities of occurrence of the observed word of size \code{m} by position)}
+\item{plot}{If \code{TRUE}, the graphs of the probabilities against the position are also
+returned: one for all the words, then one for each last state of the words (default
+\code{FALSE}).}
 }
 \value{
-A dataframe of probability by position
+A list of two elements: a data frame with the columns \code{position}, \code{word} and
+  \code{probability}, and the list of \pkg{ggplot2} graphs if \code{plot = TRUE} (otherwise
+  \code{NULL}).
 }
 \description{
-Probability of occurrence of the observed word of size m in a sequence at several positions
+For each index \eqn{i} of a frame of a sequence, computes the probability, under a
+  drifting Markov model, of the word of length \code{m} observed in the sequence from index
+  \eqn{i}.
+}
+\details{
+The probability of the word \eqn{w_1 \ldots w_m} starting at position \eqn{p} is
+  \eqn{P(X_p = w_1, \ldots, X_{p+m-1} = w_m)}, where the first \eqn{k} states (\eqn{k} the order)
+  are drawn from the stationary law of \eqn{\Pi_{p/n}} on the words of length \eqn{k}, and the
+  next ones with the transition matrices at their positions. The word must end at most at
+  position \eqn{n}.
+
+  The element \code{sequence[i]} is the state \eqn{X_{i-1}}: the word observed from index
+  \eqn{i} starts at position \eqn{i - 1} of the model.
 }
 \examples{
 data(lambda, package = "drimmR")
-length(lambda) <- 1000
-dmm <- fitdmm(lambda, 1, 1, c('a','c','g','t'), init.estim = "freq", fit.method="sum")
-m <- 2
-lengthWord_probabilities(m, lambda, c(1,length(lambda)-m), dmm, plot=TRUE)
+x <- fitdmm(lambda[1:1000], 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+lengthWord_probabilities(2, lambda, c(1, 998), x, plot = TRUE)
 }
 \references{
 \insertRef{BaVe2018}{drimmR}
 \insertRef{Ver08}{drimmR}
 }
 \seealso{
-\link[drimmR]{fitdmm}, \link[drimmR]{getTransitionMatrix}, \link[drimmR]{word_probability}
+\link[drimmR]{word_probability}, \link[drimmR]{words_probabilities}
 }
 \author{
 Victor Mataigne, Alexandre Seiller

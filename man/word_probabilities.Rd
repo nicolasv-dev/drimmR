@@ -2,39 +2,48 @@
 % Please edit documentation in R/word.R
 \name{word_probabilities}
 \alias{word_probabilities}
-\title{Probabilities of a word at several positions of a DMM}
+\title{Probabilities of a Word over a Range of Positions}
 \usage{
 word_probabilities(word, pos, x, output_file = NULL, plot = FALSE)
 }
 \arguments{
-\item{word}{A subsequence (string of characters)}
+\item{word}{A word, as a character string of states (for example \code{"acg"}).}
 
-\item{pos}{A vector of integer positions}
+\item{pos}{A vector \code{c(start, end)} giving the first and last starting positions.}
 
-\item{x}{An object of class \code{dmm}}
+\item{x}{An object of class \code{dmm}.}
 
-\item{output_file}{(Optional) A file containing the vector of probabilities (e.g,"C:/.../PROB.txt")}
+\item{output_file}{Optional name of a file where the table is written.}
 
-\item{plot}{\code{FALSE} (default); \code{TRUE} (display figure plot of word's probabilities by position)}
+\item{plot}{If \code{TRUE}, the graph of the probabilities against the position is also
+returned (default \code{FALSE}).}
 }
 \value{
-A numeric vector, probabilities of \code{word}
+A list of two elements: a data frame with the columns \code{position} and
+  \code{probability}, and the \pkg{ggplot2} graph if \code{plot = TRUE} (otherwise \code{NULL}).
 }
 \description{
-Probabilities of a word at several positions of a DMM
+Computes the probability of appearance of a word at each position of a frame
+  of a drifting Markov model.
+}
+\details{
+The probability of the word \eqn{w_1 \ldots w_m} starting at position \eqn{p} is
+  \eqn{P(X_p = w_1, \ldots, X_{p+m-1} = w_m)}, where the first \eqn{k} states (\eqn{k} the order)
+  are drawn from the stationary law of \eqn{\Pi_{p/n}} on the words of length \eqn{k}, and the
+  next ones with the transition matrices at their positions. The word must end at most at
+  position \eqn{n}.
 }
 \examples{
 data(lambda, package = "drimmR")
-dmm <- fitdmm(lambda, 1, 1, c('a','c','g','t'),
-init.estim = "freq", fit.method="sum")
-word_probabilities("aggctga",c(100,300),dmm, plot=TRUE)
+x <- fitdmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+word_probabilities("aggctga", c(100, 300), x, plot = TRUE)
 }
 \references{
 \insertRef{BaVe2018}{drimmR}
 \insertRef{Ver08}{drimmR}
 }
 \seealso{
-\link[drimmR]{fitdmm}, \link[drimmR]{getTransitionMatrix}, \link[drimmR]{word_probability}, \link[drimmR]{words_probabilities}
+\link[drimmR]{word_probability}, \link[drimmR]{words_probabilities}
 }
 \author{
 Victor Mataigne, Alexandre Seiller

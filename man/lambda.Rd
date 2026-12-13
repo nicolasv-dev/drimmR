@@ -3,7 +3,7 @@
 \docType{data}
 \name{lambda}
 \alias{lambda}
-\title{Genome of the bacteriophage lambda}
+\title{Genome of the Bacteriophage Lambda}
 \format{
 A character vector of length 48,502, whose elements are the nucleotides
   \code{"a"}, \code{"c"}, \code{"g"} and \code{"t"}.

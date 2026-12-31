@@ -56,6 +56,7 @@ check_package:
   stage: build
   interruptible: true
   script:
+    - tlmgr update --self
     - tlmgr install amsfonts
     # Les images de la vignette doivent être de vraies images (en 1.0.4, fig.jpg
     # était un pointeur Git LFS et le build ne le signalait pas).

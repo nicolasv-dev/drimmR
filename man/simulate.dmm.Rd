@@ -26,7 +26,9 @@ format.}
 
 \item{sequence_size}{Number of simulated states: \code{sequence_size = m + 1} gives
 \eqn{X_0, \ldots, X_m}. By default \code{object$length + 1}, a complete sequence
-\eqn{X_0, \ldots, X_n} of the model of length \eqn{n}, which is the maximum.}
+\eqn{X_0, \ldots, X_n} of the model of length \eqn{n}, which is the maximum. The length \eqn{n} itself is chosen
+when the model is defined or fitted (argument \code{model_length} of
+\code{\link[drimmR]{fit_dmm}}).}
 
 \item{model_size}{Deprecated: former name of \code{sequence_size}, with the same meaning (the
 number of simulated states, not the length \eqn{n} of the model).}

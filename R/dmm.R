@@ -22,23 +22,23 @@
 #'
 #'   The points of support are estimated by least squares. A sequence \eqn{h} is
 #'   \eqn{X_0, \ldots, X_{m_h}}, the beginning (or the whole, if \eqn{m_h = n_h}) of a drifting
-#'   Markov chain of size \eqn{n_h}, and the transition into \eqn{X_t} has the position
+#'   Markov chain of length \eqn{n_h}, and the transition into \eqn{X_t} has the position
 #'   \eqn{t/n_h}. For one sequence, \eqn{m = n} (complete sequence, the default) or \eqn{m < n}
-#'   (give \code{chain_size = n}). For several independent sequences, four settings are
+#'   (give \code{model_length = n}). For several independent sequences, four settings are
 #'   considered:
 #'   \describe{
 #'   \item{(b1)}{\eqn{m_h = n_h = n} for all \eqn{h} (complete sequences of chains of the same
-#'     size): the default.}
-#'   \item{(b2)}{\eqn{n_h = n} for all \eqn{h} (incomplete sequences of chains of the same size):
+#'     length): the default.}
+#'   \item{(b2)}{\eqn{n_h = n} for all \eqn{h} (incomplete sequences of chains of the same length):
 #'     \code{positions = "absolute"}, the default of \code{fit_method = "sum"}, with
 #'     \eqn{n = \max_h m_h}{n = max_h m_h}: the sequences are aligned on their first state, and a short sequence
-#'     only informs the beginning of the drift; or \code{chain_size = n} for a larger size.}
+#'     only informs the beginning of the drift; or \code{model_length = n} for a larger length.}
 #'   \item{(b3)}{\eqn{m_h = n_h} for all \eqn{h} (complete sequences of chains of different
-#'     sizes): \code{positions = "relative"}, the default of \code{fit_method = "mean"}: each
+#'     lengths): \code{positions = "relative"}, the default of \code{fit_method = "mean"}: each
 #'     sequence is normalized by its own length, so that the beginning and the end of all the
 #'     sequences correspond to the same matrices.}
-#'   \item{(b4)}{\eqn{m_h \le n_h} (incomplete sequences of chains of different, known sizes):
-#'     \code{chain_size = c(n_1, ..., n_H)}.}
+#'   \item{(b4)}{\eqn{m_h \le n_h} (incomplete sequences of chains of different, known lengths):
+#'     \code{model_length = c(n_1, ..., n_H)}.}
 #'   }
 #'   In each setting, the sequences are combined either by summing the least squares criteria
 #'   (\code{fit_method = "sum"}: one estimator computed from all the data) or by averaging the
@@ -48,7 +48,7 @@
 #'   \code{positions = "relative"} estimates the model of the setting (b3) from all the sequences
 #'   at once, which also works for short sequences. The positions are real numbers of
 #'   \eqn{[0, 1]} and need not coincide between sequences. The fitted model has the length
-#'   \eqn{n = \max_h n_h}{n = max_h n_h} (positions of \code{transition_matrix()} and default size of
+#'   \eqn{n = \max_h n_h}{n = max_h n_h} (positions of \code{transition_matrix()} and default length of
 #'   \code{simulate()}).
 #'
 #'   The least squares estimator may give negative probabilities, mainly for high orders and
@@ -93,11 +93,13 @@
 #'
 #' @param positions How the positions of the transitions are computed for several sequences:
 #'   \code{"absolute"} (default for \code{fit_method = "sum"}) or \code{"relative"} (default for
-#'   \code{fit_method = "mean"}); see Details. Ignored if \code{chain_size} is given.
-#' @param chain_size Optional size(s) of the drifting Markov chain(s) of which the sequences are
-#'   the beginning: one integer \eqn{n}, common to all the sequences (at least the length of the
+#'   \code{fit_method = "mean"}); see Details. Ignored if \code{model_length} is given.
+#' @param model_length Optional length(s) \eqn{n} of the drifting Markov model, the \eqn{n} of
+#'   the positions \eqn{t/n}, when the sequences are only the beginning of longer chains: one integer \eqn{n}, common to all the sequences (at least the length of the
 #'   longest one minus one), or one integer \eqn{n_h} for each sequence (at least its length minus
-#'   one); see Details. Give either \code{positions} or \code{chain_size}.
+#'   one); see Details. Give either \code{positions} or \code{model_length}. It is not the number of
+#'   states to simulate, which is the argument \code{sequence_size} of
+#'   \code{\link[drimmR]{simulate.dmm}}.
 #' @param ... Former names \code{init.estim} and \code{fit.method} of the arguments, still
 #'   accepted. The former argument \code{ncpu} is ignored, with a warning.
 #'
@@ -105,7 +107,7 @@
 #'   \code{degree}, \code{length} (the length \eqn{n} of the model, the largest \eqn{n_h}),
 #'   \code{matrices} (the points of support \code{Pi0}, \code{Pi1}, ...), \code{init} (the
 #'   initial law), \code{positions} (\code{"absolute"}, \code{"relative"} or \code{"given"}) and
-#'   \code{chain_sizes} (the sizes \eqn{n_h} of the sequences).
+#'   \code{model_lengths} (the lengths \eqn{n_h} of the chains of the sequences).
 #' @export
 #' @import seqinr
 #' @importFrom Rdpack reprompt
@@ -123,21 +125,21 @@
 #' # several sequences of different lengths (see Details, settings (b1) to (b4))
 #' x1 <- lambda[1:3001]       # X_0, ..., X_3000
 #' x2 <- lambda[5001:7001]    # X_0, ..., X_2000
-#' # (b2) beginnings of chains of the same size n = 3000 (absolute positions t / 3000)
+#' # (b2) beginnings of chains of the same length n = 3000 (absolute positions t / 3000)
 #' m_abs <- fit_dmm(list(x1, x2), 1, 1, states, init_estim = "freq")
-#' # (b3) complete chains of sizes 3000 and 2000 (relative positions t / n_h)
+#' # (b3) complete chains of lengths 3000 and 2000 (relative positions t / n_h)
 #' m_rel <- fit_dmm(list(x1, x2), 1, 1, states, init_estim = "freq", positions = "relative")
 #' # same setting, mean of the estimators of the two sequences
 #' m_mean <- fit_dmm(list(x1, x2), 1, 1, states, init_estim = "freq", fit_method = "mean")
-#' # (b2) with a larger common size: beginnings of chains of size n = 5000
-#' m_5000 <- fit_dmm(list(x1, x2), 1, 1, states, init_estim = "freq", chain_size = 5000)
-#' # (b4) beginnings of chains of known sizes 4000 and 2500
-#' m_b4 <- fit_dmm(list(x1, x2), 1, 1, states, init_estim = "freq", chain_size = c(4000, 2500))
-#' m_b4$chain_sizes
+#' # (b2) with a larger common length: beginnings of chains of length n = 5000
+#' m_5000 <- fit_dmm(list(x1, x2), 1, 1, states, init_estim = "freq", model_length = 5000)
+#' # (b4) beginnings of chains of known lengths 4000 and 2500
+#' m_b4 <- fit_dmm(list(x1, x2), 1, 1, states, init_estim = "freq", model_length = c(4000, 2500))
+#' m_b4$model_lengths
 #' sapply(list(absolute = m_abs, relative = m_rel, mean = m_mean, n5000 = m_5000, b4 = m_b4),
 #'        function(m) m$matrices$Pi1["a", "a"])
 #' logLik(m_b4, list(x1, x2))
-fit_dmm <- function(sequences, order, degree, states,  init_estim = c("stationary", "mle", "freq", "prod", "unif"), fit_method=c("sum", "mean"), positions = NULL, chain_size = NULL, ...){
+fit_dmm <- function(sequences, order, degree, states,  init_estim = c("stationary", "mle", "freq", "prod", "unif"), fit_method=c("sum", "mean"), positions = NULL, model_length = NULL, ...){
 
   .former_args(list(init.estim = "init_estim", fit.method = "fit_method"), ...)
 
@@ -149,8 +151,8 @@ fit_dmm <- function(sequences, order, degree, states,  init_estim = c("stationar
     fit_method <- "sum"
   }
   fit_method <- .check_choice(fit_method, c("sum", "mean"), "fit_method")
-  if (!is.null(chain_size) && !is.null(positions))
-    stop("Give either 'positions' or 'chain_size', not both", call. = FALSE)
+  if (!is.null(model_length) && !is.null(positions))
+    stop("Give either 'positions' or 'model_length', not both", call. = FALSE)
   if (is.null(positions)) positions <- if (fit_method == "mean") "relative" else "absolute"
   if (!(is.character(positions) && length(positions) == 1L && positions %in% c("absolute", "relative")))
     stop("'positions' must be \"absolute\" or \"relative\"", call. = FALSE)
@@ -199,12 +201,12 @@ fit_dmm <- function(sequences, order, degree, states,  init_estim = c("stationar
   # size
   #######
 
-  # model size = length of the sequence - 1 since the model if of length n and starts at (X_0, ..., X_n)
-  # sizes n_h of the drifting Markov chains of the sample paths: the transition into X_t of the
+  # model length = length of the sequence - 1 since the model is of length n and starts at (X_0, ..., X_n)
+  # lengths n_h of the drifting Markov chains of the sample paths: the transition into X_t of the
   # sample path h has the position t / n_h
-  chain_sizes <- .chain_sizes(sequences, positions, chain_size)
-  if (!is.null(chain_size)) positions <- if (length(chain_size) == 1L) "absolute" else "given"
-  model.length <- max(chain_sizes)
+  model_lengths <- .model_lengths(sequences, positions, model_length)
+  if (!is.null(model_length)) positions <- if (length(model_length) == 1L) "absolute" else "given"
+  model.length <- max(model_lengths)
 
 
 
@@ -240,9 +242,9 @@ fit_dmm <- function(sequences, order, degree, states,  init_estim = c("stationar
       ## Sum the Result and Coefficient matrices of the sequences
       for (h in seq_along(listS)) {
         pos <- lapply(row.mers, .get_pos, sequence = listS[[h]], size = order + 1)
-        # position t / n_h, n_h = size of the chain of the sample path h
-        R <- R + .result_matrix(pos, degree, pCoef, chain_sizes[h])
-        M <- M + .coef_matrix(pos, degree, pCoef, chain_sizes[h])
+        # position t / n_h, n_h = length of the chain of the sample path h
+        R <- R + .result_matrix(pos, degree, pCoef, model_lengths[h])
+        M <- M + .coef_matrix(pos, degree, pCoef, model_lengths[h])
       }
       colnames(R) <- states
       # least squares solution (raw: negative values are corrected position by position
@@ -250,11 +252,11 @@ fit_dmm <- function(sequences, order, degree, states,  init_estim = c("stationar
       X <- .solve_lse(M, R, row.mers[1], order, degree)
     }
     if(fit_method=="mean"){
-      # mean of the solutions computed on each sequence (with the size n_h of its chain)
+      # mean of the solutions computed on each sequence (with the length n_h of its chain)
       X <- 0
       for (h in seq_along(listS)) {
         pos <- lapply(row.mers, .get_pos, sequence = listS[[h]], size = order + 1)
-        seq.length <- chain_sizes[h]
+        seq.length <- model_lengths[h]
         R <- .result_matrix(pos, degree, pCoef, seq.length)
         colnames(R) <- states
         M <- .coef_matrix(pos, degree, pCoef, seq.length)
@@ -360,7 +362,7 @@ fit_dmm <- function(sequences, order, degree, states,  init_estim = c("stationar
   res <- list(states = states, order = as.integer(order),
               degree = as.integer(degree), Polynomials = pCoef, length = as.integer(model.length),
               matrices = matrices, init = init, positions = positions,
-              chain_sizes = as.integer(chain_sizes))
+              model_lengths = as.integer(model_lengths))
   class(res) <- c("dmm")
 
   return(res)
@@ -697,36 +699,36 @@ loglik.dmm <- function(x, sequences, ncpu=2){
   lapply(seq_along(sequences), function(h) .loglik_sequence(x, sequences[[h]], sizes[h]))
 }
 
-# Sizes n_h of the chains of the sample paths for the fitting, from the arguments 'positions'
-# and 'chain_size' of fit_dmm()
-.chain_sizes <- function(sequences, positions, chain_size) {
+# Lengths n_h of the chains of the sample paths for the fitting, from the arguments 'positions'
+# and 'model_length' of fit_dmm()
+.model_lengths <- function(sequences, positions, model_length) {
   own <- vapply(sequences, length, integer(1)) - 1L
   H <- length(sequences)
-  if (is.null(chain_size)) {
+  if (is.null(model_length)) {
     return(if (positions == "relative") own else rep(max(own), H))
   }
-  if (!is.numeric(chain_size) || length(chain_size) == 0L || any(!is.finite(chain_size)) || any(chain_size < 1) ||
-      any(chain_size != round(chain_size)))
-    stop("'chain_size' must be a positive integer or a vector of positive integers", call. = FALSE)
-  if (!(length(chain_size) %in% c(1L, H)))
-    stop("'chain_size' must be one integer (size n common to all the sequences) or one integer ",
+  if (!is.numeric(model_length) || length(model_length) == 0L || any(!is.finite(model_length)) || any(model_length < 1) ||
+      any(model_length != round(model_length)))
+    stop("'model_length' must be a positive integer or a vector of positive integers", call. = FALSE)
+  if (!(length(model_length) %in% c(1L, H)))
+    stop("'model_length' must be one integer (length n common to all the sequences) or one integer ",
          "per sequence (", H, " values)", call. = FALSE)
-  sizes <- as.integer(rep_len(chain_size, H))
+  sizes <- as.integer(rep_len(model_length, H))
   if (any(sizes < own))
-    stop("'chain_size' must be at least the length of each sequence minus one: ",
-         "a sequence X_0, ..., X_m is (the beginning of) a chain of size n >= m", call. = FALSE)
+    stop("'model_length' must be at least the length of each sequence minus one: ",
+         "a sequence X_0, ..., X_m is (the beginning of) a chain of length n >= m", call. = FALSE)
   sizes
 }
 
-# Sizes n_h used to compute the log-likelihood of the sequences under a model
+# Lengths n_h used to compute the log-likelihood of the sequences under a model
 .loglik_sizes <- function(x, sequences) {
   own <- vapply(sequences, length, integer(1)) - 1L
   if (identical(x$positions, "relative")) return(pmax(own, 1L))
   if (identical(x$positions, "given")) {
-    if (length(sequences) != length(x$chain_sizes) || any(own > x$chain_sizes))
-      stop("The model was fitted with one size per sequence ('chain_size'): give the ",
+    if (length(sequences) != length(x$model_lengths) || any(own > x$model_lengths))
+      stop("The model was fitted with one length per sequence ('model_length'): give the ",
            "sample paths used for the fit, in the same order")
-    return(x$chain_sizes)
+    return(x$model_lengths)
   }
   if (max(own) > x$length) stop("Length of parameter sequences > Model length +1")
   rep(x$length, length(sequences))
@@ -757,7 +759,7 @@ loglik.dmm <- function(x, sequences, ncpu=2){
   } else {
     row <- rep(1L, length(t))
   }
-  # position t / n_h, n_h = size of the chain of the sequence (see .loglik_sizes())
+  # position t / n_h, n_h = length of the chain of the sequence (see .loglik_sizes())
   coefs <- .Polynomials_coeff(x$degree) %*% .powers_pos(t / size, x$degree)
 
   # rows of Pi_{t/n} for the observed contexts, as in transition_matrix():
@@ -812,7 +814,9 @@ bic.dmm <- function(x, sequences, ncpu=2) {
 #'   format.
 #' @param sequence_size Number of simulated states: \code{sequence_size = m + 1} gives
 #'   \eqn{X_0, \ldots, X_m}. By default \code{object$length + 1}, a complete sequence
-#'   \eqn{X_0, \ldots, X_n} of the model of length \eqn{n}, which is the maximum.
+#'   \eqn{X_0, \ldots, X_n} of the model of length \eqn{n}, which is the maximum. The length \eqn{n} itself is chosen
+#'   when the model is defined or fitted (argument \code{model_length} of
+#'   \code{\link[drimmR]{fit_dmm}}).
 #' @param model_size Deprecated: former name of \code{sequence_size}, with the same meaning (the
 #'   number of simulated states, not the length \eqn{n} of the model).
 #' @param ... Not used.
@@ -843,6 +847,9 @@ simulate.dmm <- function(object, nsim = 1, seed = NULL, output_file = NULL, sequ
                          model_size = NULL, ...) {
 
   if(isFALSE(inherits(object, "dmm"))){stop("'object' parameter must be of class 'dmm'")}
+
+  # no other argument (model_length, for instance, would otherwise be silently ignored)
+  .former_args(list(), ...)
 
   # former name of sequence_size
   if (!is.null(model_size)) {

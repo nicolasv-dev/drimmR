@@ -55,13 +55,13 @@ test_that("nsim given by name is never taken for the former positional output_fi
   expect_false(file.exists("out.txt"))
 })
 
-test_that("positions and chain_size of fit_dmm() are checked", {
+test_that("positions and model_length of fit_dmm() are checked", {
   s <- list(rep(c("a", "b", "b"), 20), rep(c("a", "b"), 15))
   expect_error(fit_dmm(s, 1, 1, c("a", "b"), positions = "x"), "\"absolute\" or \"relative\"")
   expect_error(fit_dmm(s, 1, 1, c("a", "b"), positions = NA), "\"absolute\" or \"relative\"")
-  expect_error(fit_dmm(s, 1, 1, c("a", "b"), chain_size = Inf), "'chain_size' must be a positive integer")
-  expect_error(fit_dmm(s, 1, 1, c("a", "b"), chain_size = 10), "at least the length of each sequence")
-  expect_error(fit_dmm(s, 1, 1, c("a", "b"), chain_size = 100, positions = "relative"), "not both")
+  expect_error(fit_dmm(s, 1, 1, c("a", "b"), model_length = Inf), "'model_length' must be a positive integer")
+  expect_error(fit_dmm(s, 1, 1, c("a", "b"), model_length = 10), "at least the length of each sequence")
+  expect_error(fit_dmm(s, 1, 1, c("a", "b"), model_length = 100, positions = "relative"), "not both")
 })
 
 test_that("choices are checked", {
@@ -70,4 +70,12 @@ test_that("choices are checked", {
   expect_error(fit_dmm(s, 1, 1, c("a", "b"), init_estim = "x"), "'init_estim' must be one of")
   expect_error(fit_dmm(s, 1, 1, c("a", "b"), fit_method = 1), "'fit_method' must be one of")
   expect_error(plot(x, what = NA), "'what' must be one of")
+})
+
+test_that("simulate() refuses the arguments of fit_dmm() instead of ignoring them", {
+  states <- c("a", "b")
+  P <- matrix(c(.9, .1, .2, .8), 2, byrow = TRUE)
+  x <- dmm(states, c(.5, .5), list(P, P[2:1, ]), order = 1, length = 100)
+  expect_error(simulate(x, model_length = 10), "unused argument: model_length")
+  expect_length(simulate(x, sequence_size = 10), 10)
 })

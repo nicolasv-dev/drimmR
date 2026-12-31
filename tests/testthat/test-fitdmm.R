@@ -66,36 +66,36 @@ test_that("positions = 'relative' with fit_method = 'sum'", {
   expect_error(fit_dmm(list(s1, s2), 1, 1, dna, positions = "x"))
 })
 
-test_that("chain_size: common size or one size per sample path, sum and mean", {
+test_that("model_length: common length or one length per sample path, sum and mean", {
   data(lambda, package = "drimmR")
   dna <- c("a", "c", "g", "t")
   s1 <- lambda[1:1501]; s2 <- lambda[3001:3801]          # m_1 = 1500, m_2 = 800
   # degree 2 on short sequences: negative estimates are expected (and corrected)
   fs <- function(...) suppressWarnings(fit_dmm(list(s1, s2), 1, 2, dna, init_estim = "freq", ...))
-  # NULL: positions decide; chain_size = max length - 1 is "absolute"
-  expect_equal(fs()$chain_sizes, c(1500L, 1500L))
-  expect_equal(fs(chain_size = 1500)$matrices, fs()$matrices)
-  # one size per sample path equal to the lengths - 1 is "relative"
-  expect_equal(fs(chain_size = c(1500, 800))$matrices, fs(positions = "relative")$matrices)
-  expect_equal(fs(fit_method = "mean", chain_size = c(1500, 800))$matrices,
+  # NULL: positions decide; model_length = max length - 1 is "absolute"
+  expect_equal(fs()$model_lengths, c(1500L, 1500L))
+  expect_equal(fs(model_length = 1500)$matrices, fs()$matrices)
+  # one length per sample path equal to the numbers of states - 1 is "relative"
+  expect_equal(fs(model_length = c(1500, 800))$matrices, fs(positions = "relative")$matrices)
+  expect_equal(fs(fit_method = "mean", model_length = c(1500, 800))$matrices,
                fs(fit_method = "mean")$matrices)
-  # larger common size: the model has this length
-  m <- fs(chain_size = 3000)
+  # larger common length: the model has this length
+  m <- fs(model_length = 3000)
   expect_equal(m$length, 3000L)
   expect_equal(m$positions, "absolute")
   expect_false(isTRUE(all.equal(m$matrices, fs()$matrices)))
-  # "mean" with a common size (absolute positions) is allowed: mean of the
-  # fits of the sample paths with this size (here without negative values to correct, since the
+  # "mean" with a common length (absolute positions) is allowed: mean of the
+  # fits of the sample paths with this length (here without negative values to correct, since the
   # raw solutions are averaged before the correction)
   t1 <- lambda[1:5001]; t2 <- lambda[10001:14001]
-  mm <- fit_dmm(list(t1, t2), 1, 1, dna, init_estim = "freq", fit_method = "mean", chain_size = 6000)
-  f1 <- fit_dmm(list(t1), 1, 1, dna, init_estim = "freq", chain_size = 6000)
-  f2 <- fit_dmm(list(t2), 1, 1, dna, init_estim = "freq", chain_size = 6000)
+  mm <- fit_dmm(list(t1, t2), 1, 1, dna, init_estim = "freq", fit_method = "mean", model_length = 6000)
+  f1 <- fit_dmm(list(t1), 1, 1, dna, init_estim = "freq", model_length = 6000)
+  f2 <- fit_dmm(list(t2), 1, 1, dna, init_estim = "freq", model_length = 6000)
   expect_equal(mm$matrices, Map(function(a, b) (a + b) / 2, f1$matrices, f2$matrices))
   expect_no_error(fs(fit_method = "mean", positions = "absolute"))
-  # (b4) one size per sample path
-  b4 <- fs(chain_size = c(2000, 1000))
-  expect_equal(b4$chain_sizes, c(2000L, 1000L))
+  # (b4) one length per sample path
+  b4 <- fs(model_length = c(2000, 1000))
+  expect_equal(b4$model_lengths, c(2000L, 1000L))
   expect_equal(b4$positions, "given")
   expect_equal(b4$length, 2000L)
   ll <- attr(logLik(b4, list(s1, s2)), "by.sequence")
@@ -104,8 +104,8 @@ test_that("chain_size: common size or one size per sample path, sum and mean", {
   expect_equal(unname(ll), c(as.numeric(logLik(y1, list(s1))), as.numeric(logLik(y2, list(s2)))))
   expect_error(logLik(b4, list(s2)), "same order")
   # errors
-  expect_error(fs(chain_size = 1000), "at least")
-  expect_error(fs(chain_size = c(1500, 700)), "at least")
-  expect_error(fs(chain_size = c(1500, 800, 900)), "one integer")
-  expect_error(fs(chain_size = 1500, positions = "relative"), "either")
+  expect_error(fs(model_length = 1000), "at least")
+  expect_error(fs(model_length = c(1500, 700)), "at least")
+  expect_error(fs(model_length = c(1500, 800, 900)), "one integer")
+  expect_error(fs(model_length = 1500, positions = "relative"), "either")
 })

@@ -66,10 +66,12 @@ print.dmm <- function(x, digits = 4, ...) {
 summary.dmm <- function(object, sequences = NULL, ...) {
   if (isFALSE(inherits(object, "dmm"))) stop("'object' parameter must be of class 'dmm'")
   positions <- unique(c(0L, object$length %/% 2L, object$length))
+  # NA at the positions where the stationary law is not unique (reducible matrix)
   stationary <- if (object$order == 0L) {
     .transition_array(object, positions)[, 1, ]
   } else {
-    .stationary_laws(object, positions)
+    t(vapply(positions, function(p) tryCatch(.stationary_laws(object, p)[1L, ], error = function(e)
+      rep(NA_real_, length(object$states))), numeric(length(object$states))))
   }
   stationary <- matrix(stationary, nrow = length(positions),
                        dimnames = list(paste0("pos ", positions), object$states))
@@ -104,6 +106,7 @@ print.summary.dmm <- function(x, digits = 4, ...) {
   cat("Number of parameters:", x$nb.param, "\n")
   cat("\nStationary laws of the states:\n")
   print(signif(x$stationary, digits))
+  if (anyNA(x$stationary)) cat("(NA: the stationary law is not unique at this position)\n")
   if (!is.null(x$fit)) {
     cat("\nGoodness of fit:\n")
     print(x$fit, digits = max(digits, 7))
@@ -124,7 +127,9 @@ print.summary.dmm <- function(x, digits = 4, ...) {
 #' @param contexts Optional contexts (rows of the transition matrices) to draw when
 #'   \code{what = "transition"}; by default all of them, at most 16.
 #' @param npoints Number of positions at which the curves are evaluated (default 200).
-#' @param ... Graphical parameters passed to \code{\link[graphics]{matplot}}.
+#' @param ... Graphical parameters passed to \code{\link[graphics]{matplot}}, which replace the
+#'   default ones (\code{col}, \code{lty}: one value for each state; \code{main}: one title, or one
+#'   for each context; \code{ylim}, \code{xlab}, ...).
 #' @return Invisibly, a list with the positions and the plotted values (an array
 #'   [position, context, state] for \code{what = "transition"}, a matrix [position, state] for
 #'   \code{what = "stationary"}).
@@ -142,7 +147,18 @@ plot.dmm <- function(x, what = c("transition", "stationary"), contexts = NULL,
   if (!(.is_count(npoints) && npoints >= 2)) stop("'npoints' must be an integer >= 2")
   positions <- unique(round(seq(0, x$length, length.out = npoints)))
   s <- length(x$states)
-  cols <- seq_len(s)
+  # graphical parameters: those of the user replace the default ones; 'main' may have one
+  # value for each context
+  dots <- list(...)
+  cols <- if (is.null(dots[["col"]])) seq_len(s) else rep_len(dots[["col"]], s)
+  ltys <- if (is.null(dots[["lty"]])) rep(1, s) else rep_len(dots[["lty"]], s)
+  curves <- function(values, ylim, main, j = 1L) {
+    if (!is.null(dots[["main"]])) dots[["main"]] <- rep_len(dots[["main"]], max(j, length(dots[["main"]])))[j]
+    args <- utils::modifyList(list(type = "l", xlab = "Position", ylab = "Probability",
+                                   ylim = ylim, main = main), dots)
+    args[c("col", "lty")] <- list(cols, ltys)
+    do.call(matplot, c(list(positions, values), args))
+  }
 
   if (what == "stationary") {
     values <- if (x$order == 0L) {
@@ -151,9 +167,8 @@ plot.dmm <- function(x, what = c("transition", "stationary"), contexts = NULL,
       .stationary_laws(x, positions)
     }
     colnames(values) <- x$states
-    matplot(positions, values, type = "l", lty = 1, col = cols, xlab = "Position",
-            ylab = "Probability", main = "Stationary laws", ...)
-    legend("topright", legend = x$states, col = cols, lty = 1, bty = "n")
+    curves(values, range(values), "Stationary laws")
+    legend("topright", legend = x$states, col = cols, lty = ltys, bty = "n")
     return(invisible(list(positions = positions, values = values)))
   }
 
@@ -172,22 +187,22 @@ plot.dmm <- function(x, what = c("transition", "stationary"), contexts = NULL,
   # the legend (next states) is drawn once, in the top outer margin
   op <- par(mfrow = c(ceiling(nc / ncol), ncol), mar = c(4, 4, 2, 1), oma = c(0, 0, 2, 0))
   on.exit(par(op))
-  for (ctx in contexts) {
-    matplot(positions, values[, ctx, ], type = "l", lty = 1, col = cols,
-            ylim = c(0, max(values[, ctx, ])), xlab = "Position", ylab = "Probability",
-            main = if (x$order == 0L) "Transition probabilities" else paste("From", ctx), ...)
+  for (j in seq_along(contexts)) {
+    ctx <- contexts[j]
+    curves(values[, ctx, ], c(0, max(values[, ctx, ])),
+           if (x$order == 0L) "Transition probabilities" else paste("From", ctx), j)
   }
-  .outer_legend(x$states, cols, title = "Next state:")
+  .outer_legend(x$states, cols, ltys, title = "Next state:")
   invisible(list(positions = positions, values = values[, contexts, , drop = FALSE]))
 }
 
 
 # Horizontal legend in the top outer margin of the current figure
 #' @importFrom graphics plot.new
-.outer_legend <- function(labels, cols, title = NULL) {
+.outer_legend <- function(labels, cols, ltys, title = NULL) {
   par(fig = c(0, 1, 0, 1), oma = c(0, 0, 0, 0), mar = c(0, 0, 0, 0), new = TRUE)
   plot.new()
-  legend("top", legend = labels, col = cols, lty = 1, horiz = TRUE, bty = "n",
+  legend("top", legend = labels, col = cols, lty = ltys, horiz = TRUE, bty = "n",
          title = title, title.adj = 0, xpd = NA, inset = 0.005)
 }
 

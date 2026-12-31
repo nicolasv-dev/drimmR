@@ -40,7 +40,8 @@ linear drift.}
 
 \item{states}{Character vector of the \eqn{s > 1} states. In the returned object, the states are
 sorted in alphabetical order, and the rows and columns of the transition matrices follow this
-order.}
+order. The states may have several characters (\code{"up"}, \code{"down"}); the words of
+length \eqn{k > 1} are named by pasting their states.}
 
 \item{init_estim}{Initial law: one of the methods \code{"stationary"} (default), \code{"mle"},
 \code{"freq"}, \code{"prod"} and \code{"unif"} described in Details, or a numeric vector of

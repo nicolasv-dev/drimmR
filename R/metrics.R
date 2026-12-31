@@ -210,6 +210,7 @@ availability.dmm <- function(x, k1=0L,k2, upstates, output_file=NULL, plot=FALSE
 
   .former_args(list(), ...)
 
+  .check_flag(plot, "plot")
   if (missing(k2)) stop("'k2' (end of the frame) must be given", call. = FALSE)
   .check_frame(x, k1, k2)
 
@@ -286,6 +287,7 @@ reliability.dmm <- function(x, k1=0L,k2, upstates, output_file=NULL, plot=FALSE,
 
   .former_args(list(), ...)
 
+  .check_flag(plot, "plot")
   if (missing(k2)) stop("'k2' (end of the frame) must be given", call. = FALSE)
   if (is.null(k1)) k1 <- 0L
   .check_frame(x, k1, k2)
@@ -362,6 +364,7 @@ maintainability.dmm <- function(x, k1=0L,k2, upstates, output_file=NULL, plot=FA
 
   .former_args(list(), ...)
 
+  .check_flag(plot, "plot")
   if (missing(k2)) stop("'k2' (end of the frame) must be given", call. = FALSE)
   .check_frame(x, k1, k2)
 
@@ -443,13 +446,14 @@ failure_rate.dmm <- function(x, k1=0L,k2, upstates, type=c("BMP","RG"), output_f
   if (is.null(type) || identical(type, c("BMP", "RG"))) type <- "BMP"
   if (!(is.character(type) && length(type) == 1L && type %in% c("BMP", "RG")))
     stop("'type' must be \"BMP\" or \"RG\"", call. = FALSE)
+  .check_flag(plot, "plot")
   if (missing(k2)) stop("'k2' (end of the frame) must be given", call. = FALSE)
   .check_frame(x, k1, k2)
 
   # BMP: lambda(t) = 1 - R(t)/R(t-1), RG: r(t) = -log(R(t)/R(t-1)), with R(-1) = 1
-  R <- reliability(x, k1 = 0L, k2 = k2, upstates = upstates)$values[, 2]
-  Rprev <- c(1, R[-length(R)])
-  ratio <- ifelse(Rprev > 0, R / Rprev, 0)
+  # (ratios computed step by step, since R(t) itself becomes smaller than the smallest
+  # number of the machine for large t)
+  ratio <- .measure_path(x, k2, .words_in(x, .upstates(x, upstates)), ratio = TRUE)
   values <- if (type == "BMP") 1 - ratio else -log(ratio)
 
   getFR <- .frame_table(values, k1, k2, type)
@@ -466,7 +470,8 @@ failure_rate.dmm <- function(x, k1=0L,k2, upstates, type=c("BMP","RG"), output_f
 .upstates <- function(x, upstates) {
   if (missing(upstates) || !is.character(upstates) || length(upstates) == 0L || anyNA(upstates))
     stop("'upstates' must be a character vector of states of the model (the working states)", call. = FALSE)
-  up <- unlist(strsplit(upstates, split = ""))
+  up <- if (all(upstates %in% x$states)) upstates else
+    unlist(lapply(upstates, function(w) c(.split_word(w, x$states), list(NA_character_))[[1L]]))
   if (!all(up %in% x$states))
     stop("'upstates' must be states of the model (", paste(x$states, collapse = ", "), "), not ",
          .show(upstates), call. = FALSE)
@@ -480,8 +485,7 @@ failure_rate.dmm <- function(x, k1=0L,k2, upstates, type=c("BMP","RG"), output_f
   words <- names(x$init)
   s <- length(x$states)
   k <- x$order
-  digits <- matrix(vapply(seq_len(k), function(j) ((seq_len(s^k) - 1L) %/% s^(k - j)) %% s + 1L,
-                          numeric(s^k)), ncol = k)
+  digits <- .word_digits(s, k)
   words[apply(digits, 1L, function(d) all(x$states[d] %in% U))]
 }
 
@@ -496,20 +500,25 @@ failure_rate.dmm <- function(x, k1=0L,k2, upstates, type=c("BMP","RG"), output_f
 
 # Values at steps 0..k2 of v_0 = init[W], v_t = v_{t-1} P_t[W, W], where P_t is
 # the transition matrix on the words of length k that generates X_{t+k-1}.
-# Returns sum(v_t), or sum(v_t * f) when f is given.
-.measure_path <- function(x, k2, W, f = NULL) {
+# Returns sum(v_t), or sum(v_t * f) when f is given, or, with ratio = TRUE, the ratios
+# sum(v_t) / sum(v_{t-1}) (with 1 before the step 0, and 0 once the sum is 0), v_t being
+# normalized at each step.
+.measure_path <- function(x, k2, W, f = NULL, ratio = FALSE) {
   rows <- names(x$init)
   shift <- .shift_index(length(x$states), x$order)
   v <- x$init[W]
   val <- function(v) if (is.null(f)) sum(v) else sum(v * f)
   out <- numeric(k2 + 1L)
   out[1L] <- val(v)
+  rescale <- function(v) if (ratio && sum(v) > 0) v / sum(v) else v
+  v <- rescale(v)
   t <- 0L
   .for_positions(x, seq_len(k2) + x$order - 1L, function(P, p) {
     t <<- t + 1L
     Q <- .word_matrix(matrix(P, length(rows)), shift, rows)
     v <<- as.vector(v %*% Q[W, W, drop = FALSE])
     out[t + 1L] <<- val(v)
+    v <<- rescale(v)
   })
   out
 }

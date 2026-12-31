@@ -19,10 +19,11 @@
 
 \item{nsim}{Number of sequences to simulate (default 1).}
 
-\item{seed}{Optional seed of the random number generator, passed to \code{\link[base]{set.seed}}.}
+\item{seed}{Optional seed of the random number generator, passed to \code{\link[base]{set.seed}};
+the state of the generator before the call is then restored at the end.}
 
 \item{output_file}{Optional name of a file where the simulated sequences are written in FASTA
-format.}
+format (for states of one character).}
 
 \item{sequence_size}{Number of simulated states: \code{sequence_size = m + 1} gives
 \eqn{X_0, \ldots, X_m}. By default \code{object$length + 1}, a complete sequence

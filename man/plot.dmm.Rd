@@ -24,7 +24,9 @@ length \code{order}) giving the probabilities of the next state along the sequen
 
 \item{npoints}{Number of positions at which the curves are evaluated (default 200).}
 
-\item{...}{Graphical parameters passed to \code{\link[graphics]{matplot}}.}
+\item{...}{Graphical parameters passed to \code{\link[graphics]{matplot}}, which replace the
+default ones (\code{col}, \code{lty}: one value for each state; \code{main}: one title, or one
+for each context; \code{ylim}, \code{xlab}, ...).}
 }
 \value{
 Invisibly, a list with the positions and the plotted values (an array

@@ -7,7 +7,7 @@
 dmm(states, init, matrices, order, degree = length(matrices) - 1, length)
 }
 \arguments{
-\item{states}{Character vector of the \eqn{s > 1} states.}
+\item{states}{Character vector of the \eqn{s > 1} states, of one or several characters.}
 
 \item{init}{Initial law of the first \eqn{k} states: a numeric vector of length \eqn{s^k} (named,
 or in the order of the words of length \eqn{k} built from \code{states}), \code{"unif"} for the

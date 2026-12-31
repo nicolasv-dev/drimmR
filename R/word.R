@@ -12,8 +12,9 @@
 #'   states of the word were drawn from the stationary law of \eqn{\Pi_{p/n}}, an approximation
 #'   that is accurate only when the drift is slow.
 #'
-#' @param word A word, as a character string of states (for example \code{"acg"}), or a character
-#'   vector of such words.
+#' @param word A word, as a character string of states (for example \code{"acg"}, or
+#'   \code{"updown"} for the states \code{"up"} and \code{"down"}), or a character vector of such
+#'   words.
 #' @param pos Starting position \eqn{p} of the word: an integer between 0 and the length \eqn{n} of
 #'   the model.
 #' @param x An object of class \code{dmm}.
@@ -43,11 +44,11 @@ word_probability.dmm <- function(word, pos, x, output_file=NULL, ...) {
   .former_args(list(), ...)
 
   .check_dmm(x)
-  .check_words(word, x)
+  letters_of <- .check_words(word, x)
   if (missing(pos)) stop("'pos' must be given", call. = FALSE)
   .check_pos(pos, x)
 
-  word_proba <- .word_probs_pairs(x, word, rep(pos, length(word)))
+  word_proba <- .word_probs_pairs(x, letters_of, rep(pos, length(word)))
 
   names(word_proba) <- word
 
@@ -106,13 +107,13 @@ word_probabilities.dmm <- function(word, pos, x,  output_file=NULL,plot=FALSE, .
   proba <- c()
 
   .check_dmm(x)
-  .check_words(word, x)
+  letters_of <- .check_words(word, x)
   if (length(word) != 1L) stop("'word' must be a single word (see words_probabilities() for several words)", call. = FALSE)
   if (missing(pos)) stop("'pos' must be given as c(start, end)", call. = FALSE)
   .check_frame_pos(pos, x)
   .check_flag(plot, "plot")
 
-  proba <- .word_probs_pairs(x, rep(word, length(pos[1]:pos[2])), pos[1]:pos[2])
+  proba <- .word_probs_pairs(x, rep(letters_of, length(pos[1]:pos[2])), pos[1]:pos[2])
 
   word_probabilities <- data.frame(cbind(c(pos[1]:pos[2]),proba))
   colnames(word_probabilities) <- c("position","probability")
@@ -186,7 +187,7 @@ words_probabilities.dmm <- function(words, pos, x, output_file=NULL, plot=FALSE,
   .former_args(list(), ...)
 
   .check_dmm(x)
-  .check_words(words, x, "words")
+  letters_of <- .check_words(words, x, "words")
   if (missing(pos)) stop("'pos' must be given as c(start, end)", call. = FALSE)
   .check_frame_pos(pos, x, strict = TRUE)
   .check_flag(plot, "plot")
@@ -195,7 +196,7 @@ words_probabilities.dmm <- function(words, pos, x, output_file=NULL, plot=FALSE,
 
   positions <- pos[1]:pos[2]
   probabilities[, 1] <- positions
-  probabilities[, -1] <- .word_probs_pairs(x, rep(words, each = length(positions)),
+  probabilities[, -1] <- .word_probs_pairs(x, rep(letters_of, each = length(positions)),
                                            rep(positions, times = length(words)))
   words_probabilities <- data.frame(probabilities)
   colnames(words_probabilities) <- c("position", paste0("probability word '", words, "'"))
@@ -292,10 +293,11 @@ length_word_probabilities.dmm <- function(m, sequence, pos, x, output_file=NULL,
   positions <- pos[1]:pos[2]
 
   # probabilities computation
-  words <- vapply(positions, function(i) paste(sequence[i:(i+m-1)], collapse=""), character(1))
+  letters_of <- lapply(positions, function(i) sequence[i:(i+m-1)])
+  words <- vapply(letters_of, paste, character(1), collapse="")
   probabilities <- data.frame(position = positions, word = words,
                               # sequence[i] is X_{i-1}: the word starts at position i - 1 of the model
-                              probability = .word_probs_pairs(x, words, positions - 1L),
+                              probability = .word_probs_pairs(x, letters_of, positions - 1L),
                               row.names = positions)
 
   ##################### output file
@@ -319,7 +321,7 @@ length_word_probabilities.dmm <- function(m, sequence, pos, x, output_file=NULL,
 
     # probability plot by ending letter
 
-    frame <- cbind(frame,sapply(frame$word, function(y) substr(y, nchar(y), nchar(y))))
+    frame <- cbind(frame, vapply(letters_of, function(l) l[m], character(1)))
     colnames(frame)[4] <-"last"
     fig2 <- list()
     for (o in c(1:length(x$states))){

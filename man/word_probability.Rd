@@ -10,8 +10,9 @@ word_probability(word, pos, x, ...)
 \method{word_probability}{dmm}(word, pos, x, output_file = NULL, ...)
 }
 \arguments{
-\item{word}{A word, as a character string of states (for example \code{"acg"}), or a character
-vector of such words.}
+\item{word}{A word, as a character string of states (for example \code{"acg"}, or
+\code{"updown"} for the states \code{"up"} and \code{"down"}), or a character vector of such
+words.}
 
 \item{pos}{Starting position \eqn{p} of the word: an integer between 0 and the length \eqn{n} of
 the model.}

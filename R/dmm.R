@@ -80,7 +80,8 @@
 #'   linear drift.
 #' @param states Character vector of the \eqn{s > 1} states. In the returned object, the states are
 #'   sorted in alphabetical order, and the rows and columns of the transition matrices follow this
-#'   order.
+#'   order. The states may have several characters (\code{"up"}, \code{"down"}); the words of
+#'   length \eqn{k > 1} are named by pasting their states.
 #' @param init_estim Initial law: one of the methods \code{"stationary"} (default), \code{"mle"},
 #'   \code{"freq"}, \code{"prod"} and \code{"unif"} described in Details, or a numeric vector of
 #'   length \eqn{s^k} (named by the words of length \eqn{k}, or in the order of the words built from
@@ -179,6 +180,7 @@ fit_dmm <- function(sequences, order, degree, states,  init_estim = c("stationar
     stop("The sequences contain states that are not in 'states'")
 
   .check_order(order, s)
+  .check_word_names(order, states)
   if (!.is_count(degree)) stop("'degree' must be a positive integer", call. = FALSE)
   if (max(lengths(sequences)) <= order)
     stop("The sequences must be longer than the order (at least order + 1 states)", call. = FALSE)
@@ -222,20 +224,22 @@ fit_dmm <- function(sequences, order, degree, states,  init_estim = c("stationar
   # Initialize matrices
   matrices <- NULL
 
-  # Get all order +1 mers
-  mers <- .get_mers(order + 1, states)
-  mers <- mers[order(mers)]
+  # contexts (words of length order), in the order of the rows of the matrices
+  rows <- if (order > 0L) .get_mers(order, states) else ""
 
-  # Get all observed mers
-  listS <- lapply(sequences, .to_mers, k = order+1)
+  # indices of the states of the sequences, and of their words of length order + 1: the
+  # words (r - 1) s + 1, ..., r s begin with the context r. No sorting of the words as
+  # character strings here: their order would depend on the locale
+  listI <- lapply(sequences, match, table = states)
+  listS <- lapply(listI, .word_index, s = s, k = order + 1L)
 
 
 
   ## Solve by row == for each order mer
   # Get all order mers + 1 positions
 
-  output <- unlist(lapply(seq(from = 1, to = length(mers), by = length(states)), function(i) {
-    row.mers <- mers[i:(i + length(states) - 1)]
+  output <- unlist(lapply(seq_along(rows), function(r) {
+    row.mers <- (r - 1) * s + seq_len(s)
     if(fit_method=="sum"){
       R <- 0
       M <- 0
@@ -249,7 +253,7 @@ fit_dmm <- function(sequences, order, degree, states,  init_estim = c("stationar
       colnames(R) <- states
       # least squares solution (raw: negative values are corrected position by position
       # when the transition matrices are used)
-      X <- .solve_lse(M, R, row.mers[1], order, degree)
+      X <- .solve_lse(M, R, rows[r], degree)
     }
     if(fit_method=="mean"){
       # mean of the solutions computed on each sequence (with the length n_h of its chain)
@@ -260,7 +264,7 @@ fit_dmm <- function(sequences, order, degree, states,  init_estim = c("stationar
         R <- .result_matrix(pos, degree, pCoef, seq.length)
         colnames(R) <- states
         M <- .coef_matrix(pos, degree, pCoef, seq.length)
-        X <- X + .solve_lse(M, R, row.mers[1], order, degree)
+        X <- X + .solve_lse(M, R, rows[r], degree)
       }
       X <- X / length(listS)
     }
@@ -280,10 +284,6 @@ fit_dmm <- function(sequences, order, degree, states,  init_estim = c("stationar
 
   # Set names
   if (order > 0) {
-    rows <- unique(sapply(mers, function(word, size) {
-      splt <- unlist(strsplit(word, ""))[1:size]
-      return(paste(splt, collapse = ""))
-    }, size = order))
     matrices <- lapply(matrices, function(mat, rowNames, colNames) {
       rownames(mat) <- rowNames
       colnames(mat) <- colNames
@@ -322,15 +322,16 @@ fit_dmm <- function(sequences, order, degree, states,  init_estim = c("stationar
 
   if(order==0L){init <-NULL}
     else if (init.method == "mle") {
-    Nstart <- seqinr::count(seq = unlist(lapply(sequences, function(x) x[1:order])), wordsize = order, by = order, alphabet = states)
+    Nstart <- tabulate(unlist(lapply(listI, function(l) .word_index(l, s, order)[1L])), nbins = s^order)
     init <- Nstart / sum(Nstart)
   } else if (init.method == "freq") {
-    Nstart <- seqinr::count(seq = unlist(sequences), wordsize = order, alphabet = states)
+    # words counted in each sequence (not across the end of a sequence and the next one)
+    Nstart <- tabulate(unlist(lapply(listI, .word_index, s = s, k = order)), nbins = s^order)
     init <- Nstart / sum(Nstart)
   } else if (init.method == "stationary") {
     init <- stationary_law(temp.res, pos=c(order-1), all_pos=FALSE, words=TRUE)
   } else if (init.method == "prod"){
-    Nstart <- seqinr::count(seq = unlist(sequences), wordsize = 1, alphabet = states)
+    Nstart <- tabulate(unlist(listI), nbins = s)
     prob <- Nstart / sum(Nstart)
     init <- .productProb(length = order, prob = prob)
     names(init) <- rownames(temp.res$matrices$Pi0)
@@ -343,7 +344,10 @@ fit_dmm <- function(sequences, order, degree, states,  init_estim = c("stationar
     if (abs(sum(init_estim) - 1) > sqrt(.Machine$double.eps)){ stop("The sum of 'init_estim' is not equal to one")}
       init <- init_estim
       # without names, the law follows the words built from the user's order of the states
-      if (order > 0L && is.null(names(init))) names(init) <- .get_mers(order, user.states)
+      if (is.null(names(init))) names(init) <- .get_mers(order, user.states)
+      if (!setequal(names(init), rows))
+        stop("The names of 'init_estim' must be ", if (order == 1L) "the states" else
+          paste("the words of length", order), ": ", .show(rows), call. = FALSE)
   }
 
   # initial law as a named vector, in the same order as the rows of the matrices
@@ -398,7 +402,7 @@ fit_dmm <- function(sequences, order, degree, states,  init_estim = c("stationar
 #'   object, the states are sorted in alphabetical order, as in \link[drimmR]{fit_dmm}, and the rows
 #'   of the matrices and the initial law are reordered accordingly.
 #'
-#' @param states Character vector of the \eqn{s > 1} states.
+#' @param states Character vector of the \eqn{s > 1} states, of one or several characters.
 #' @param init Initial law of the first \eqn{k} states: a numeric vector of length \eqn{s^k} (named,
 #'   or in the order of the words of length \eqn{k} built from \code{states}), \code{"unif"} for the
 #'   uniform law, or \code{"stationary"} for the stationary law of \eqn{\Pi_{(k-1)/n}}.
@@ -447,6 +451,7 @@ dmm <- function(states, init, matrices, order, degree = length(matrices) - 1, le
   ############################
 
   .check_order(order, s)
+  .check_word_names(order, states)
 
   if (!.is_count(degree))
     stop("'degree' must be a positive integer")
@@ -474,12 +479,7 @@ dmm <- function(states, init, matrices, order, degree = length(matrices) - 1, le
   # words of length order, in the same order as in fit_dmm
   rows <- NULL
   if (order > 0L) {
-    mers <- .get_mers(order + 1, states)
-    mers <- mers[order(mers)]
-    rows <- unique(sapply(mers, function(word, size) {
-      splt <- unlist(strsplit(word, ""))[1:size]
-      return(paste(splt, collapse = ""))
-    }, size = order))
+    rows <- .get_mers(order, states)
   }
 
   matrices <- lapply(seq_along(matrices), function(i) {
@@ -623,11 +623,8 @@ stationary_law.dmm <- function(x, pos, all_pos=FALSE, words=FALSE, ...){
     M <- t(m) - diag(size)
     M[size,] <- rep(1, size)
 
-    # Get result vector
-    R <- c(rep(0, size-1), 1)
-
     # Get stationary law
-    res <- solve(M, R)
+    res <- .solve_stationary(M)
     stationary_law <- res
 
     names(stationary_law) <- rownames(x$matrices$Pi0)
@@ -746,17 +743,18 @@ loglik.dmm <- function(x, sequences, ncpu=2){
   if (L < max(k, 1L)) stop("The sequence is shorter than the order of the model")
 
   ll <- 0
+  idx <- match(seq, states)
   if (k > 0L) {
-    first <- paste(seq[seq_len(k)], collapse = "")
-    ll <- log(unname(x$init[first]))
+    # word (row of the matrices) starting at each position of the sequence
+    words <- .word_index(idx, length(states), k)
+    ll <- log(unname(x$init[rownames(x$matrices$Pi0)[words[1L]]]))
   }
   if (L == k) return(ll)
 
   t <- k:(L - 1L)
-  col <- match(seq[t + 1L], states)
+  col <- idx[t + 1L]
   if (k > 0L) {
-    ctx <- vapply(t, function(i) paste(seq[(i - k + 1L):i], collapse = ""), character(1))
-    row <- match(ctx, rownames(x$matrices$Pi0))
+    row <- words[t - k + 1L]
   } else {
     row <- rep(1L, length(t))
   }
@@ -810,9 +808,10 @@ bic.dmm <- function(x, sequences, ncpu=2) {
 #'
 #' @param object An object of class \code{dmm}.
 #' @param nsim Number of sequences to simulate (default 1).
-#' @param seed Optional seed of the random number generator, passed to \code{\link[base]{set.seed}}.
+#' @param seed Optional seed of the random number generator, passed to \code{\link[base]{set.seed}};
+#'   the state of the generator before the call is then restored at the end.
 #' @param output_file Optional name of a file where the simulated sequences are written in FASTA
-#'   format.
+#'   format (for states of one character).
 #' @param sequence_size Number of simulated states: \code{sequence_size = m + 1} gives
 #'   \eqn{X_0, \ldots, X_m}. By default \code{object$length + 1}, a complete sequence
 #'   \eqn{X_0, \ldots, X_n} of the model of length \eqn{n}, which is the maximum. The length \eqn{n} itself is chosen
@@ -873,8 +872,17 @@ simulate.dmm <- function(object, nsim = 1, seed = NULL, output_file = NULL, sequ
   if (!is.null(seed)) {
     if (!(is.numeric(seed) && length(seed) == 1L && is.finite(seed)))
       stop("'seed' must be NULL or a single number", call. = FALSE)
+    # the state of the generator is restored at the end, as in the methods of stats
+    if (exists(".Random.seed", envir = globalenv(), inherits = FALSE)) {
+      old_seed <- get(".Random.seed", envir = globalenv(), inherits = FALSE)
+      on.exit(assign(".Random.seed", old_seed, envir = globalenv()), add = TRUE)
+    } else {
+      on.exit(rm(".Random.seed", envir = globalenv()), add = TRUE)
+    }
     set.seed(seed)
   }
+  if (!is.null(output_file) && any(nchar(object$states) != 1L))
+    stop("'output_file': the FASTA format needs states of one character", call. = FALSE)
 
   if (is.null(sequence_size)) sequence_size <- object$length + 1L
   if (!(.is_count(sequence_size) && sequence_size >= 1)) stop("'sequence_size' must be a positive integer")
@@ -937,9 +945,9 @@ simulate.dmm <- function(object, nsim = 1, seed = NULL, output_file = NULL, sequ
 
 
 # least squares system of a context; singular when the context is too rare
-.solve_lse <- function(M, R, mer, order, degree) {
+.solve_lse <- function(M, R, context, degree) {
   tryCatch(as.vector(solve(M, R)), error = function(e)
-    stop("The least squares system is singular for the context '", substr(mer, 1, order),
+    stop("The least squares system is singular for the context '", context,
          "': it does not occur at enough positions of the sequences for a model of degree ",
          degree, ". Use a smaller order or degree, or longer sequences.", call. = FALSE))
 }

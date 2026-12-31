@@ -30,7 +30,6 @@ The main functions are \link[drimmR]{fit_dmm} (estimation), \link[drimmR]{dmm}
 Useful links:
 \itemize{
   \item \url{https://github.com/nicolasv-dev/drimmR}
-  \item \url{https://lmrs.pages.math.cnrs.fr/statistique/drimmR/}
   \item Report bugs at \url{https://github.com/nicolasv-dev/drimmR/issues}
 }
 

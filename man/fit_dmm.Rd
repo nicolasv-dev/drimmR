@@ -69,8 +69,9 @@ accepted. The former argument \code{ncpu} is ignored, with a warning.}
 An object of class \code{dmm}, a list with the elements \code{states}, \code{order},
   \code{degree}, \code{length} (the length \eqn{n} of the model, the largest \eqn{n_h}),
   \code{matrices} (the points of support \code{Pi0}, \code{Pi1}, ...), \code{init} (the
-  initial law), \code{positions} (\code{"absolute"}, \code{"relative"} or \code{"given"}) and
-  \code{model_lengths} (the lengths \eqn{n_h} of the chains of the sequences).
+  initial law), \code{positions} (\code{"absolute"}, \code{"relative"} or \code{"given"}),
+  \code{model_lengths} (the lengths \eqn{n_h} of the chains of the sequences) and \code{nobs}
+  (the number of states of the sequences).
 }
 \description{
 Estimates a drifting Markov model (DMM) of order \eqn{k} and degree \eqn{d} from

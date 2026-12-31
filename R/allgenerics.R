@@ -62,6 +62,7 @@ bic <- function(x, sequences, ncpu=2) {
 #'
 #' @param x An object of class \code{dmm}.
 #' @param pos Position \eqn{t}: an integer between 0 and the length \eqn{n} of the model.
+#' @param ... Not used by the method for the class \code{dmm}: an unknown argument is an error.
 #' @author Victor Mataigne, Alexandre Seiller
 #' @return A matrix with \eqn{s^k} rows (the words of length \eqn{k}) and \eqn{s} columns (the
 #'   states).
@@ -75,7 +76,7 @@ bic <- function(x, sequences, ncpu=2) {
 #' data(lambda, package = "drimmR")
 #' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init_estim = "freq")
 #' transition_matrix(x, pos = 10)
-transition_matrix <- function(x, pos) {
+transition_matrix <- function(x, pos, ...) {
   UseMethod("transition_matrix", x)
 }
 

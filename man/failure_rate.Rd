@@ -2,10 +2,14 @@
 % Please edit documentation in R/metrics.R, R/zzz-aliases.R
 \name{failure_rate}
 \alias{failure_rate}
+\alias{failure_rate.dmm}
 \alias{failureRate}
+\alias{failureRate.dmm}
 \title{Failure Rates of a Drifting Markov Model}
 \usage{
-failure_rate(
+failure_rate(x, ...)
+
+\method{failure_rate}{dmm}(
   x,
   k1 = 0L,
   k2,
@@ -16,7 +20,9 @@ failure_rate(
   ...
 )
 
-failureRate(
+failureRate(x, ...)
+
+\method{failureRate}{dmm}(
   x,
   k1 = 0L,
   k2,
@@ -29,6 +35,8 @@ failureRate(
 }
 \arguments{
 \item{x}{An object of class \code{dmm} of order at least 1.}
+
+\item{...}{Arguments of the method, given above, and former name \code{failure.rate} of the argument \code{type}, still accepted.}
 
 \item{k1}{Start of the frame of times (default 0).}
 
@@ -45,8 +53,6 @@ RG-failure rate.}
 
 \item{plot}{If \code{TRUE}, the graph of the failure rate against time is also returned
 (default \code{FALSE}).}
-
-\item{...}{Former name \code{failure.rate} of the argument \code{type}, still accepted.}
 }
 \value{
 A list with the elements \code{values}, a matrix with the columns \code{positions} (the times from
@@ -69,8 +75,15 @@ The BMP-failure rate, named after Barlow, Marshall and Proschan, is
   time \eqn{t = 0} corresponds to the word \eqn{X_0 \ldots X_{k-1}}, and time \eqn{t} to the
   state \eqn{X_{t+k-1}}. The failure rates are not defined for models of order 0.
 
-\code{failureRate()} is the former name of \code{failure_rate()}, kept as an alias
-  for compatibility with the versions of \pkg{drimmR} before 1.2.1.
+\code{failureRate()} is the former name of \code{failure_rate()}, kept for
+  compatibility with the versions of \pkg{drimmR} before 1.2.1. It is also the name of the
+  generic function of \pkg{smmR}: it is a generic function here too, so that both packages can
+  be attached in any order.
+}
+\note{
+The package \pkg{smmR} has a generic function \code{failureRate} for semi-Markov models. The
+  method for the class \code{dmm} is declared to both generic functions: both packages can be
+  attached, in any order (with \pkg{smmR} 1.2.0 or later).
 }
 \examples{
 data(lambda, package = "drimmR")

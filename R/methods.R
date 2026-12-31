@@ -190,3 +190,46 @@ plot.dmm <- function(x, what = c("transition", "stationary"), contexts = NULL,
   legend("top", legend = labels, col = cols, lty = 1, horiz = TRUE, bty = "n",
          title = title, title.adj = 0, xpd = NA, inset = 0.005)
 }
+
+
+#' Coefficients and Number of Observations of a Drifting Markov Model
+#'
+#' @description \code{coef()} gives the points of support \eqn{\Pi_{i/d}}, \eqn{i = 0, \ldots, d},
+#'   of the model in a named vector, and \code{nobs()} the number of states of the sequences used
+#'   to fit the model (the number \eqn{N} of the BIC, see \link[drimmR]{logLik.dmm}).
+#'
+#' @param object An object of class \code{dmm}.
+#' @param ... Not used.
+#' @return \code{coef}: a named numeric vector of length \eqn{(d + 1) s^{k+1}}{(d + 1) s^(k+1)}; the name
+#'   \code{"Pi0(a,c)"} is the entry of \eqn{\Pi_0} in the row of the word \code{a} and the column of the
+#'   state \code{c}. Each row of a matrix sums to 1: the number of free parameters is given by
+#'   \code{print()} and by the attribute \code{df} of \code{logLik()}.
+#'   \code{nobs}: an integer; it is an error for a model specified by \link[drimmR]{dmm}, which has no
+#'   observations.
+#' @importFrom stats coef nobs
+#' @name coef.dmm
+#' @export
+#' @seealso \link[drimmR]{fit_dmm}, \link[drimmR]{transition_matrix}, \link[drimmR]{logLik.dmm}
+#' @examples
+#' data(lambda, package = "drimmR")
+#' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init_estim = "freq")
+#' head(coef(x))
+#' nobs(x)
+coef.dmm <- function(object, ...) {
+  words <- if (object$order == 0L) "" else rownames(object$matrices$Pi0)
+  res <- lapply(names(object$matrices), function(nm) {
+    m <- matrix(object$matrices[[nm]], ncol = length(object$states))
+    rows <- if (object$order == 0L) "" else paste0(words, ",")
+    stats::setNames(c(t(m)), paste0(nm, "(", rep(rows, each = length(object$states)),
+                                    object$states, ")"))
+  })
+  unlist(res)
+}
+
+#' @rdname coef.dmm
+#' @export
+nobs.dmm <- function(object, ...) {
+  if (is.null(object$nobs))
+    stop("the model has no observations: it was specified by dmm(), not fitted by fit_dmm()", call. = FALSE)
+  object$nobs
+}

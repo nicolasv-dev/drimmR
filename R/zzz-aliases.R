@@ -34,7 +34,16 @@ getDistribution <- state_distribution
 lengthWord_probabilities <- length_word_probabilities
 
 #' @rdname failure_rate
-#' @details \code{failureRate()} is the former name of \code{failure_rate()}, kept as an alias
-#'   for compatibility with the versions of \pkg{drimmR} before 1.2.1.
+#' @details \code{failureRate()} is the former name of \code{failure_rate()}, kept for
+#'   compatibility with the versions of \pkg{drimmR} before 1.2.1. It is also the name of the
+#'   generic function of \pkg{smmR}: it is a generic function here too, so that both packages can
+#'   be attached in any order.
 #' @export
-failureRate <- failure_rate
+failureRate <- function(x, ...) {
+  UseMethod("failureRate", x)
+}
+
+#' @rdname failure_rate
+#' @export
+#' @rawNamespace S3method(smmR::failureRate, dmm)
+failureRate.dmm <- failure_rate.dmm

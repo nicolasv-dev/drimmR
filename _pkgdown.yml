@@ -20,6 +20,7 @@ reference:
   - print.dmm
   - summary.dmm
   - plot.dmm
+  - coef.dmm
 - title: Goodness of fit
   desc: Log-likelihood, AIC and BIC of sequences (methods of the generic functions of stats).
   contents:

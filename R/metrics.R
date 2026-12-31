@@ -160,13 +160,17 @@ distributions <- function(x, start = 1, end = NULL, step = 1, output_file=NULL, 
 #' @param plot If \code{TRUE}, the graph of the availability against time is also returned
 #'   (default \code{FALSE}).
 #'
-#' @param ... Not used (the former argument \code{ncpu} is ignored, with a warning).
+#' @param ... Arguments of the method, given above (the former argument \code{ncpu} is ignored, with
+#'   a warning).
 #' @author Alexandre Seiller
 #'
 #' @return A list with the elements \code{values}, a matrix with the columns \code{positions} (the times from
 #'   \code{k1} to \code{k2}) and \code{availability}, and \code{plot}, the \pkg{ggplot2} graph if
 #'   \code{plot = TRUE} (otherwise \code{NULL}).
 #'
+#' @note The package \pkg{smmR} has a generic function with the same name for semi-Markov models. The
+#'   method for the class \code{dmm} is declared to both generic functions: both packages can be
+#'   attached, in any order (with \pkg{smmR} 1.1.0 or later).
 #' @import ggplot2
 #' @importFrom Rdpack reprompt
 #' @references
@@ -180,7 +184,14 @@ distributions <- function(x, start = 1, end = NULL, step = 1, output_file=NULL, 
 #' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init_estim = "freq")
 #' upstates <- c("c", "t")
 #' availability(x, k1 = 0, k2 = 200, upstates = upstates, plot = TRUE)
-availability <- function(x, k1=0L,k2, upstates, output_file=NULL, plot=FALSE, ...) {
+availability <- function(x, ...) {
+  UseMethod("availability", x)
+}
+
+#' @rdname availability
+#' @export
+#' @rawNamespace S3method(smmR::availability, dmm)
+availability.dmm <- function(x, k1=0L,k2, upstates, output_file=NULL, plot=FALSE, ...) {
 
   .former_args(list(), ...)
 
@@ -225,13 +236,17 @@ availability <- function(x, k1=0L,k2, upstates, output_file=NULL, plot=FALSE, ..
 #' @param plot If \code{TRUE}, the graph of the reliability against time is also returned
 #'   (default \code{FALSE}).
 #'
-#' @param ... Not used (the former argument \code{ncpu} is ignored, with a warning).
+#' @param ... Arguments of the method, given above (the former argument \code{ncpu} is ignored, with
+#'   a warning).
 #' @author Alexandre Seiller
 #'
 #' @return A list with the elements \code{values}, a matrix with the columns \code{positions} (the times from
 #'   \code{k1} to \code{k2}) and \code{reliability}, and \code{plot}, the \pkg{ggplot2} graph if
 #'   \code{plot = TRUE} (otherwise \code{NULL}).
 #'
+#' @note The package \pkg{smmR} has a generic function with the same name for semi-Markov models. The
+#'   method for the class \code{dmm} is declared to both generic functions: both packages can be
+#'   attached, in any order (with \pkg{smmR} 1.1.0 or later).
 #' @import ggplot2
 #' @importFrom Rdpack reprompt
 #' @references
@@ -245,7 +260,14 @@ availability <- function(x, k1=0L,k2, upstates, output_file=NULL, plot=FALSE, ..
 #' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init_estim = "freq")
 #' upstates <- c("c", "t")
 #' reliability(x, k1 = 0, k2 = 200, upstates = upstates, plot = TRUE)
-reliability <- function(x, k1=0L,k2, upstates, output_file=NULL, plot=FALSE, ...) {
+reliability <- function(x, ...) {
+  UseMethod("reliability", x)
+}
+
+#' @rdname reliability
+#' @export
+#' @rawNamespace S3method(smmR::reliability, dmm)
+reliability.dmm <- function(x, k1=0L,k2, upstates, output_file=NULL, plot=FALSE, ...) {
 
   .former_args(list(), ...)
 
@@ -290,13 +312,17 @@ reliability <- function(x, k1=0L,k2, upstates, output_file=NULL, plot=FALSE, ...
 #' @param plot If \code{TRUE}, the graph of the maintainability against time is also returned
 #'   (default \code{FALSE}).
 #'
-#' @param ... Not used (the former argument \code{ncpu} is ignored, with a warning).
+#' @param ... Arguments of the method, given above (the former argument \code{ncpu} is ignored, with
+#'   a warning).
 #' @author Alexandre Seiller
 #'
 #' @return A list with the elements \code{values}, a matrix with the columns \code{positions} (the times from
 #'   \code{k1} to \code{k2}) and \code{maintainability}, and \code{plot}, the \pkg{ggplot2} graph if
 #'   \code{plot = TRUE} (otherwise \code{NULL}).
 #'
+#' @note The package \pkg{smmR} has a generic function with the same name for semi-Markov models. The
+#'   method for the class \code{dmm} is declared to both generic functions: both packages can be
+#'   attached, in any order (with \pkg{smmR} 1.1.0 or later).
 #' @import ggplot2
 #' @importFrom Rdpack reprompt
 #' @references
@@ -310,7 +336,14 @@ reliability <- function(x, k1=0L,k2, upstates, output_file=NULL, plot=FALSE, ...
 #' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init_estim = "freq")
 #' upstates <- c("c", "t")
 #' maintainability(x, k1 = 0, k2 = 200, upstates = upstates, plot = TRUE)
-maintainability <- function(x, k1=0L,k2, upstates, output_file=NULL, plot=FALSE, ...) {
+maintainability <- function(x, ...) {
+  UseMethod("maintainability", x)
+}
+
+#' @rdname maintainability
+#' @export
+#' @rawNamespace S3method(smmR::maintainability, dmm)
+maintainability.dmm <- function(x, k1=0L,k2, upstates, output_file=NULL, plot=FALSE, ...) {
 
   .former_args(list(), ...)
 
@@ -360,11 +393,14 @@ maintainability <- function(x, k1=0L,k2, upstates, output_file=NULL, plot=FALSE,
 #' @param plot If \code{TRUE}, the graph of the failure rate against time is also returned
 #'   (default \code{FALSE}).
 #'
-#' @param ... Former name \code{failure.rate} of the argument \code{type}, still accepted.
+#' @param ... Arguments of the method, given above, and former name \code{failure.rate} of the argument \code{type}, still accepted.
 #' @author Alexandre Seiller
 #' @return A list with the elements \code{values}, a matrix with the columns \code{positions} (the times from
 #'   \code{k1} to \code{k2}) and \code{BMP} or \code{RG}, and \code{plot}, the \pkg{ggplot2} graph if
 #'   \code{plot = TRUE} (otherwise \code{NULL}).
+#' @note The package \pkg{smmR} has a generic function \code{failureRate} for semi-Markov models. The
+#'   method for the class \code{dmm} is declared to both generic functions: both packages can be
+#'   attached, in any order (with \pkg{smmR} 1.1.0 or later).
 #' @import ggplot2
 #' @importFrom Rdpack reprompt
 #' @references
@@ -379,7 +415,13 @@ maintainability <- function(x, k1=0L,k2, upstates, output_file=NULL, plot=FALSE,
 #' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init_estim = "freq")
 #' upstates <- c("c", "t")
 #' failure_rate(x, k1 = 0, k2 = 200, upstates = upstates, type = "BMP", plot = TRUE)
-failure_rate <- function(x, k1=0L,k2, upstates, type=c("BMP","RG"), output_file=NULL, plot=FALSE, ...) {
+failure_rate <- function(x, ...) {
+  UseMethod("failure_rate", x)
+}
+
+#' @rdname failure_rate
+#' @export
+failure_rate.dmm <- function(x, k1=0L,k2, upstates, type=c("BMP","RG"), output_file=NULL, plot=FALSE, ...) {
 
   .former_args(list(failure.rate = "type"), ...)
 

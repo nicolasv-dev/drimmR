@@ -6,16 +6,18 @@
 \alias{getTransitionMatrix}
 \title{Transition Matrix of a Drifting Markov Model at a Position}
 \usage{
-transition_matrix(x, pos)
+transition_matrix(x, pos, ...)
 
-\method{transition_matrix}{dmm}(x, pos)
+\method{transition_matrix}{dmm}(x, pos, ...)
 
-getTransitionMatrix(x, pos)
+getTransitionMatrix(x, pos, ...)
 }
 \arguments{
 \item{x}{An object of class \code{dmm}.}
 
 \item{pos}{Position \eqn{t}: an integer between 0 and the length \eqn{n} of the model.}
+
+\item{...}{Not used by the method for the class \code{dmm}: an unknown argument is an error.}
 }
 \value{
 A matrix with \eqn{s^k} rows (the words of length \eqn{k}) and \eqn{s} columns (the

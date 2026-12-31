@@ -6,7 +6,6 @@ test_that("the former names are aliases of the new ones", {
   expect_identical(getStationaryLaw, stationary_law)
   expect_identical(getDistribution, state_distribution)
   expect_identical(lengthWord_probabilities, length_word_probabilities)
-  expect_identical(failureRate, failure_rate)
 })
 
 test_that("the former names give the same results, without warning", {

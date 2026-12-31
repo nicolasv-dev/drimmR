@@ -2,9 +2,12 @@
 % Please edit documentation in R/metrics.R
 \name{maintainability}
 \alias{maintainability}
+\alias{maintainability.dmm}
 \title{Maintainability of a Drifting Markov Model}
 \usage{
-maintainability(
+maintainability(x, ...)
+
+\method{maintainability}{dmm}(
   x,
   k1 = 0L,
   k2,
@@ -16,6 +19,9 @@ maintainability(
 }
 \arguments{
 \item{x}{An object of class \code{dmm} of order at least 1.}
+
+\item{...}{Arguments of the method, given above (the former argument \code{ncpu} is ignored, with
+a warning).}
 
 \item{k1}{Start of the frame of times (default 0).}
 
@@ -29,8 +35,6 @@ states that does not contain all of them.}
 
 \item{plot}{If \code{TRUE}, the graph of the maintainability against time is also returned
 (default \code{FALSE}).}
-
-\item{...}{Not used (the former argument \code{ncpu} is ignored, with a warning).}
 }
 \value{
 A list with the elements \code{values}, a matrix with the columns \code{positions} (the times from
@@ -50,6 +54,11 @@ Let \eqn{E} be the state space, split into the working states \eqn{U} (the
   model of order \eqn{k}, time \eqn{t = 0} corresponds to the word \eqn{X_0 \ldots X_{k-1}}, and
   time \eqn{t} to the state \eqn{X_{t+k-1}}: the measures are computed for
   \eqn{t = 0, \ldots, n - k + 1}. They are not defined for models of order 0.
+}
+\note{
+The package \pkg{smmR} has a generic function with the same name for semi-Markov models. The
+  method for the class \code{dmm} is declared to both generic functions: both packages can be
+  attached, in any order (with \pkg{smmR} 1.2.0 or later).
 }
 \examples{
 data(lambda, package = "drimmR")

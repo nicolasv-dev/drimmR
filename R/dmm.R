@@ -106,8 +106,9 @@
 #' @return An object of class \code{dmm}, a list with the elements \code{states}, \code{order},
 #'   \code{degree}, \code{length} (the length \eqn{n} of the model, the largest \eqn{n_h}),
 #'   \code{matrices} (the points of support \code{Pi0}, \code{Pi1}, ...), \code{init} (the
-#'   initial law), \code{positions} (\code{"absolute"}, \code{"relative"} or \code{"given"}) and
-#'   \code{model_lengths} (the lengths \eqn{n_h} of the chains of the sequences).
+#'   initial law), \code{positions} (\code{"absolute"}, \code{"relative"} or \code{"given"}),
+#'   \code{model_lengths} (the lengths \eqn{n_h} of the chains of the sequences) and \code{nobs}
+#'   (the number of states of the sequences).
 #' @export
 #' @import seqinr
 #' @importFrom Rdpack reprompt
@@ -362,7 +363,7 @@ fit_dmm <- function(sequences, order, degree, states,  init_estim = c("stationar
   res <- list(states = states, order = as.integer(order),
               degree = as.integer(degree), Polynomials = pCoef, length = as.integer(model.length),
               matrices = matrices, init = init, positions = positions,
-              model_lengths = as.integer(model_lengths))
+              model_lengths = as.integer(model_lengths), nobs = sum(lengths(sequences)))
   class(res) <- c("dmm")
 
   return(res)
@@ -563,8 +564,9 @@ dmm <- function(states, init, matrices, order, degree = length(matrices) - 1, le
 
 #' @rdname transition_matrix
 #' @export
-transition_matrix.dmm <- function(x, pos) {
+transition_matrix.dmm <- function(x, pos, ...) {
 
+  .former_args(list(), ...)
   .check_dmm(x)
   if (missing(pos)) stop("'pos' must be given", call. = FALSE)
   .check_pos(pos, x)

@@ -9,7 +9,10 @@ drimmR 1.2.1 follows 1.2.0 (2026-12-01). Changes (see NEWS.md):
   different lengths;
 * arguments checked in all the functions, with clear error messages;
 * bug fix in `word_probability()` with several words;
-* help pages proofread.
+* help pages proofread;
+* the reliability functions are generic functions, whose methods are also declared to
+  the generic functions of smmR with the same names (delayed S3 registration), hence
+  smmR in Suggests: both packages can be attached together.
 
 This version is described in an article to be submitted to The R Journal, which asks
 for the version described to be on CRAN.

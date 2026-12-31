@@ -3,7 +3,7 @@ dna <- c("a", "c", "g", "t")
 
 test_that("the estimators of the initial law follow their definitions", {
   seqs <- list(lambda[1:1500], lambda[1501:3000])
-  fit <- function(m) suppressWarnings(fit_dmm(seqs, 2, 1, dna, init.estim = m))
+  fit <- function(m) suppressWarnings(fit_dmm(seqs, 2, 1, dna, init_estim = m))
   words <- as.vector(t(outer(dna, dna, paste0)))   # aa, ac, ..., tt
 
   # mle: frequencies of the first words of length 2 of the sequences
@@ -16,7 +16,7 @@ test_that("the estimators of the initial law follow their definitions", {
   expect_equal(unname(fit("unif")$init), rep(1 / 16, 16))
   # stationary: stationary law of the words of length 2 at position 1
   xs <- fit("stationary")
-  expect_equal(unname(xs$init), unname(stationary_law(xs, pos = 1, internal = TRUE)))
+  expect_equal(unname(xs$init), unname(stationary_law(xs, pos = 1, words = TRUE)))
   expect_equal(names(xs$init), words)
 })
 
@@ -33,9 +33,9 @@ test_that("models of order 0", {
   expect_equal(sum(exact), 1)
 
   laws <- t(vapply(0:6, P, numeric(2)))
-  expect_equal(unname(state_distribution(z, all.pos = TRUE)), unname(laws))
-  expect_equal(unname(stationary_law(z, all.pos = TRUE)), unname(laws))
-  expect_equal(unname(distributions(z, 0, 6)[[1]][, ab]), unname(laws))
+  expect_equal(unname(state_distribution(z, all_pos = TRUE)), unname(laws))
+  expect_equal(unname(stationary_law(z, all_pos = TRUE)), unname(laws))
+  expect_equal(unname(distributions(z, 0, 6)$values[, ab]), unname(laws))
   expect_equal(unname(word_probability("ab", 2, z)), P(2)[["a"]] * P(3)[["b"]])
   expect_length(simulate(z, seed = 1), 7)
   expect_error(reliability(z, 0, 3, "a"), "not relevant")
@@ -51,9 +51,20 @@ test_that("models of order 0", {
 test_that("state_distribution of order 2 at one position", {
   x <- model_ab2(length = 8)
   d <- state_distribution(x, pos = 5)
-  expect_equal(colnames(d), c("aa", "ab", "ba", "bb"))
-  expect_equal(as.vector(d), as.vector(x$init %*% state_distribution(x, pos = 5, internal = TRUE)))
-  expect_equal(sum(d), 1)
+  expect_equal(colnames(d), ab)
+  expect_equal(d, state_distribution(x, all_pos = TRUE)["pos 5", , drop = FALSE])
+  # law of the words: product of the transition matrices on the words of length 2
+  w <- state_distribution(x, pos = 5, words = TRUE)
+  expect_equal(colnames(w), c("aa", "ab", "ba", "bb"))
+  P <- Reduce(`%*%`, lapply(2:5, drimmR:::.word_transition_matrix, x = x))
+  expect_equal(as.vector(w), as.vector(x$init %*% P))
+  expect_equal(unname(d[1, ]), unname(c(w[1, 1] + w[1, 3], w[1, 2] + w[1, 4])))
+  # and by enumeration of all the sequences
+  ap <- all_paths(x, 5)
+  expect_equal(unname(d[1, "a"]), sum(ap$prob[ap$paths[, 6] == "a"]))
+  expect_equal(state_distribution(x, all_pos = TRUE, words = TRUE)["pos 5", ], w[1, ])
+  st <- stationary_law(x, all_pos = TRUE, words = TRUE)
+  expect_equal(st["pos 4", ], stationary_law(x, 4, words = TRUE))
 })
 
 test_that("output files and plots", {
@@ -70,8 +81,8 @@ test_that("output files and plots", {
     expect_equal(nrow(utils::read.table(tf, header = TRUE)), 5)
     check_plot(res[[2]])
   }
-  expect_equal(failure_rate(x, 0, 4, "a", failure.rate = NULL)[[1]],
-               failure_rate(x, 0, 4, "a", failure.rate = "BMP")[[1]])
+  expect_equal(failure_rate(x, 0, 4, "a", failure.rate = NULL)$values,
+               failure_rate(x, 0, 4, "a", type = "BMP")$values)
   for (f in list(distributions, stationary_distributions)) {
     tf <- tempfile()
     res <- f(x, start = 1, end = 5, output_file = tf, plot = TRUE)

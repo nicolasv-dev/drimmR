@@ -15,6 +15,38 @@
     stop("'", name, "' must be TRUE or FALSE", call. = FALSE)
 }
 
+# Former names of arguments, received in '...': their values are assigned to the new
+# arguments in the calling function. 'map' gives the new name of each former one;
+# 'ncpu' (all the computations are sequential) is ignored. Anything else is an error.
+.former_args <- function(map, ...) {
+  dots <- list(...)
+  if (length(dots) == 0L) return(invisible())
+  env <- parent.frame()
+  nms <- names(dots)
+  if (is.null(nms)) nms <- rep("", length(dots))
+  bad <- !(nms %in% c("ncpu", names(map)))
+  if (any(bad))
+    stop("unused argument", if (sum(bad) > 1L) "s", ": ",
+         paste(ifelse(nzchar(nms[bad]), nms[bad], "(without name)"), collapse = ", "), call. = FALSE)
+  if ("ncpu" %in% nms)
+    warning("'ncpu' is deprecated and ignored: the computations are sequential", call. = FALSE)
+  for (old in setdiff(nms, "ncpu")) {
+    new <- map[[old]]
+    if (!eval(call("missing", as.name(new)), env))
+      stop("give '", new, "' only ('", old, "' is its former name)", call. = FALSE)
+    assign(new, dots[[old]], envir = env)
+  }
+  invisible()
+}
+
+# choice among character values; the default vector of all the choices gives the first
+.check_choice <- function(value, choices, name) {
+  if (is.null(value) || identical(value, choices)) return(choices[1])
+  if (!(is.character(value) && length(value) == 1L && value %in% choices))
+    stop("'", name, "' must be one of ", paste0("\"", choices, "\"", collapse = ", "), call. = FALSE)
+  value
+}
+
 # number of significant digits for printing
 .check_digits <- function(digits) {
   if (!(.is_count(digits) && digits >= 1))
@@ -282,7 +314,7 @@
 
 
 
-## .productProb: used to compute the initial distribution when init.estim == "prod"
+## .productProb: used to compute the initial distribution when init_estim == "prod"
 
 .productProb <- function(length = 2, prob) {
   if (length == 1) {
@@ -389,21 +421,29 @@
 # Exact laws of the words of length k (contexts) (X_{T-k+1}, ..., X_T) at the
 # positions T (k - 1 <= T <= n): the law x$init of X_0 ... X_{k-1} is propagated
 # with the transition matrices Pi_{t/n}, t = k .. max(T). Rows: positions T,
-# columns: words of length k (in the order of the rows of the matrices).
-.context_laws <- function(x, Tpos) {
+# columns: words of length k (in the order of the rows of the matrices), or, with
+# words = FALSE, states (marginal of the last state of the word).
+.context_laws <- function(x, Tpos, words = TRUE) {
   s <- length(x$states)
   k <- x$order
   nbl <- s^k
   Tpos <- sort(unique(Tpos))
-  res <- matrix(NA_real_, length(Tpos), nbl)
+  store <- if (words || k == 1L) identity else function(v) .last_state_law(v, s)
+  res <- matrix(NA_real_, length(Tpos), if (words) nbl else s)
   v <- as.vector(x$init)
-  if (Tpos[1] == k - 1L) res[1, ] <- v
+  j <- 0L   # last position of Tpos stored
+  if (Tpos[1] == k - 1L) {
+    res[1, ] <- store(v)
+    j <- 1L
+  }
   if (max(Tpos) >= k) {
     shift <- .shift_index(s, k)
     .for_positions(x, k:max(Tpos), function(P, p) {
-      v <<- .word_step(v, matrix(P, nbl), shift)
-      j <- match(p, Tpos)
-      if (!is.na(j)) res[j, ] <<- v
+      v <<- if (k == 1L) as.vector(v %*% P) else .word_step(v, matrix(P, nbl), shift)
+      if (p == Tpos[j + 1L]) {
+        j <<- j + 1L
+        res[j, ] <<- store(v)
+      }
     })
   }
   list(T = Tpos, law = res)
@@ -411,7 +451,7 @@
 
 # Exact probabilities of the words words[i] at the positions positions[i]:
 # P(X_p ... X_{p+m-1} = w), the law of the context being propagated from the
-# initial law x$init (drimmR 1.2.0.9000; 1.2.0 used the stationary law of
+# initial law x$init (since drimmR 1.2.1; 1.2.0 used the stationary law of
 # Pi_{p/n} for the k first states of the word, an approximation)
 .word_probs_pairs <- function(x, words, positions) {
   k <- x$order

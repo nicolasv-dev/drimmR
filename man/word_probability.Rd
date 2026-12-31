@@ -4,7 +4,7 @@
 \alias{word_probability}
 \title{Probability of a Word at a Position}
 \usage{
-word_probability(word, pos, x, output_file = NULL, internal = FALSE, ncpu = 2)
+word_probability(word, pos, x, output_file = NULL, ...)
 }
 \arguments{
 \item{word}{A word, as a character string of states (for example \code{"acg"}), or a character
@@ -17,9 +17,7 @@ the model.}
 
 \item{output_file}{Optional name of a file where the probabilities are written.}
 
-\item{internal}{For internal use only: with \code{TRUE}, the result is not named.}
-
-\item{ncpu}{Kept for compatibility; the computation is sequential.}
+\item{...}{Not used (the former argument \code{ncpu} is ignored, with a warning).}
 }
 \value{
 A named numeric vector: the probability of each word at the position \code{pos}.
@@ -40,7 +38,7 @@ The probability of the word \eqn{w_1 \ldots w_m} starting at position \eqn{p},
 }
 \examples{
 data(lambda, package = "drimmR")
-x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init_estim = "freq")
 word_probability("aggctga", 4, x)
 }
 \references{

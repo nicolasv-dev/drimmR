@@ -4,15 +4,7 @@
 \alias{availability}
 \title{Availability of a Drifting Markov Model}
 \usage{
-availability(
-  x,
-  k1 = 0L,
-  k2,
-  upstates,
-  output_file = NULL,
-  plot = FALSE,
-  ncpu = 2
-)
+availability(x, k1 = 0L, k2, upstates, output_file = NULL, plot = FALSE, ...)
 }
 \arguments{
 \item{x}{An object of class \code{dmm} of order at least 1.}
@@ -30,11 +22,11 @@ states that does not contain all of them.}
 \item{plot}{If \code{TRUE}, the graph of the availability against time is also returned
 (default \code{FALSE}).}
 
-\item{ncpu}{Kept for compatibility; the computation is sequential.}
+\item{...}{Not used (the former argument \code{ncpu} is ignored, with a warning).}
 }
 \value{
-A list of two elements: a matrix with the columns \code{positions} (the times from
-  \code{k1} to \code{k2}) and \code{availability}, and the \pkg{ggplot2} graph if
+A list with the elements \code{values}, a matrix with the columns \code{positions} (the times from
+  \code{k1} to \code{k2}) and \code{availability}, and \code{plot}, the \pkg{ggplot2} graph if
   \code{plot = TRUE} (otherwise \code{NULL}).
 }
 \description{
@@ -51,7 +43,7 @@ Let \eqn{E} be the state space, split into the working states \eqn{U} (the
 }
 \examples{
 data(lambda, package = "drimmR")
-x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init_estim = "freq")
 upstates <- c("c", "t")
 availability(x, k1 = 0, k2 = 200, upstates = upstates, plot = TRUE)
 }

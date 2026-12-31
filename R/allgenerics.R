@@ -73,7 +73,7 @@ bic <- function(x, sequences, ncpu=2) {
 #' @seealso \link[drimmR]{fit_dmm}, \link[drimmR]{stationary_law}, \link[drimmR]{plot.dmm}
 #' @examples
 #' data(lambda, package = "drimmR")
-#' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+#' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init_estim = "freq")
 #' transition_matrix(x, pos = 10)
 transition_matrix <- function(x, pos) {
   UseMethod("transition_matrix", x)
@@ -95,16 +95,17 @@ transition_matrix <- function(x, pos) {
 #'
 #' @param x An object of class \code{dmm}.
 #' @param pos Position \eqn{t}: an integer between 0 and the length \eqn{n} of the model. Not used
-#'   if \code{all.pos = TRUE}.
-#' @param all.pos If \code{FALSE} (default), the stationary law at the position \code{pos}; if
+#'   if \code{all_pos = TRUE}.
+#' @param all_pos If \code{FALSE} (default), the stationary law at the position \code{pos}; if
 #'   \code{TRUE}, the stationary laws at all the positions from 0 to \eqn{n}.
-#' @param internal For internal use only (the meaning of \code{TRUE} may change without notice):
-#'   with \code{TRUE}, the stationary law of the words of length \eqn{k} instead of that of the
-#'   states.
-#' @param ncpu Kept for compatibility; the computation is sequential.
+#' @param words If \code{TRUE}, the stationary law of the words of length \eqn{k} instead of that
+#'   of the states (default \code{FALSE}). Without effect for the orders 0 and 1.
+#' @param ... Arguments of the method. The former names \code{all.pos} and \code{internal} of
+#'   \code{all_pos} and \code{words} are still accepted, and the former argument \code{ncpu} is
+#'   ignored, with a warning.
 #' @author Alexandre Seiller
-#' @return With \code{all.pos = FALSE}, a named vector giving the stationary law of the states at
-#'   the position \code{pos}; with \code{all.pos = TRUE}, a matrix giving it at each position from 0
+#' @return With \code{all_pos = FALSE}, a named vector giving the stationary law of the states (or
+#'   words) at the position \code{pos}; with \code{all_pos = TRUE}, a matrix giving it at each position from 0
 #'   to \eqn{n} (one row for each position). For order 0, the law of the state at each position.
 #' @export
 #' @importFrom Rdpack reprompt
@@ -115,9 +116,9 @@ transition_matrix <- function(x, pos) {
 #'   \link[drimmR]{transition_matrix}
 #' @examples
 #' data(lambda, package = "drimmR")
-#' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+#' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init_estim = "freq")
 #' stationary_law(x, pos = 10)
-stationary_law <- function(x, pos, all.pos=FALSE, internal=FALSE, ncpu=2) {
+stationary_law <- function(x, pos, ...) {
   UseMethod("stationary_law", x)
 }
 
@@ -134,22 +135,23 @@ stationary_law <- function(x, pos, all.pos=FALSE, internal=FALSE, ncpu=2) {
 #' @details For order \eqn{k}, the law of the word of length \eqn{k} ending at position
 #'   \eqn{l \ge k} is \eqn{\mu_l = \mu_0 \prod_{t=k}^{l} \Pi_{t/n}}, where \eqn{\mu_0} is the
 #'   initial law of the first \eqn{k} states and the \eqn{\Pi_{t/n}} are written on the words of
-#'   length \eqn{k}.
+#'   length \eqn{k}. The law of the state \eqn{X_l} is its marginal on the last state of the word.
+#'   Up to version 1.2.0, the law of the word was returned for \eqn{k > 1} when
+#'   \code{all_pos = FALSE}: use \code{words = TRUE}.
 #'
 #' @param x An object of class \code{dmm}.
 #' @param pos Position \eqn{l}: an integer between the order \eqn{k} and the length \eqn{n} of the
-#'   model. Not used if \code{all.pos = TRUE}.
-#' @param all.pos If \code{FALSE} (default), the law at the position \code{pos}; if \code{TRUE},
+#'   model. Not used if \code{all_pos = TRUE}.
+#' @param all_pos If \code{FALSE} (default), the law at the position \code{pos}; if \code{TRUE},
 #'   the law of the state at all the positions from \eqn{k} to \eqn{n}.
-#' @param internal For internal use only (the meaning of \code{TRUE} may change without notice):
-#'   with \code{TRUE}, only the product of the transition matrices from position \eqn{k} to
-#'   \code{pos}, without the initial law.
-#' @param ncpu Kept for compatibility; the computation is sequential.
+#' @param words If \code{TRUE}, the law of the word of length \eqn{k} ending at the position
+#'   instead of that of the state (default \code{FALSE}). Without effect for the orders 0 and 1.
+#' @param ... Arguments of the method. The former name \code{all.pos} of \code{all_pos} is still
+#'   accepted, and the former argument \code{ncpu} is ignored, with a warning.
 #' @author Alexandre Seiller
-#' @return With \code{all.pos = FALSE}, a one-row matrix giving the law of the state (order 1) or
-#'   of the word of length \eqn{k} ending at \code{pos} (order \eqn{k > 1}). With
-#'   \code{all.pos = TRUE}, a matrix giving the law of the state at each position from \eqn{k} to
-#'   \eqn{n} (one row for each position).
+#' @return A matrix giving the law of the state (or of the word), with one row for each position:
+#'   the position \code{pos}, or all the positions from \eqn{k} to \eqn{n} if
+#'   \code{all_pos = TRUE}, and one column for each state (or word).
 #' @export
 #' @importFrom Rdpack reprompt
 #' @references
@@ -159,9 +161,9 @@ stationary_law <- function(x, pos, all.pos=FALSE, internal=FALSE, ncpu=2) {
 #'   \link[drimmR]{transition_matrix}
 #' @examples
 #' data(lambda, package = "drimmR")
-#' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+#' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init_estim = "freq")
 #' state_distribution(x, pos = 10)
-state_distribution <- function(x, pos, all.pos=FALSE, internal=FALSE, ncpu=2) {
+state_distribution <- function(x, pos, ...) {
   UseMethod("state_distribution", x)
 }
 

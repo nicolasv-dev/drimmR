@@ -19,7 +19,7 @@ word_probabilities(word, pos, x, output_file = NULL, plot = FALSE)
 returned (default \code{FALSE}).}
 }
 \value{
-A list of two elements: a data frame with the columns \code{position} and
+A list with the elements \code{values}, a data frame with the columns \code{position} and
   \code{probability}, and the \pkg{ggplot2} graph if \code{plot = TRUE} (otherwise \code{NULL}).
 }
 \description{
@@ -38,7 +38,7 @@ The probability of the word \eqn{w_1 \ldots w_m} starting at position \eqn{p},
 }
 \examples{
 data(lambda, package = "drimmR")
-x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init_estim = "freq")
 word_probabilities("aggctga", c(100, 300), x, plot = TRUE)
 }
 \references{

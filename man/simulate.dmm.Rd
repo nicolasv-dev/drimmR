@@ -45,7 +45,7 @@ Simulates one or several sequences under a drifting Markov model (method of the
 The first \eqn{k} states are drawn from the initial law \code{object$init}; then each
   state \eqn{X_t} is drawn from the row of \eqn{\Pi_{t/n}} given by the \eqn{k} previous states.
 
-  The argument \code{model_size} is deprecated since \pkg{drimmR} 1.2.0.9000, because its name
+  The argument \code{model_size} is deprecated since \pkg{drimmR} 1.2.1, because its name
   suggested the length \eqn{n} of the model while it is the number of simulated states: use
   \code{sequence_size}, which has the same meaning. The former call
   \code{simulate(x, output_file, size)}, with positional arguments, still works but is
@@ -53,7 +53,7 @@ The first \eqn{k} states are drawn from the initial law \code{object$init}; then
 }
 \examples{
 data(lambda, package = "drimmR")
-x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init_estim = "freq")
 simulate(x, sequence_size = 100, seed = 1)
 simulate(x, nsim = 2, sequence_size = 50)
 }

@@ -34,7 +34,7 @@ Negative probabilities, which the least squares estimator may give for high orde
 }
 \examples{
 data(lambda, package = "drimmR")
-x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init_estim = "freq")
 transition_matrix(x, pos = 10)
 }
 \references{

@@ -21,7 +21,7 @@ word) are also returned (default \code{FALSE}).}
 }
 \value{
 A list of two elements: a data frame with the column \code{position} and one column of
-  probabilities for each word, and the list of \pkg{ggplot2} graphs if \code{plot = TRUE}
+  probabilities for each word, and \code{plot}, the list of \pkg{ggplot2} graphs if \code{plot = TRUE}
   (otherwise \code{NULL}).
 }
 \description{
@@ -40,7 +40,7 @@ The probability of the word \eqn{w_1 \ldots w_m} starting at position \eqn{p},
 }
 \examples{
 data(lambda, package = "drimmR")
-x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init_estim = "freq")
 words <- c("atcgattc", "taggct", "ggatcgg")
 words_probabilities(words, pos = c(100, 300), x, plot = TRUE)
 }

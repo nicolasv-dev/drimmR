@@ -1,21 +1,18 @@
 ## Release summary
 
-drimmR 1.2.0 comes soon after 1.1.0 (2026-11-27). We apologize for the short
-interval: the new standard S3 methods are required for the submission of an
-article describing the package to the Journal of Statistical Software, whose
-software requirements ask for print(), summary() and plot() methods for the
-classes of the package, and whose reviewers use the CRAN version.
+drimmR 1.2.1 follows 1.2.0 (2026-12-01). Changes (see NEWS.md):
 
-Changes (see NEWS.md):
+* logLik(), AIC() and BIC() methods for the class `dmm`;
+* consistent snake_case names of functions and arguments; the former names still
+  work (aliases);
+* exact probabilities of words, and new arguments of `fit_dmm()` for sequences of
+  different lengths;
+* arguments checked in all the functions, with clear error messages;
+* bug fix in `word_probability()` with several words;
+* help pages proofread.
 
-* new S3 methods `print()`, `summary()` and `plot()` for the class `dmm`;
-* `simulate()` simulates by default a complete sequence X_0, ..., X_n;
-* `dmm()`: unnamed rows and initial law follow the order of `states`;
-* `getStationaryLaw(all.pos = TRUE)` covers the positions 0 to n and works
-  for models of order 0;
-* the packages `dplyr` and `reshape2` are no longer used; R (>= 3.5.0) is
-  required; `inst/CITATION` added;
-* more unit tests (coverage from 74% to 88%).
+This version is described in an article to be submitted to The R Journal, which asks
+for the version described to be on CRAN.
 
 ## Test environments
 
@@ -25,9 +22,7 @@ Changes (see NEWS.md):
 
 ## R CMD check results
 
-0 errors | 0 warnings | 1 note
-
-* "Days since last update": see the release summary above.
+0 errors | 0 warnings | 0 notes
 
 ## Reverse dependencies
 

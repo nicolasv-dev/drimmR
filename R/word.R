@@ -18,8 +18,7 @@
 #'   the model.
 #' @param x An object of class \code{dmm}.
 #' @param output_file Optional name of a file where the probabilities are written.
-#' @param internal For internal use only: with \code{TRUE}, the result is not named.
-#' @param ncpu Kept for compatibility; the computation is sequential.
+#' @param ... Not used (the former argument \code{ncpu} is ignored, with a warning).
 #' @author Victor Mataigne, Alexandre Seiller
 #' @return A named numeric vector: the probability of each word at the position \code{pos}.
 #' @importFrom Rdpack reprompt
@@ -31,19 +30,20 @@
 #'   \link[drimmR]{length_word_probabilities}
 #' @examples
 #' data(lambda, package = "drimmR")
-#' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+#' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init_estim = "freq")
 #' word_probability("aggctga", 4, x)
-word_probability <-function(word, pos, x, output_file=NULL, internal=FALSE, ncpu=2){
+word_probability <-function(word, pos, x, output_file=NULL, ...){
+
+  .former_args(list(), ...)
 
   .check_dmm(x)
   .check_words(word, x)
   if (missing(pos)) stop("'pos' must be given", call. = FALSE)
   .check_pos(pos, x)
-  .check_flag(internal, "internal")
 
   word_proba <- .word_probs_pairs(x, word, rep(pos, length(word)))
 
-  if(isFALSE(internal)){names(word_proba) <- word}
+  names(word_proba) <- word
 
   if (!is.null(output_file))
     utils::write.table(data.frame(word_proba), file=output_file, sep=",", col.names= paste0(word, " position = ", pos))
@@ -74,7 +74,7 @@ word_probability <-function(word, pos, x, output_file=NULL, internal=FALSE, ncpu
 #' @param plot If \code{TRUE}, the graph of the probabilities against the position is also
 #'   returned (default \code{FALSE}).
 #' @author Victor Mataigne, Alexandre Seiller
-#' @return A list of two elements: a data frame with the columns \code{position} and
+#' @return A list with the elements \code{values}, a data frame with the columns \code{position} and
 #'   \code{probability}, and the \pkg{ggplot2} graph if \code{plot = TRUE} (otherwise \code{NULL}).
 #' @import ggplot2
 #' @importFrom Rdpack reprompt
@@ -85,7 +85,7 @@ word_probability <-function(word, pos, x, output_file=NULL, internal=FALSE, ncpu
 #' @seealso \link[drimmR]{word_probability}, \link[drimmR]{words_probabilities}
 #' @examples
 #' data(lambda, package = "drimmR")
-#' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+#' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init_estim = "freq")
 #' word_probabilities("aggctga", c(100, 300), x, plot = TRUE)
 word_probabilities <-function(word, pos, x,  output_file=NULL,plot=FALSE){
   proba <- c()
@@ -118,7 +118,7 @@ word_probabilities <-function(word, pos, x,  output_file=NULL,plot=FALSE){
     ggplot2::theme_bw()
   }
 
-  return(list(word_probabilities,if(isTRUE(plot)){fig}))
+  return(list(values = word_probabilities, plot = if (isTRUE(plot)) fig))
 
 }
 
@@ -145,7 +145,7 @@ word_probabilities <-function(word, pos, x,  output_file=NULL,plot=FALSE){
 #'   word) are also returned (default \code{FALSE}).
 #' @author Victor Mataigne, Alexandre Seiller
 #' @return A list of two elements: a data frame with the column \code{position} and one column of
-#'   probabilities for each word, and the list of \pkg{ggplot2} graphs if \code{plot = TRUE}
+#'   probabilities for each word, and \code{plot}, the list of \pkg{ggplot2} graphs if \code{plot = TRUE}
 #'   (otherwise \code{NULL}).
 #' @import ggplot2
 #' @importFrom Rdpack reprompt
@@ -156,7 +156,7 @@ word_probabilities <-function(word, pos, x,  output_file=NULL,plot=FALSE){
 #' @seealso \link[drimmR]{word_probability}, \link[drimmR]{word_probabilities}
 #' @examples
 #' data(lambda, package = "drimmR")
-#' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+#' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init_estim = "freq")
 #' words <- c("atcgattc", "taggct", "ggatcgg")
 #' words_probabilities(words, pos = c(100, 300), x, plot = TRUE)
 words_probabilities <- function(words, pos, x, output_file=NULL, plot=FALSE) {
@@ -194,7 +194,7 @@ words_probabilities <- function(words, pos, x, output_file=NULL, plot=FALSE) {
         ggplot2::theme_bw()
     }
   }
-  return(list(words_probabilities,if(isTRUE(plot)){fig}))
+  return(list(values = words_probabilities, plot = if (isTRUE(plot)) fig))
 
 }
 
@@ -228,8 +228,8 @@ words_probabilities <- function(words, pos, x, output_file=NULL, plot=FALSE) {
 #'   returned: one for all the words, then one for each last state of the words (default
 #'   \code{FALSE}).
 #' @author Victor Mataigne, Alexandre Seiller
-#' @return A list of two elements: a data frame with the columns \code{position}, \code{word} and
-#'   \code{probability}, and the list of \pkg{ggplot2} graphs if \code{plot = TRUE} (otherwise
+#' @return A list with the elements \code{values}, a data frame with the columns \code{position}, \code{word} and
+#'   \code{probability}, and \code{plot}, the list of \pkg{ggplot2} graphs if \code{plot = TRUE} (otherwise
 #'   \code{NULL}).
 #' @import ggplot2
 #' @importFrom Rdpack reprompt
@@ -240,7 +240,7 @@ words_probabilities <- function(words, pos, x, output_file=NULL, plot=FALSE) {
 #' @seealso \link[drimmR]{word_probability}, \link[drimmR]{words_probabilities}
 #' @examples
 #' data(lambda, package = "drimmR")
-#' x <- fit_dmm(lambda[1:1000], 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+#' x <- fit_dmm(lambda[1:1000], 1, 1, c("a", "c", "g", "t"), init_estim = "freq")
 #' length_word_probabilities(2, lambda, c(1, 998), x, plot = TRUE)
 length_word_probabilities <- function(m, sequence, pos, x, output_file=NULL, plot=FALSE) {
 
@@ -302,7 +302,7 @@ length_word_probabilities <- function(m, sequence, pos, x, output_file=NULL, plo
 
   }
 
-  return(list(probabilities,if(isTRUE(plot)){fig}))
+  return(list(values = probabilities, plot = if (isTRUE(plot)) fig))
 
 }
 

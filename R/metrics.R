@@ -17,8 +17,8 @@
 #' @param plot If \code{TRUE}, the graph of the stationary laws against the position is also
 #'   returned (default \code{FALSE}).
 #' @author Alexandre Seiller
-#' @return A list of two elements: a matrix with the column \code{position} and one column for
-#'   each state, and the \pkg{ggplot2} graph if \code{plot = TRUE} (otherwise \code{NULL}).
+#' @return A list with the elements \code{values}, a matrix with the column \code{position} and one column for
+#'   each state, and \code{plot}, the \pkg{ggplot2} graph if \code{plot = TRUE} (otherwise \code{NULL}).
 #' @import ggplot2
 #' @importFrom Rdpack reprompt
 #' @references
@@ -28,7 +28,7 @@
 #' @seealso \link[drimmR]{stationary_law}, \link[drimmR]{distributions}
 #' @examples
 #' data(lambda, package = "drimmR")
-#' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+#' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init_estim = "freq")
 #' stationary_distributions(x, start = 1, end = 1000, step = 100, plot = TRUE)
 stationary_distributions <- function(x, start = 1, end = NULL, step = 1, output_file=NULL, plot=FALSE){
 
@@ -61,7 +61,7 @@ stationary_distributions <- function(x, start = 1, end = NULL, step = 1, output_
       labs(x = "Position", y = "Stationary laws", title = "Evolution of stationary laws along the sequence")
   }
 
-  return(list(stat_law,if(isTRUE(plot)){fig}))
+  return(list(values = stat_law, plot = if (isTRUE(plot)) fig))
 }
 
 #' Distributions of a Drifting Markov Model over a Range of Positions
@@ -77,10 +77,10 @@ stationary_distributions <- function(x, start = 1, end = NULL, step = 1, output_
 #' @param output_file Optional name of a file where the table is written.
 #' @param plot If \code{TRUE}, the graph of the laws against the position is also returned
 #'   (default \code{FALSE}).
-#' @param ncpu Kept for compatibility; the computation is sequential.
+#' @param ... Not used (the former argument \code{ncpu} is ignored, with a warning).
 #' @author Alexandre Seiller
-#' @return A list of two elements: a matrix with the column \code{position} and one column for
-#'   each state, and the \pkg{ggplot2} graph if \code{plot = TRUE} (otherwise \code{NULL}).
+#' @return A list with the elements \code{values}, a matrix with the column \code{position} and one column for
+#'   each state, and \code{plot}, the \pkg{ggplot2} graph if \code{plot = TRUE} (otherwise \code{NULL}).
 #' @import ggplot2
 #' @importFrom Rdpack reprompt
 #' @references
@@ -91,10 +91,12 @@ stationary_distributions <- function(x, start = 1, end = NULL, step = 1, output_
 #' @examples
 #' \donttest{
 #' data(lambda, package = "drimmR")
-#' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+#' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init_estim = "freq")
 #' distributions(x, start = 1, end = 1000, step = 100, plot = TRUE)
 #' }
-distributions <- function(x, start = 1, end = NULL, step = 1, output_file=NULL, plot=FALSE, ncpu=2) {
+distributions <- function(x, start = 1, end = NULL, step = 1, output_file=NULL, plot=FALSE, ...) {
+
+  .former_args(list(), ...)
 
   .check_dmm(x)
   .check_flag(plot, "plot")
@@ -110,7 +112,7 @@ distributions <- function(x, start = 1, end = NULL, step = 1, output_file=NULL, 
   positions <- seq(from=start, to=end, by=step)
 
   # law of X_t for t = k..n, by recursion from the initial law x$init
-  laws <- state_distribution(x, all.pos = TRUE)
+  laws <- state_distribution(x, all_pos = TRUE)
   law_at <- function(t) {
     if (k == 0L) return(laws[t + 1L, ])
     if (t >= k) return(laws[t - k + 1L, ])
@@ -132,7 +134,7 @@ distributions <- function(x, start = 1, end = NULL, step = 1, output_file=NULL, 
       labs(x = "Position", y = "Distributions", title = "Evolution of distributions along the sequence")
   }
 
-  return(list(distrib,if(isTRUE(plot)){fig}))
+  return(list(values = distrib, plot = if (isTRUE(plot)) fig))
 }
 
 #' Availability of a Drifting Markov Model
@@ -158,11 +160,11 @@ distributions <- function(x, start = 1, end = NULL, step = 1, output_file=NULL, 
 #' @param plot If \code{TRUE}, the graph of the availability against time is also returned
 #'   (default \code{FALSE}).
 #'
-#' @param ncpu Kept for compatibility; the computation is sequential.
+#' @param ... Not used (the former argument \code{ncpu} is ignored, with a warning).
 #' @author Alexandre Seiller
 #'
-#' @return A list of two elements: a matrix with the columns \code{positions} (the times from
-#'   \code{k1} to \code{k2}) and \code{availability}, and the \pkg{ggplot2} graph if
+#' @return A list with the elements \code{values}, a matrix with the columns \code{positions} (the times from
+#'   \code{k1} to \code{k2}) and \code{availability}, and \code{plot}, the \pkg{ggplot2} graph if
 #'   \code{plot = TRUE} (otherwise \code{NULL}).
 #'
 #' @import ggplot2
@@ -175,10 +177,12 @@ distributions <- function(x, start = 1, end = NULL, step = 1, output_file=NULL, 
 #'
 #' @examples
 #' data(lambda, package = "drimmR")
-#' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+#' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init_estim = "freq")
 #' upstates <- c("c", "t")
 #' availability(x, k1 = 0, k2 = 200, upstates = upstates, plot = TRUE)
-availability <- function(x, k1=0L,k2, upstates, output_file=NULL, plot=FALSE, ncpu=2) {
+availability <- function(x, k1=0L,k2, upstates, output_file=NULL, plot=FALSE, ...) {
+
+  .former_args(list(), ...)
 
   if (missing(k2)) stop("'k2' (end of the frame) must be given", call. = FALSE)
   .check_frame(x, k1, k2)
@@ -195,7 +199,7 @@ availability <- function(x, k1=0L,k2, upstates, output_file=NULL, plot=FALSE, nc
 
   if(isTRUE(plot)) fig <- .plot_measure(getA, "Availability", k2)
 
-  return(list(getA,if(isTRUE(plot)){fig}))
+  return(list(values = getA, plot = if (isTRUE(plot)) fig))
 }
 
 #' Reliability of a Drifting Markov Model
@@ -221,11 +225,11 @@ availability <- function(x, k1=0L,k2, upstates, output_file=NULL, plot=FALSE, nc
 #' @param plot If \code{TRUE}, the graph of the reliability against time is also returned
 #'   (default \code{FALSE}).
 #'
-#' @param ncpu Kept for compatibility; the computation is sequential.
+#' @param ... Not used (the former argument \code{ncpu} is ignored, with a warning).
 #' @author Alexandre Seiller
 #'
-#' @return A list of two elements: a matrix with the columns \code{positions} (the times from
-#'   \code{k1} to \code{k2}) and \code{reliability}, and the \pkg{ggplot2} graph if
+#' @return A list with the elements \code{values}, a matrix with the columns \code{positions} (the times from
+#'   \code{k1} to \code{k2}) and \code{reliability}, and \code{plot}, the \pkg{ggplot2} graph if
 #'   \code{plot = TRUE} (otherwise \code{NULL}).
 #'
 #' @import ggplot2
@@ -238,10 +242,12 @@ availability <- function(x, k1=0L,k2, upstates, output_file=NULL, plot=FALSE, nc
 #'
 #' @examples
 #' data(lambda, package = "drimmR")
-#' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+#' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init_estim = "freq")
 #' upstates <- c("c", "t")
 #' reliability(x, k1 = 0, k2 = 200, upstates = upstates, plot = TRUE)
-reliability <- function(x, k1=0L,k2, upstates, output_file=NULL, plot=FALSE, ncpu=2) {
+reliability <- function(x, k1=0L,k2, upstates, output_file=NULL, plot=FALSE, ...) {
+
+  .former_args(list(), ...)
 
   if (missing(k2)) stop("'k2' (end of the frame) must be given", call. = FALSE)
   if (is.null(k1)) k1 <- 0L
@@ -256,7 +262,7 @@ reliability <- function(x, k1=0L,k2, upstates, output_file=NULL, plot=FALSE, ncp
 
   if(isTRUE(plot)) fig <- .plot_measure(getR, "Reliability", k2)
 
-  return(list(getR,if(isTRUE(plot)){fig}))
+  return(list(values = getR, plot = if (isTRUE(plot)) fig))
 }
 
 #' Maintainability of a Drifting Markov Model
@@ -284,11 +290,11 @@ reliability <- function(x, k1=0L,k2, upstates, output_file=NULL, plot=FALSE, ncp
 #' @param plot If \code{TRUE}, the graph of the maintainability against time is also returned
 #'   (default \code{FALSE}).
 #'
-#' @param ncpu Kept for compatibility; the computation is sequential.
+#' @param ... Not used (the former argument \code{ncpu} is ignored, with a warning).
 #' @author Alexandre Seiller
 #'
-#' @return A list of two elements: a matrix with the columns \code{positions} (the times from
-#'   \code{k1} to \code{k2}) and \code{maintainability}, and the \pkg{ggplot2} graph if
+#' @return A list with the elements \code{values}, a matrix with the columns \code{positions} (the times from
+#'   \code{k1} to \code{k2}) and \code{maintainability}, and \code{plot}, the \pkg{ggplot2} graph if
 #'   \code{plot = TRUE} (otherwise \code{NULL}).
 #'
 #' @import ggplot2
@@ -301,10 +307,12 @@ reliability <- function(x, k1=0L,k2, upstates, output_file=NULL, plot=FALSE, ncp
 #'
 #' @examples
 #' data(lambda, package = "drimmR")
-#' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+#' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init_estim = "freq")
 #' upstates <- c("c", "t")
 #' maintainability(x, k1 = 0, k2 = 200, upstates = upstates, plot = TRUE)
-maintainability <- function(x, k1=0L,k2, upstates, output_file=NULL, plot=FALSE, ncpu=2) {
+maintainability <- function(x, k1=0L,k2, upstates, output_file=NULL, plot=FALSE, ...) {
+
+  .former_args(list(), ...)
 
   if (missing(k2)) stop("'k2' (end of the frame) must be given", call. = FALSE)
   .check_frame(x, k1, k2)
@@ -319,7 +327,7 @@ maintainability <- function(x, k1=0L,k2, upstates, output_file=NULL, plot=FALSE,
 
   if(isTRUE(plot)) fig <- .plot_measure(getM, "Maintainability", k2)
 
-  return(list(getM,if(isTRUE(plot)){fig}))
+  return(list(values = getM, plot = if (isTRUE(plot)) fig))
 }
 
 #' Failure Rates of a Drifting Markov Model
@@ -345,16 +353,17 @@ maintainability <- function(x, k1=0L,k2, upstates, output_file=NULL, plot=FALSE,
 #' @param upstates Character vector of the working states \eqn{U}, a non-empty subset of the
 #'   states that does not contain all of them.
 #'
-#' @param failure.rate \code{"BMP"} (default) for the BMP-failure rate, \code{"RG"} for the
+#' @param type \code{"BMP"} (default) for the BMP-failure rate, \code{"RG"} for the
 #'   RG-failure rate.
 #'
 #' @param output_file Optional name of a file where the table is written.
 #' @param plot If \code{TRUE}, the graph of the failure rate against time is also returned
 #'   (default \code{FALSE}).
 #'
+#' @param ... Former name \code{failure.rate} of the argument \code{type}, still accepted.
 #' @author Alexandre Seiller
-#' @return A list of two elements: a matrix with the columns \code{positions} (the times from
-#'   \code{k1} to \code{k2}) and \code{BMP} or \code{RG}, and the \pkg{ggplot2} graph if
+#' @return A list with the elements \code{values}, a matrix with the columns \code{positions} (the times from
+#'   \code{k1} to \code{k2}) and \code{BMP} or \code{RG}, and \code{plot}, the \pkg{ggplot2} graph if
 #'   \code{plot = TRUE} (otherwise \code{NULL}).
 #' @import ggplot2
 #' @importFrom Rdpack reprompt
@@ -367,31 +376,33 @@ maintainability <- function(x, k1=0L,k2, upstates, output_file=NULL, plot=FALSE,
 #'
 #' @examples
 #' data(lambda, package = "drimmR")
-#' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+#' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init_estim = "freq")
 #' upstates <- c("c", "t")
-#' failure_rate(x, k1 = 0, k2 = 200, upstates = upstates, failure.rate = "BMP", plot = TRUE)
-failure_rate <- function(x, k1=0L,k2, upstates,failure.rate=c("BMP","RG"), output_file=NULL, plot=FALSE) {
+#' failure_rate(x, k1 = 0, k2 = 200, upstates = upstates, type = "BMP", plot = TRUE)
+failure_rate <- function(x, k1=0L,k2, upstates, type=c("BMP","RG"), output_file=NULL, plot=FALSE, ...) {
 
-  if (is.null(failure.rate) || identical(failure.rate, c("BMP", "RG"))) failure.rate <- "BMP"
-  if (!(is.character(failure.rate) && length(failure.rate) == 1L && failure.rate %in% c("BMP", "RG")))
-    stop("'failure.rate' must be \"BMP\" or \"RG\"", call. = FALSE)
+  .former_args(list(failure.rate = "type"), ...)
+
+  if (is.null(type) || identical(type, c("BMP", "RG"))) type <- "BMP"
+  if (!(is.character(type) && length(type) == 1L && type %in% c("BMP", "RG")))
+    stop("'type' must be \"BMP\" or \"RG\"", call. = FALSE)
   if (missing(k2)) stop("'k2' (end of the frame) must be given", call. = FALSE)
   .check_frame(x, k1, k2)
 
   # BMP: lambda(t) = 1 - R(t)/R(t-1), RG: r(t) = -log(R(t)/R(t-1)), with R(-1) = 1
-  R <- reliability(x, k1 = 0L, k2 = k2, upstates = upstates)[[1]][, 2]
+  R <- reliability(x, k1 = 0L, k2 = k2, upstates = upstates)$values[, 2]
   Rprev <- c(1, R[-length(R)])
   ratio <- ifelse(Rprev > 0, R / Rprev, 0)
-  values <- if (failure.rate == "BMP") 1 - ratio else -log(ratio)
+  values <- if (type == "BMP") 1 - ratio else -log(ratio)
 
-  getFR <- .frame_table(values, k1, k2, failure.rate)
+  getFR <- .frame_table(values, k1, k2, type)
 
   if (!is.null(output_file))
     utils::write.table(getFR, file=output_file, row.names=FALSE, col.names=TRUE,sep = "\t")
 
-  if(isTRUE(plot)) fig <- .plot_measure(getFR, paste(failure.rate, "failure rate"), k2)
+  if(isTRUE(plot)) fig <- .plot_measure(getFR, paste(type, "failure rate"), k2)
 
-  return(list(getFR,if(isTRUE(plot)){fig}))
+  return(list(values = getFR, plot = if (isTRUE(plot)) fig))
 }
 
 # upstates given as a vector of states or as a string of states ("ac")

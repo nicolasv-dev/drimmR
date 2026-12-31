@@ -40,7 +40,7 @@ Methods of the generic functions \code{logLik}, \code{AIC} and \code{BIC} of the
 }
 \examples{
 data(lambda, package = "drimmR")
-x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init_estim = "freq")
 logLik(x, lambda)
 AIC(x, lambda)
 BIC(x, sequences = lambda)

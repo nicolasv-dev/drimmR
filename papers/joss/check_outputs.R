@@ -19,11 +19,11 @@ print(transition_matrix(model, pos = 5000))
 H <- 10
 seqs <- simulate(model, nsim = H)
 estimate <- fit_dmm(sequences = seqs, order = 1, degree = 1, states = states,
-                   init.estim = "freq")
+                   init_estim = "freq")
 
 data(lambda, package = "drimmR")
 dmm <- fit_dmm(sequences = lambda, order = 1, degree = 1, states = states,
-              init.estim = "freq", fit.method = "sum")
-print(reliability(dmm, k1 = 0, k2 = 5, upstates = c("a", "c"))[[1]])
+              init_estim = "freq", fit_method = "sum")
+print(reliability(dmm, k1 = 0, k2 = 5, upstates = c("a", "c"))$values)
 print(dmm)
 print(summary(dmm, lambda))

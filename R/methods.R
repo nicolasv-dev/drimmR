@@ -15,7 +15,7 @@
 #' @seealso \link[drimmR]{fit_dmm}, \link[drimmR]{dmm}, \link[drimmR]{summary.dmm}, \link[drimmR]{plot.dmm}
 #' @examples
 #' data(lambda, package = "drimmR")
-#' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+#' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init_estim = "freq")
 #' x
 print.dmm <- function(x, digits = 4, ...) {
   .check_digits(digits)
@@ -25,7 +25,7 @@ print.dmm <- function(x, digits = 4, ...) {
   if (identical(x$positions, "relative"))
     cat("Relative positions (each sequence normalized by its own length)\n")
   if (identical(x$positions, "given"))
-    cat("Sizes of the chains of the sequences (model.size):", x$model.sizes, "\n")
+    cat("Sizes of the chains of the sequences (chain_size):", x$chain_sizes, "\n")
   cat("Number of parameters:", .nb_param(x), "\n")
   if (x$order > 0L) {
     cat(if (x$order == 1L) "\nInitial law of the first state:\n" else
@@ -61,7 +61,7 @@ print.dmm <- function(x, digits = 4, ...) {
 #' @seealso \link[drimmR]{logLik.dmm}, \link[drimmR]{stationary_law}
 #' @examples
 #' data(lambda, package = "drimmR")
-#' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+#' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init_estim = "freq")
 #' summary(x, lambda)
 summary.dmm <- function(object, sequences = NULL, ...) {
   if (isFALSE(inherits(object, "dmm"))) stop("'object' parameter must be of class 'dmm'")
@@ -133,12 +133,12 @@ print.summary.dmm <- function(x, digits = 4, ...) {
 #' @seealso \link[drimmR]{transition_matrix}, \link[drimmR]{stationary_law}
 #' @examples
 #' data(lambda, package = "drimmR")
-#' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+#' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init_estim = "freq")
 #' plot(x)
 #' plot(x, what = "stationary")
 plot.dmm <- function(x, what = c("transition", "stationary"), contexts = NULL,
                      npoints = 200, ...) {
-  what <- match.arg(what)
+  what <- .check_choice(what, c("transition", "stationary"), "what")
   if (!(.is_count(npoints) && npoints >= 2)) stop("'npoints' must be an integer >= 2")
   positions <- unique(round(seq(0, x$length, length.out = npoints)))
   s <- length(x$states)

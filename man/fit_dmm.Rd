@@ -10,11 +10,11 @@ fit_dmm(
   order,
   degree,
   states,
-  init.estim = c("stationary", "mle", "freq", "prod", "unif"),
-  fit.method = c("sum", "mean"),
-  ncpu = 2,
+  init_estim = c("stationary", "mle", "freq", "prod", "unif"),
+  fit_method = c("sum", "mean"),
   positions = NULL,
-  model.size = NULL
+  chain_size = NULL,
+  ...
 )
 
 fitdmm(
@@ -22,11 +22,11 @@ fitdmm(
   order,
   degree,
   states,
-  init.estim = c("stationary", "mle", "freq", "prod", "unif"),
-  fit.method = c("sum", "mean"),
-  ncpu = 2,
+  init_estim = c("stationary", "mle", "freq", "prod", "unif"),
+  fit_method = c("sum", "mean"),
   positions = NULL,
-  model.size = NULL
+  chain_size = NULL,
+  ...
 )
 }
 \arguments{
@@ -42,32 +42,33 @@ linear drift.}
 sorted in alphabetical order, and the rows and columns of the transition matrices follow this
 order.}
 
-\item{init.estim}{Initial law: one of the methods \code{"stationary"} (default), \code{"mle"},
+\item{init_estim}{Initial law: one of the methods \code{"stationary"} (default), \code{"mle"},
 \code{"freq"}, \code{"prod"} and \code{"unif"} described in Details, or a numeric vector of
 length \eqn{s^k} (named by the words of length \eqn{k}, or in the order of the words built from
 \code{states} as given).}
 
-\item{fit.method}{Method for several sequences: \code{"sum"} (default) for the least squares
+\item{fit_method}{Method for several sequences: \code{"sum"} (default) for the least squares
 estimator over all the sequences, \code{"mean"} for the mean of the estimators of the sequences.
 Both give the same result for a single sequence.}
 
-\item{ncpu}{Kept for compatibility; the estimation is sequential.}
-
 \item{positions}{How the positions of the transitions are computed for several sequences:
-\code{"absolute"} (default for \code{fit.method = "sum"}) or \code{"relative"} (default for
-\code{fit.method = "mean"}); see Details. Ignored if \code{model.size} is given.}
+\code{"absolute"} (default for \code{fit_method = "sum"}) or \code{"relative"} (default for
+\code{fit_method = "mean"}); see Details. Ignored if \code{chain_size} is given.}
 
-\item{model.size}{Optional size(s) of the drifting Markov chain(s) of which the sequences are
+\item{chain_size}{Optional size(s) of the drifting Markov chain(s) of which the sequences are
 the beginning: one integer \eqn{n}, common to all the sequences (at least the length of the
 longest one minus one), or one integer \eqn{n_h} for each sequence (at least its length minus
-one); see Details. Give either \code{positions} or \code{model.size}.}
+one); see Details. Give either \code{positions} or \code{chain_size}.}
+
+\item{...}{Former names \code{init.estim} and \code{fit.method} of the arguments, still
+accepted. The former argument \code{ncpu} is ignored, with a warning.}
 }
 \value{
 An object of class \code{dmm}, a list with the elements \code{states}, \code{order},
   \code{degree}, \code{length} (the length \eqn{n} of the model, the largest \eqn{n_h}),
   \code{matrices} (the points of support \code{Pi0}, \code{Pi1}, ...), \code{init} (the
   initial law), \code{positions} (\code{"absolute"}, \code{"relative"} or \code{"given"}) and
-  \code{model.sizes} (the sizes \eqn{n_h} of the sequences).
+  \code{chain_sizes} (the sizes \eqn{n_h} of the sequences).
 }
 \description{
 Estimates a drifting Markov model (DMM) of order \eqn{k} and degree \eqn{d} from
@@ -88,27 +89,27 @@ Let \eqn{E = \{1, \ldots, s\}}{E = {1, ..., s}} be a finite state space. A seque
   \eqn{X_0, \ldots, X_{m_h}}, the beginning (or the whole, if \eqn{m_h = n_h}) of a drifting
   Markov chain of size \eqn{n_h}, and the transition into \eqn{X_t} has the position
   \eqn{t/n_h}. For one sequence, \eqn{m = n} (complete sequence, the default) or \eqn{m < n}
-  (give \code{model.size = n}). For several independent sequences, four settings are
+  (give \code{chain_size = n}). For several independent sequences, four settings are
   considered:
   \describe{
   \item{(b1)}{\eqn{m_h = n_h = n} for all \eqn{h} (complete sequences of chains of the same
     size): the default.}
   \item{(b2)}{\eqn{n_h = n} for all \eqn{h} (incomplete sequences of chains of the same size):
-    \code{positions = "absolute"}, the default of \code{fit.method = "sum"}, with
+    \code{positions = "absolute"}, the default of \code{fit_method = "sum"}, with
     \eqn{n = \max_h m_h}{n = max_h m_h}: the sequences are aligned on their first state, and a short sequence
-    only informs the beginning of the drift; or \code{model.size = n} for a larger size.}
+    only informs the beginning of the drift; or \code{chain_size = n} for a larger size.}
   \item{(b3)}{\eqn{m_h = n_h} for all \eqn{h} (complete sequences of chains of different
-    sizes): \code{positions = "relative"}, the default of \code{fit.method = "mean"}: each
+    sizes): \code{positions = "relative"}, the default of \code{fit_method = "mean"}: each
     sequence is normalized by its own length, so that the beginning and the end of all the
     sequences correspond to the same matrices.}
   \item{(b4)}{\eqn{m_h \le n_h} (incomplete sequences of chains of different, known sizes):
-    \code{model.size = c(n_1, ..., n_H)}.}
+    \code{chain_size = c(n_1, ..., n_H)}.}
   }
   In each setting, the sequences are combined either by summing the least squares criteria
-  (\code{fit.method = "sum"}: one estimator computed from all the data) or by averaging the
-  estimators of the sequences (\code{fit.method = "mean"}: each sequence must then be long
+  (\code{fit_method = "sum"}: one estimator computed from all the data) or by averaging the
+  estimators of the sequences (\code{fit_method = "mean"}: each sequence must then be long
   enough to be fitted alone; the raw least squares solutions are averaged, then their negative
-  values are corrected). For instance, \code{fit.method = "sum"} with
+  values are corrected). For instance, \code{fit_method = "sum"} with
   \code{positions = "relative"} estimates the model of the setting (b3) from all the sequences
   at once, which also works for short sequences. The positions are real numbers of
   \eqn{[0, 1]} and need not coincide between sequences. The fitted model has the length
@@ -144,23 +145,23 @@ Let \eqn{E = \{1, \ldots, s\}}{E = {1, ..., s}} be a finite state space. A seque
 \examples{
 data(lambda, package = "drimmR")
 states <- c("a", "c", "g", "t")
-x <- fit_dmm(lambda, order = 1, degree = 1, states = states, init.estim = "freq")
+x <- fit_dmm(lambda, order = 1, degree = 1, states = states, init_estim = "freq")
 x
 
 # several sequences of different lengths (see Details, settings (b1) to (b4))
 x1 <- lambda[1:3001]       # X_0, ..., X_3000
 x2 <- lambda[5001:7001]    # X_0, ..., X_2000
 # (b2) beginnings of chains of the same size n = 3000 (absolute positions t / 3000)
-m_abs <- fit_dmm(list(x1, x2), 1, 1, states, init.estim = "freq")
+m_abs <- fit_dmm(list(x1, x2), 1, 1, states, init_estim = "freq")
 # (b3) complete chains of sizes 3000 and 2000 (relative positions t / n_h)
-m_rel <- fit_dmm(list(x1, x2), 1, 1, states, init.estim = "freq", positions = "relative")
+m_rel <- fit_dmm(list(x1, x2), 1, 1, states, init_estim = "freq", positions = "relative")
 # same setting, mean of the estimators of the two sequences
-m_mean <- fit_dmm(list(x1, x2), 1, 1, states, init.estim = "freq", fit.method = "mean")
+m_mean <- fit_dmm(list(x1, x2), 1, 1, states, init_estim = "freq", fit_method = "mean")
 # (b2) with a larger common size: beginnings of chains of size n = 5000
-m_5000 <- fit_dmm(list(x1, x2), 1, 1, states, init.estim = "freq", model.size = 5000)
+m_5000 <- fit_dmm(list(x1, x2), 1, 1, states, init_estim = "freq", chain_size = 5000)
 # (b4) beginnings of chains of known sizes 4000 and 2500
-m_b4 <- fit_dmm(list(x1, x2), 1, 1, states, init.estim = "freq", model.size = c(4000, 2500))
-m_b4$model.sizes
+m_b4 <- fit_dmm(list(x1, x2), 1, 1, states, init_estim = "freq", chain_size = c(4000, 2500))
+m_b4$chain_sizes
 sapply(list(absolute = m_abs, relative = m_rel, mean = m_mean, n5000 = m_5000, b4 = m_b4),
        function(m) m$matrices$Pi1["a", "a"])
 logLik(m_b4, list(x1, x2))

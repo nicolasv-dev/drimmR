@@ -24,27 +24,27 @@
 #'   \eqn{X_0, \ldots, X_{m_h}}, the beginning (or the whole, if \eqn{m_h = n_h}) of a drifting
 #'   Markov chain of size \eqn{n_h}, and the transition into \eqn{X_t} has the position
 #'   \eqn{t/n_h}. For one sequence, \eqn{m = n} (complete sequence, the default) or \eqn{m < n}
-#'   (give \code{model.size = n}). For several independent sequences, four settings are
+#'   (give \code{chain_size = n}). For several independent sequences, four settings are
 #'   considered:
 #'   \describe{
 #'   \item{(b1)}{\eqn{m_h = n_h = n} for all \eqn{h} (complete sequences of chains of the same
 #'     size): the default.}
 #'   \item{(b2)}{\eqn{n_h = n} for all \eqn{h} (incomplete sequences of chains of the same size):
-#'     \code{positions = "absolute"}, the default of \code{fit.method = "sum"}, with
+#'     \code{positions = "absolute"}, the default of \code{fit_method = "sum"}, with
 #'     \eqn{n = \max_h m_h}{n = max_h m_h}: the sequences are aligned on their first state, and a short sequence
-#'     only informs the beginning of the drift; or \code{model.size = n} for a larger size.}
+#'     only informs the beginning of the drift; or \code{chain_size = n} for a larger size.}
 #'   \item{(b3)}{\eqn{m_h = n_h} for all \eqn{h} (complete sequences of chains of different
-#'     sizes): \code{positions = "relative"}, the default of \code{fit.method = "mean"}: each
+#'     sizes): \code{positions = "relative"}, the default of \code{fit_method = "mean"}: each
 #'     sequence is normalized by its own length, so that the beginning and the end of all the
 #'     sequences correspond to the same matrices.}
 #'   \item{(b4)}{\eqn{m_h \le n_h} (incomplete sequences of chains of different, known sizes):
-#'     \code{model.size = c(n_1, ..., n_H)}.}
+#'     \code{chain_size = c(n_1, ..., n_H)}.}
 #'   }
 #'   In each setting, the sequences are combined either by summing the least squares criteria
-#'   (\code{fit.method = "sum"}: one estimator computed from all the data) or by averaging the
-#'   estimators of the sequences (\code{fit.method = "mean"}: each sequence must then be long
+#'   (\code{fit_method = "sum"}: one estimator computed from all the data) or by averaging the
+#'   estimators of the sequences (\code{fit_method = "mean"}: each sequence must then be long
 #'   enough to be fitted alone; the raw least squares solutions are averaged, then their negative
-#'   values are corrected). For instance, \code{fit.method = "sum"} with
+#'   values are corrected). For instance, \code{fit_method = "sum"} with
 #'   \code{positions = "relative"} estimates the model of the setting (b3) from all the sequences
 #'   at once, which also works for short sequences. The positions are real numbers of
 #'   \eqn{[0, 1]} and need not coincide between sequences. The fitted model has the length
@@ -82,29 +82,30 @@
 #' @param states Character vector of the \eqn{s > 1} states. In the returned object, the states are
 #'   sorted in alphabetical order, and the rows and columns of the transition matrices follow this
 #'   order.
-#' @param init.estim Initial law: one of the methods \code{"stationary"} (default), \code{"mle"},
+#' @param init_estim Initial law: one of the methods \code{"stationary"} (default), \code{"mle"},
 #'   \code{"freq"}, \code{"prod"} and \code{"unif"} described in Details, or a numeric vector of
 #'   length \eqn{s^k} (named by the words of length \eqn{k}, or in the order of the words built from
 #'   \code{states} as given).
-#' @param fit.method Method for several sequences: \code{"sum"} (default) for the least squares
+#' @param fit_method Method for several sequences: \code{"sum"} (default) for the least squares
 #'   estimator over all the sequences, \code{"mean"} for the mean of the estimators of the sequences.
 #'   Both give the same result for a single sequence.
-#' @param ncpu Kept for compatibility; the estimation is sequential.
 #' @author Geoffray Brelurut, Alexandre Seiller
 #'
 #' @param positions How the positions of the transitions are computed for several sequences:
-#'   \code{"absolute"} (default for \code{fit.method = "sum"}) or \code{"relative"} (default for
-#'   \code{fit.method = "mean"}); see Details. Ignored if \code{model.size} is given.
-#' @param model.size Optional size(s) of the drifting Markov chain(s) of which the sequences are
+#'   \code{"absolute"} (default for \code{fit_method = "sum"}) or \code{"relative"} (default for
+#'   \code{fit_method = "mean"}); see Details. Ignored if \code{chain_size} is given.
+#' @param chain_size Optional size(s) of the drifting Markov chain(s) of which the sequences are
 #'   the beginning: one integer \eqn{n}, common to all the sequences (at least the length of the
 #'   longest one minus one), or one integer \eqn{n_h} for each sequence (at least its length minus
-#'   one); see Details. Give either \code{positions} or \code{model.size}.
+#'   one); see Details. Give either \code{positions} or \code{chain_size}.
+#' @param ... Former names \code{init.estim} and \code{fit.method} of the arguments, still
+#'   accepted. The former argument \code{ncpu} is ignored, with a warning.
 #'
 #' @return An object of class \code{dmm}, a list with the elements \code{states}, \code{order},
 #'   \code{degree}, \code{length} (the length \eqn{n} of the model, the largest \eqn{n_h}),
 #'   \code{matrices} (the points of support \code{Pi0}, \code{Pi1}, ...), \code{init} (the
 #'   initial law), \code{positions} (\code{"absolute"}, \code{"relative"} or \code{"given"}) and
-#'   \code{model.sizes} (the sizes \eqn{n_h} of the sequences).
+#'   \code{chain_sizes} (the sizes \eqn{n_h} of the sequences).
 #' @export
 #' @import seqinr
 #' @importFrom Rdpack reprompt
@@ -116,39 +117,41 @@
 #' @examples
 #' data(lambda, package = "drimmR")
 #' states <- c("a", "c", "g", "t")
-#' x <- fit_dmm(lambda, order = 1, degree = 1, states = states, init.estim = "freq")
+#' x <- fit_dmm(lambda, order = 1, degree = 1, states = states, init_estim = "freq")
 #' x
 #'
 #' # several sequences of different lengths (see Details, settings (b1) to (b4))
 #' x1 <- lambda[1:3001]       # X_0, ..., X_3000
 #' x2 <- lambda[5001:7001]    # X_0, ..., X_2000
 #' # (b2) beginnings of chains of the same size n = 3000 (absolute positions t / 3000)
-#' m_abs <- fit_dmm(list(x1, x2), 1, 1, states, init.estim = "freq")
+#' m_abs <- fit_dmm(list(x1, x2), 1, 1, states, init_estim = "freq")
 #' # (b3) complete chains of sizes 3000 and 2000 (relative positions t / n_h)
-#' m_rel <- fit_dmm(list(x1, x2), 1, 1, states, init.estim = "freq", positions = "relative")
+#' m_rel <- fit_dmm(list(x1, x2), 1, 1, states, init_estim = "freq", positions = "relative")
 #' # same setting, mean of the estimators of the two sequences
-#' m_mean <- fit_dmm(list(x1, x2), 1, 1, states, init.estim = "freq", fit.method = "mean")
+#' m_mean <- fit_dmm(list(x1, x2), 1, 1, states, init_estim = "freq", fit_method = "mean")
 #' # (b2) with a larger common size: beginnings of chains of size n = 5000
-#' m_5000 <- fit_dmm(list(x1, x2), 1, 1, states, init.estim = "freq", model.size = 5000)
+#' m_5000 <- fit_dmm(list(x1, x2), 1, 1, states, init_estim = "freq", chain_size = 5000)
 #' # (b4) beginnings of chains of known sizes 4000 and 2500
-#' m_b4 <- fit_dmm(list(x1, x2), 1, 1, states, init.estim = "freq", model.size = c(4000, 2500))
-#' m_b4$model.sizes
+#' m_b4 <- fit_dmm(list(x1, x2), 1, 1, states, init_estim = "freq", chain_size = c(4000, 2500))
+#' m_b4$chain_sizes
 #' sapply(list(absolute = m_abs, relative = m_rel, mean = m_mean, n5000 = m_5000, b4 = m_b4),
 #'        function(m) m$matrices$Pi1["a", "a"])
 #' logLik(m_b4, list(x1, x2))
-fit_dmm <- function(sequences, order, degree, states,  init.estim = c("stationary", "mle", "freq", "prod", "unif"), fit.method=c("sum", "mean"), ncpu=2, positions = NULL, model.size = NULL){
+fit_dmm <- function(sequences, order, degree, states,  init_estim = c("stationary", "mle", "freq", "prod", "unif"), fit_method=c("sum", "mean"), positions = NULL, chain_size = NULL, ...){
+
+  .former_args(list(init.estim = "init_estim", fit.method = "fit_method"), ...)
 
 
   # ----------------------------------------------------------- Test input parameters
 
-  if(is.null(fit.method)){
+  if(is.null(fit_method)){
     # default fit method
-    fit.method <- "sum"
+    fit_method <- "sum"
   }
-  fit.method <- match.arg(fit.method)
-  if (!is.null(model.size) && !is.null(positions))
-    stop("Give either 'positions' or 'model.size', not both", call. = FALSE)
-  if (is.null(positions)) positions <- if (fit.method == "mean") "relative" else "absolute"
+  fit_method <- .check_choice(fit_method, c("sum", "mean"), "fit_method")
+  if (!is.null(chain_size) && !is.null(positions))
+    stop("Give either 'positions' or 'chain_size', not both", call. = FALSE)
+  if (is.null(positions)) positions <- if (fit_method == "mean") "relative" else "absolute"
   if (!(is.character(positions) && length(positions) == 1L && positions %in% c("absolute", "relative")))
     stop("'positions' must be \"absolute\" or \"relative\"", call. = FALSE)
 
@@ -199,9 +202,9 @@ fit_dmm <- function(sequences, order, degree, states,  init.estim = c("stationar
   # model size = length of the sequence - 1 since the model if of length n and starts at (X_0, ..., X_n)
   # sizes n_h of the drifting Markov chains of the sample paths: the transition into X_t of the
   # sample path h has the position t / n_h
-  model.sizes <- .model_sizes(sequences, positions, model.size)
-  if (!is.null(model.size)) positions <- if (length(model.size) == 1L) "absolute" else "given"
-  model.length <- max(model.sizes)
+  chain_sizes <- .chain_sizes(sequences, positions, chain_size)
+  if (!is.null(chain_size)) positions <- if (length(chain_size) == 1L) "absolute" else "given"
+  model.length <- max(chain_sizes)
 
 
 
@@ -231,27 +234,27 @@ fit_dmm <- function(sequences, order, degree, states,  init.estim = c("stationar
 
   output <- unlist(lapply(seq(from = 1, to = length(mers), by = length(states)), function(i) {
     row.mers <- mers[i:(i + length(states) - 1)]
-    if(fit.method=="sum"){
+    if(fit_method=="sum"){
       R <- 0
       M <- 0
       ## Sum the Result and Coefficient matrices of the sequences
       for (h in seq_along(listS)) {
         pos <- lapply(row.mers, .get_pos, sequence = listS[[h]], size = order + 1)
         # position t / n_h, n_h = size of the chain of the sample path h
-        R <- R + .result_matrix(pos, degree, pCoef, model.sizes[h])
-        M <- M + .coef_matrix(pos, degree, pCoef, model.sizes[h])
+        R <- R + .result_matrix(pos, degree, pCoef, chain_sizes[h])
+        M <- M + .coef_matrix(pos, degree, pCoef, chain_sizes[h])
       }
       colnames(R) <- states
       # least squares solution (raw: negative values are corrected position by position
       # when the transition matrices are used)
       X <- .solve_lse(M, R, row.mers[1], order, degree)
     }
-    if(fit.method=="mean"){
+    if(fit_method=="mean"){
       # mean of the solutions computed on each sequence (with the size n_h of its chain)
       X <- 0
       for (h in seq_along(listS)) {
         pos <- lapply(row.mers, .get_pos, sequence = listS[[h]], size = order + 1)
-        seq.length <- model.sizes[h]
+        seq.length <- chain_sizes[h]
         R <- .result_matrix(pos, degree, pCoef, seq.length)
         colnames(R) <- states
         M <- .coef_matrix(pos, degree, pCoef, seq.length)
@@ -308,9 +311,9 @@ fit_dmm <- function(sequences, order, degree, states,  init.estim = c("stationar
   class(temp.res) <- c("dmm")
 
   # default (or partial) method name; a numeric vector is a custom initial law
-  if (is.character(init.estim)) {
-    init.estim <- match.arg(init.estim)
-    init.method <- init.estim
+  if (is.character(init_estim)) {
+    init_estim <- .check_choice(init_estim, c("stationary", "mle", "freq", "prod", "unif"), "init_estim")
+    init.method <- init_estim
   } else {
     init.method <- "custom"
   }
@@ -323,7 +326,7 @@ fit_dmm <- function(sequences, order, degree, states,  init.estim = c("stationar
     Nstart <- seqinr::count(seq = unlist(sequences), wordsize = order, alphabet = states)
     init <- Nstart / sum(Nstart)
   } else if (init.method == "stationary") {
-    init <- stationary_law(temp.res, pos=c(order-1), all.pos=FALSE, internal=TRUE)
+    init <- stationary_law(temp.res, pos=c(order-1), all_pos=FALSE, words=TRUE)
   } else if (init.method == "prod"){
     Nstart <- seqinr::count(seq = unlist(sequences), wordsize = 1, alphabet = states)
     prob <- Nstart / sum(Nstart)
@@ -332,11 +335,11 @@ fit_dmm <- function(sequences, order, degree, states,  init.estim = c("stationar
   }  else if (init.method=="unif"){
     init <- rep(1/c(length(states)^order), length(states)^order)
   } else {  # custom initial law
-    if (!is.numeric(init.estim) || anyNA(init.estim)){stop("'init.estim' must be a numeric vector")}
-    if (length(init.estim) != length(states)^order){stop("Length of 'init.estim' is not equal to : number of states ^ order")}
-    if (!(all(init.estim >= 0) && all(init.estim <= 1))) {stop("Probabilities in 'init.estim' must be between [0, 1]")}
-    if (abs(sum(init.estim) - 1) > sqrt(.Machine$double.eps)){ stop("The sum of 'init.estim' is not equal to one")}
-      init <- init.estim
+    if (!is.numeric(init_estim) || anyNA(init_estim)){stop("'init_estim' must be a numeric vector")}
+    if (length(init_estim) != length(states)^order){stop("Length of 'init_estim' is not equal to : number of states ^ order")}
+    if (!(all(init_estim >= 0) && all(init_estim <= 1))) {stop("Probabilities in 'init_estim' must be between [0, 1]")}
+    if (abs(sum(init_estim) - 1) > sqrt(.Machine$double.eps)){ stop("The sum of 'init_estim' is not equal to one")}
+      init <- init_estim
       # without names, the law follows the words built from the user's order of the states
       if (order > 0L && is.null(names(init))) names(init) <- .get_mers(order, user.states)
   }
@@ -357,7 +360,7 @@ fit_dmm <- function(sequences, order, degree, states,  init.estim = c("stationar
   res <- list(states = states, order = as.integer(order),
               degree = as.integer(degree), Polynomials = pCoef, length = as.integer(model.length),
               matrices = matrices, init = init, positions = positions,
-              model.sizes = as.integer(model.sizes))
+              chain_sizes = as.integer(chain_sizes))
   class(res) <- c("dmm")
 
   return(res)
@@ -525,7 +528,7 @@ dmm <- function(states, init, matrices, order, degree = length(matrices) - 1, le
     init <- rep(1 / s^order, s^order)
     names(init) <- rows
   } else if (identical(init, "stationary")) {
-    init <- stationary_law(res, pos = c(order - 1), all.pos = FALSE, internal = TRUE)
+    init <- stationary_law(res, pos = c(order - 1), all_pos = FALSE, words = TRUE)
   } else {
     # a table is converted to a named vector
     if (is.numeric(init) && is.table(init)) init <- c(init)
@@ -579,13 +582,14 @@ transition_matrix.dmm <- function(x, pos) {
 
 #' @rdname stationary_law
 #' @export
-stationary_law.dmm <- function(x, pos, all.pos=FALSE, internal=FALSE, ncpu=2){
+stationary_law.dmm <- function(x, pos, all_pos=FALSE, words=FALSE, ...){
 
+  .former_args(list(all.pos = "all_pos", internal = "words"), ...)
   .check_dmm(x)
-  .check_flag(all.pos, "all.pos")
-  .check_flag(internal, "internal")
-  if (isFALSE(all.pos)) {
-    if (missing(pos)) stop("'pos' must be given (or all.pos = TRUE)", call. = FALSE)
+  .check_flag(all_pos, "all_pos")
+  .check_flag(words, "words")
+  if (isFALSE(all_pos)) {
+    if (missing(pos)) stop("'pos' must be given (or all_pos = TRUE)", call. = FALSE)
     .check_pos(pos, x)
   }
 
@@ -593,7 +597,7 @@ stationary_law.dmm <- function(x, pos, all.pos=FALSE, internal=FALSE, ncpu=2){
 
   # Treating order 0: the law of the next state does not depend on the past
   if (x$order == 0L) {
-    if (isTRUE(all.pos)) {
+    if (isTRUE(all_pos)) {
       res <- matrix(.transition_array(x, 0:x$length)[, 1, ], ncol = length(x$states),
                     dimnames = list(paste0("pos ", 0:x$length), x$states))
       return(res)
@@ -601,7 +605,7 @@ stationary_law.dmm <- function(x, pos, all.pos=FALSE, internal=FALSE, ncpu=2){
     return(transition_matrix(x, pos))
   }
 
-  if(isFALSE(all.pos)){
+  if(isFALSE(all_pos)){
 
     # Get transition matrix
     m <- transition_matrix(x, pos)
@@ -623,7 +627,8 @@ stationary_law.dmm <- function(x, pos, all.pos=FALSE, internal=FALSE, ncpu=2){
     res <- solve(M, R)
     stationary_law <- res
 
-    if(x$order>1L && isFALSE(internal)){
+    names(stationary_law) <- rownames(x$matrices$Pi0)
+    if(x$order>1L && isFALSE(words)){
       stationary_law <- apply(seq.from(from = c(1:length(x$states)), to = size, by = length(x$states)),2,function(j) sum(res[j]))
 
       # Return result
@@ -632,9 +637,9 @@ stationary_law.dmm <- function(x, pos, all.pos=FALSE, internal=FALSE, ncpu=2){
     }
   }
 
-  if(isTRUE(all.pos)){
-    stationary_law <- .stationary_laws(x, 0:x$length)
-    colnames(stationary_law) <- x$states
+  if(isTRUE(all_pos)){
+    stationary_law <- .stationary_laws(x, 0:x$length, words = words)
+    colnames(stationary_law) <- if (words) rownames(x$matrices$Pi0) else x$states
     rownames(stationary_law) <- paste0("pos ", 0:x$length)
   }
 
@@ -646,83 +651,29 @@ stationary_law.dmm <- function(x, pos, all.pos=FALSE, internal=FALSE, ncpu=2){
 
 #' @rdname state_distribution
 #' @export
-state_distribution.dmm <- function(x, pos, all.pos=FALSE, internal=FALSE, ncpu=2){
+state_distribution.dmm <- function(x, pos, all_pos=FALSE, words=FALSE, ...){
 
+  .former_args(list(all.pos = "all_pos"), ...)
   .check_dmm(x)
-  .check_flag(all.pos, "all.pos")
-  .check_flag(internal, "internal")
-  if (isFALSE(all.pos) && missing(pos)) stop("'pos' must be given (or all.pos = TRUE)", call. = FALSE)
+  .check_flag(all_pos, "all_pos")
+  .check_flag(words, "words")
+  if (isFALSE(all_pos) && missing(pos)) stop("'pos' must be given (or all_pos = TRUE)", call. = FALSE)
 
-  order <- x$order
-  states <- x$states
-  init.law <- x$init
-  mod.length <- x$length
+  k <- x$order
+  # the laws are computed from position k (after the k states of the initial law)
+  if (isTRUE(all_pos)) pos <- k:x$length else .check_pos(pos, x, lo = k)
 
-  # Treating order 0
-  if (order == 0L) {
-    if (isTRUE(all.pos)) {
-      res <- t(vapply(0:mod.length, function(t) as.vector(transition_matrix(x, t)), numeric(length(states))))
-      colnames(res) <- states
-      rownames(res) <- paste0("pos ", 0:mod.length)
-      return(res)
-    }
-    return(transition_matrix(x, pos))
+  if (k == 0L) {
+    # the law of a state does not depend on the previous ones
+    laws <- matrix(.transition_array(x, pos)[, 1, ], ncol = length(x$states))
+  } else {
+    # law of the word of length k ending at each position, propagated from the initial
+    # law, or its marginal on the last state
+    laws <- .context_laws(x, pos, words = words)$law
   }
-
-  if(isFALSE(all.pos)){
-
-    # the law of the word of length k ending at pos is defined from pos = k
-    .check_pos(pos, x, lo = order)
-
-    if(order>4L){warning("The state_distribution function is time consuming beyond order 4")}
-
-    # transition matrices on the words of length k, from position k to pos
-    output <- lapply(order:pos, .word_transition_matrix, x = x)
-
-    # get distribution (product with initial law of k first states)
-
-    if(isFALSE(internal)){
-      state_distribution <- init.law %*% Reduce(`%*%`, output)
-
-      # set names
-      if(order==1L){colnames(state_distribution) <- states}
-      else{colnames(state_distribution) <- names(init.law)}
-      rownames(state_distribution) <- paste0("pos ", pos)
-    }
-
-    # recursive product of the transition matrices only (no initial law)
-    if(isTRUE(internal)){
-      state_distribution <-  Reduce(`%*%`, output)
-    }
-  }
-
-
-  if(isTRUE(all.pos)){
-
-    # law of the states at positions k, ..., n (marginal of the last state of
-    # the word of length k), computed recursively
-    positions <- order:mod.length
-    s <- length(states)
-    last <- .last_state_index(s, order)
-    shift <- .shift_index(s, order)
-    state_distribution <- matrix(NA_real_, nrow = length(positions), ncol = s)
-    v <- as.vector(init.law)
-    j <- 0L
-    .for_positions(x, positions, function(P, p) {
-      j <<- j + 1L
-      if (order == 1L) {
-        v <<- as.vector(v %*% P)
-        state_distribution[j, ] <<- v
-      } else {
-        v <<- .word_step(v, matrix(P, s^order), shift)
-        state_distribution[j, ] <<- .last_state_law(v, s)
-      }
-    })
-    colnames(state_distribution) <- states
-    rownames(state_distribution) <- paste0("pos ", positions)
-  }
-
-  return(state_distribution)
+  dimnames(laws) <- list(paste0("pos ", pos),
+                         if (words && k > 0L) rownames(x$matrices$Pi0) else x$states)
+  laws
 }
 
 
@@ -747,22 +698,22 @@ loglik.dmm <- function(x, sequences, ncpu=2){
 }
 
 # Sizes n_h of the chains of the sample paths for the fitting, from the arguments 'positions'
-# and 'model.size' of fit_dmm()
-.model_sizes <- function(sequences, positions, model.size) {
+# and 'chain_size' of fit_dmm()
+.chain_sizes <- function(sequences, positions, chain_size) {
   own <- vapply(sequences, length, integer(1)) - 1L
   H <- length(sequences)
-  if (is.null(model.size)) {
+  if (is.null(chain_size)) {
     return(if (positions == "relative") own else rep(max(own), H))
   }
-  if (!is.numeric(model.size) || length(model.size) == 0L || any(!is.finite(model.size)) || any(model.size < 1) ||
-      any(model.size != round(model.size)))
-    stop("'model.size' must be a positive integer or a vector of positive integers", call. = FALSE)
-  if (!(length(model.size) %in% c(1L, H)))
-    stop("'model.size' must be one integer (size n common to all the sequences) or one integer ",
+  if (!is.numeric(chain_size) || length(chain_size) == 0L || any(!is.finite(chain_size)) || any(chain_size < 1) ||
+      any(chain_size != round(chain_size)))
+    stop("'chain_size' must be a positive integer or a vector of positive integers", call. = FALSE)
+  if (!(length(chain_size) %in% c(1L, H)))
+    stop("'chain_size' must be one integer (size n common to all the sequences) or one integer ",
          "per sequence (", H, " values)", call. = FALSE)
-  sizes <- as.integer(rep_len(model.size, H))
+  sizes <- as.integer(rep_len(chain_size, H))
   if (any(sizes < own))
-    stop("'model.size' must be at least the length of each sequence minus one: ",
+    stop("'chain_size' must be at least the length of each sequence minus one: ",
          "a sequence X_0, ..., X_m is (the beginning of) a chain of size n >= m", call. = FALSE)
   sizes
 }
@@ -772,10 +723,10 @@ loglik.dmm <- function(x, sequences, ncpu=2){
   own <- vapply(sequences, length, integer(1)) - 1L
   if (identical(x$positions, "relative")) return(pmax(own, 1L))
   if (identical(x$positions, "given")) {
-    if (length(sequences) != length(x$model.sizes) || any(own > x$model.sizes))
-      stop("The model was fitted with one size per sample path ('model.size'): give the ",
+    if (length(sequences) != length(x$chain_sizes) || any(own > x$chain_sizes))
+      stop("The model was fitted with one size per sequence ('chain_size'): give the ",
            "sample paths used for the fit, in the same order")
-    return(x$model.sizes)
+    return(x$chain_sizes)
   }
   if (max(own) > x$length) stop("Length of parameter sequences > Model length +1")
   rep(x$length, length(sequences))
@@ -868,7 +819,7 @@ bic.dmm <- function(x, sequences, ncpu=2) {
 #' @details The first \eqn{k} states are drawn from the initial law \code{object$init}; then each
 #'   state \eqn{X_t} is drawn from the row of \eqn{\Pi_{t/n}} given by the \eqn{k} previous states.
 #'
-#'   The argument \code{model_size} is deprecated since \pkg{drimmR} 1.2.0.9000, because its name
+#'   The argument \code{model_size} is deprecated since \pkg{drimmR} 1.2.1, because its name
 #'   suggested the length \eqn{n} of the model while it is the number of simulated states: use
 #'   \code{sequence_size}, which has the same meaning. The former call
 #'   \code{simulate(x, output_file, size)}, with positional arguments, still works but is
@@ -885,7 +836,7 @@ bic.dmm <- function(x, sequences, ncpu=2) {
 #'   \code{nsim} character vectors.
 #' @examples
 #' data(lambda, package = "drimmR")
-#' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+#' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init_estim = "freq")
 #' simulate(x, sequence_size = 100, seed = 1)
 #' simulate(x, nsim = 2, sequence_size = 50)
 simulate.dmm <- function(object, nsim = 1, seed = NULL, output_file = NULL, sequence_size = NULL,

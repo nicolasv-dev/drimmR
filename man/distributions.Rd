@@ -11,7 +11,7 @@ distributions(
   step = 1,
   output_file = NULL,
   plot = FALSE,
-  ncpu = 2
+  ...
 )
 }
 \arguments{
@@ -28,11 +28,11 @@ distributions(
 \item{plot}{If \code{TRUE}, the graph of the laws against the position is also returned
 (default \code{FALSE}).}
 
-\item{ncpu}{Kept for compatibility; the computation is sequential.}
+\item{...}{Not used (the former argument \code{ncpu} is ignored, with a warning).}
 }
 \value{
-A list of two elements: a matrix with the column \code{position} and one column for
-  each state, and the \pkg{ggplot2} graph if \code{plot = TRUE} (otherwise \code{NULL}).
+A list with the elements \code{values}, a matrix with the column \code{position} and one column for
+  each state, and \code{plot}, the \pkg{ggplot2} graph if \code{plot = TRUE} (otherwise \code{NULL}).
 }
 \description{
 Computes the laws of the state at the positions \code{start},
@@ -42,7 +42,7 @@ Computes the laws of the state at the positions \code{start},
 \examples{
 \donttest{
 data(lambda, package = "drimmR")
-x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init_estim = "freq")
 distributions(x, start = 1, end = 1000, step = 100, plot = TRUE)
 }
 }

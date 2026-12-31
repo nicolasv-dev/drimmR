@@ -23,15 +23,15 @@ test_that("state_distribution and distributions give the law of X_t", {
     ap <- all_paths(x, m)
     exact <- t(vapply(0:m, function(t) tapply(ap$prob, ap$paths[, t + 1], sum)[ab], numeric(2)))
     k <- x$order
-    all <- state_distribution(x, all.pos = TRUE)
+    all <- state_distribution(x, all_pos = TRUE)
     expect_equal(unname(all), unname(exact[(k:m) + 1, ]))
-    d <- distributions(x)[[1]]
+    d <- distributions(x)$values
     expect_equal(d[, "position"], 1:m)
     expect_equal(unname(d[, ab]), unname(exact[(1:m) + 1, ]))
-    expect_equal(unname(distributions(x, start = 0, end = 0)[[1]][, ab]), unname(exact[1, ]))
+    expect_equal(unname(distributions(x, start = 0, end = 0)$values[, ab]), unname(exact[1, ]))
   }
   x <- model_ab1()
-  expect_equal(as.vector(state_distribution(x, pos = 4)), unname(state_distribution(x, all.pos = TRUE)[4, ]))
+  expect_equal(as.vector(state_distribution(x, pos = 4)), unname(state_distribution(x, all_pos = TRUE)[4, ]))
 })
 
 test_that("reliability, availability, maintainability and failure rates", {
@@ -45,16 +45,16 @@ test_that("reliability, availability, maintainability and failure rates", {
     exactA <- vapply(0:k2, function(t) sum(ap$prob[up[, t + k]]), numeric(1))
     exactM <- vapply(0:k2, function(t) 1 - sum(ap$prob[rowSums(up[, 1:(t + k), drop = FALSE]) == 0]), numeric(1))
 
-    R <- reliability(x, k1 = 0, k2 = k2, upstates = U)[[1]]
+    R <- reliability(x, k1 = 0, k2 = k2, upstates = U)$values
     expect_equal(R[, "positions"], 0:k2)
     expect_equal(R[, "reliability"], exactR)
-    expect_equal(availability(x, k1 = 0, k2 = k2, upstates = U)[[1]][, "availability"], exactA)
-    expect_equal(maintainability(x, k1 = 0, k2 = k2, upstates = U)[[1]][, "maintainability"], exactM)
-    expect_equal(reliability(x, k1 = 2, k2 = k2, upstates = U)[[1]][, "reliability"], exactR[3:5])
+    expect_equal(availability(x, k1 = 0, k2 = k2, upstates = U)$values[, "availability"], exactA)
+    expect_equal(maintainability(x, k1 = 0, k2 = k2, upstates = U)$values[, "maintainability"], exactM)
+    expect_equal(reliability(x, k1 = 2, k2 = k2, upstates = U)$values[, "reliability"], exactR[3:5])
 
-    bmp <- failure_rate(x, k1 = 0, k2 = k2, upstates = U, failure.rate = "BMP")[[1]][, "BMP"]
+    bmp <- failure_rate(x, k1 = 0, k2 = k2, upstates = U, type = "BMP")$values[, "BMP"]
     expect_equal(bmp, 1 - exactR / c(1, exactR[-(k2 + 1)]))
-    rg <- failure_rate(x, k1 = 0, k2 = k2, upstates = U, failure.rate = "RG")[[1]][, "RG"]
+    rg <- failure_rate(x, k1 = 0, k2 = k2, upstates = U, type = "RG")$values[, "RG"]
     expect_equal(rg, -log(exactR / c(1, exactR[-(k2 + 1)])))
   }
 })
@@ -69,7 +69,7 @@ test_that("word probabilities are exact", {
     for (w in c("a", "ab", "aba", "bbab")) {
       h <- nchar(w)
       exact <- vapply(0:(m + 1 - h), function(p) sum(ap$prob[substr(seqs, p + 1, p + h) == w]), numeric(1))
-      got <- words_probabilities(w, c(0, m + 1 - h), x)[[1]][, 2]
+      got <- words_probabilities(w, c(0, m + 1 - h), x)$values[, 2]
       if (m + 1 - h == 0) got <- unname(word_probability(w, 0, x))
       expect_equal(got, exact)
     }
@@ -78,7 +78,7 @@ test_that("word probabilities are exact", {
   expect_equal(unname(word_probability("ab", 3, x)),
                unname(state_distribution(x, pos = 3)[1, "a"] * transition_matrix(x, 4)["a", "b"]))
   s <- c("a", "b", "b", "a", "a", "b")
-  res <- length_word_probabilities(2, s, c(1, 4), x)[[1]]
+  res <- length_word_probabilities(2, s, c(1, 4), x)$values
   expect_type(res$position, "integer")
   expect_type(res$probability, "double")
   expect_equal(res$word, c("ab", "bb", "ba", "aa"))

@@ -1,12 +1,12 @@
 data(lambda, package = "drimmR")
 dna <- c("a", "c", "g", "t")
 
-test_that("fit.method = 'mean' averages the estimators of sequences of different lengths", {
+test_that("fit_method = 'mean' averages the estimators of sequences of different lengths", {
   s1 <- lambda[1:2000]
   s2 <- lambda[3001:4200]
-  fit_mean <- fit_dmm(list(s1, s2), 1, 1, dna, init.estim = "freq", fit.method = "mean")
-  f1 <- fit_dmm(s1, 1, 1, dna, init.estim = "freq")
-  f2 <- fit_dmm(s2, 1, 1, dna, init.estim = "freq")
+  fit_mean <- fit_dmm(list(s1, s2), 1, 1, dna, init_estim = "freq", fit_method = "mean")
+  f1 <- fit_dmm(s1, 1, 1, dna, init_estim = "freq")
+  f2 <- fit_dmm(s2, 1, 1, dna, init_estim = "freq")
   expect_equal(fit_mean$length, length(s1) - 1)
   expect_equal(fit_mean$matrices, Map(function(a, b) (a + b) / 2, f1$matrices, f2$matrices))
 })
@@ -34,7 +34,7 @@ test_that("negative estimated probabilities give a clear warning", {
 
 test_that("names, data and citation", {
   x <- model_ab1(length = 10)
-  wp <- words_probabilities(c("ab", "ba"), c(0, 3), x)[[1]]
+  wp <- words_probabilities(c("ab", "ba"), c(0, 3), x)$values
   expect_equal(colnames(wp), c("position", "probability word 'ab'", "probability word 'ba'"))
   expect_type(lambda, "character")
   expect_length(lambda, 48502)
@@ -63,7 +63,7 @@ test_that("unnamed rows and initial law follow the order of the states given by 
   expect_equal(x2$init[c("uu", "ud", "du", "dd")], c(uu = 0.4, ud = 0.3, du = 0.2, dd = 0.1))
   # unnamed custom initial law in fit_dmm
   s <- c("u", "d", "u", "u", "d", "d", "u", "u", "u", "d")
-  expect_equal(fit_dmm(s, 1, 1, c("u", "d"), init.estim = c(0.7, 0.3))$init[["u"]], 0.7)
+  expect_equal(fit_dmm(s, 1, 1, c("u", "d"), init_estim = c(0.7, 0.3))$init[["u"]], 0.7)
 })
 
 test_that("negative least squares probabilities: support point matrices corrected", {

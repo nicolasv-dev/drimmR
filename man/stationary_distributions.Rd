@@ -28,8 +28,8 @@ stationary_distributions(
 returned (default \code{FALSE}).}
 }
 \value{
-A list of two elements: a matrix with the column \code{position} and one column for
-  each state, and the \pkg{ggplot2} graph if \code{plot = TRUE} (otherwise \code{NULL}).
+A list with the elements \code{values}, a matrix with the column \code{position} and one column for
+  each state, and \code{plot}, the \pkg{ggplot2} graph if \code{plot = TRUE} (otherwise \code{NULL}).
 }
 \description{
 Computes the stationary laws of the states at the positions
@@ -37,7 +37,7 @@ Computes the stationary laws of the states at the positions
 }
 \examples{
 data(lambda, package = "drimmR")
-x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init_estim = "freq")
 stationary_distributions(x, start = 1, end = 1000, step = 100, plot = TRUE)
 }
 \references{

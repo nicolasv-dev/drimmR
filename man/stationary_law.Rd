@@ -6,30 +6,31 @@
 \alias{getStationaryLaw}
 \title{Stationary Law of a Drifting Markov Model}
 \usage{
-stationary_law(x, pos, all.pos = FALSE, internal = FALSE, ncpu = 2)
+stationary_law(x, pos, ...)
 
-\method{stationary_law}{dmm}(x, pos, all.pos = FALSE, internal = FALSE, ncpu = 2)
+\method{stationary_law}{dmm}(x, pos, all_pos = FALSE, words = FALSE, ...)
 
-getStationaryLaw(x, pos, all.pos = FALSE, internal = FALSE, ncpu = 2)
+getStationaryLaw(x, pos, ...)
 }
 \arguments{
 \item{x}{An object of class \code{dmm}.}
 
 \item{pos}{Position \eqn{t}: an integer between 0 and the length \eqn{n} of the model. Not used
-if \code{all.pos = TRUE}.}
+if \code{all_pos = TRUE}.}
 
-\item{all.pos}{If \code{FALSE} (default), the stationary law at the position \code{pos}; if
+\item{...}{Arguments of the method. The former names \code{all.pos} and \code{internal} of
+\code{all_pos} and \code{words} are still accepted, and the former argument \code{ncpu} is
+ignored, with a warning.}
+
+\item{all_pos}{If \code{FALSE} (default), the stationary law at the position \code{pos}; if
 \code{TRUE}, the stationary laws at all the positions from 0 to \eqn{n}.}
 
-\item{internal}{For internal use only (the meaning of \code{TRUE} may change without notice):
-with \code{TRUE}, the stationary law of the words of length \eqn{k} instead of that of the
-states.}
-
-\item{ncpu}{Kept for compatibility; the computation is sequential.}
+\item{words}{If \code{TRUE}, the stationary law of the words of length \eqn{k} instead of that
+of the states (default \code{FALSE}). Without effect for the orders 0 and 1.}
 }
 \value{
-With \code{all.pos = FALSE}, a named vector giving the stationary law of the states at
-  the position \code{pos}; with \code{all.pos = TRUE}, a matrix giving it at each position from 0
+With \code{all_pos = FALSE}, a named vector giving the stationary law of the states (or
+  words) at the position \code{pos}; with \code{all_pos = TRUE}, a matrix giving it at each position from 0
   to \eqn{n} (one row for each position). For order 0, the law of the state at each position.
 }
 \description{
@@ -46,7 +47,7 @@ The stationary law \eqn{\mu_t} at position \eqn{t} is the solution of
 }
 \examples{
 data(lambda, package = "drimmR")
-x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init_estim = "freq")
 stationary_law(x, pos = 10)
 }
 \references{

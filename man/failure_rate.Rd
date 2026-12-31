@@ -10,9 +10,10 @@ failure_rate(
   k1 = 0L,
   k2,
   upstates,
-  failure.rate = c("BMP", "RG"),
+  type = c("BMP", "RG"),
   output_file = NULL,
-  plot = FALSE
+  plot = FALSE,
+  ...
 )
 
 failureRate(
@@ -20,9 +21,10 @@ failureRate(
   k1 = 0L,
   k2,
   upstates,
-  failure.rate = c("BMP", "RG"),
+  type = c("BMP", "RG"),
   output_file = NULL,
-  plot = FALSE
+  plot = FALSE,
+  ...
 )
 }
 \arguments{
@@ -36,17 +38,19 @@ failureRate(
 \item{upstates}{Character vector of the working states \eqn{U}, a non-empty subset of the
 states that does not contain all of them.}
 
-\item{failure.rate}{\code{"BMP"} (default) for the BMP-failure rate, \code{"RG"} for the
+\item{type}{\code{"BMP"} (default) for the BMP-failure rate, \code{"RG"} for the
 RG-failure rate.}
 
 \item{output_file}{Optional name of a file where the table is written.}
 
 \item{plot}{If \code{TRUE}, the graph of the failure rate against time is also returned
 (default \code{FALSE}).}
+
+\item{...}{Former name \code{failure.rate} of the argument \code{type}, still accepted.}
 }
 \value{
-A list of two elements: a matrix with the columns \code{positions} (the times from
-  \code{k1} to \code{k2}) and \code{BMP} or \code{RG}, and the \pkg{ggplot2} graph if
+A list with the elements \code{values}, a matrix with the columns \code{positions} (the times from
+  \code{k1} to \code{k2}) and \code{BMP} or \code{RG}, and \code{plot}, the \pkg{ggplot2} graph if
   \code{plot = TRUE} (otherwise \code{NULL}).
 }
 \description{
@@ -70,9 +74,9 @@ The BMP-failure rate, named after Barlow, Marshall and Proschan, is
 }
 \examples{
 data(lambda, package = "drimmR")
-x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init_estim = "freq")
 upstates <- c("c", "t")
-failure_rate(x, k1 = 0, k2 = 200, upstates = upstates, failure.rate = "BMP", plot = TRUE)
+failure_rate(x, k1 = 0, k2 = 200, upstates = upstates, type = "BMP", plot = TRUE)
 }
 \references{
 \insertRef{BaVe2018}{drimmR}

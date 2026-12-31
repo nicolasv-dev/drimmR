@@ -104,14 +104,14 @@ We simulate 10 complete sequences $X_0, \ldots, X_n$ and estimate the model from
 
 ```r
 seqs <- simulate(model, nsim = 10)
-estimate <- fit_dmm(seqs, order = 1, degree = 1, states = states, init.estim = "freq")
+estimate <- fit_dmm(seqs, order = 1, degree = 1, states = states, init_estim = "freq")
 ```
 
 The package provides the genome of the bacteriophage lambda (`lambda`, 48,502 nucleotides). We fit a linear model of order 1 and summarize it, with the goodness of fit of the sequence:
 
 ```r
 data(lambda, package = "drimmR")
-dmm <- fit_dmm(lambda, order = 1, degree = 1, states = states, init.estim = "freq")
+dmm <- fit_dmm(lambda, order = 1, degree = 1, states = states, init_estim = "freq")
 summary(dmm, lambda)
 ```
 
@@ -134,7 +134,7 @@ sequence 1  48502 -66482.78 133013.6 133224.5
 Considering `a` and `c` as working states, the reliability $R(l) = \mathbb{P}(X_0, \ldots, X_l \in \{a, c\})$ is computed by:
 
 ```r
-reliability(dmm, k1 = 0, k2 = 5, upstates = c("a", "c"))[[1]]
+reliability(dmm, k1 = 0, k2 = 5, upstates = c("a", "c"))$values
 ```
 
 ```

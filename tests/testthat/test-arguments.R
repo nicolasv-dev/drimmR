@@ -8,7 +8,7 @@ test_that("positions are checked (non-finite, negative, decimal, NA, vector, cha
   expect_error(transition_matrix(x), "'pos' must be given")
   expect_error(stationary_law(x, pos = Inf), "'pos' must be an integer")
   expect_error(stationary_law(x), "'pos' must be given")
-  expect_error(stationary_law(x, all.pos = "yes"), "'all.pos' must be TRUE or FALSE")
+  expect_error(stationary_law(x, all_pos = "yes"), "'all_pos' must be TRUE or FALSE")
   expect_error(state_distribution(x, pos = 0), "between 1 and n = 8")
 })
 
@@ -41,7 +41,7 @@ test_that("other arguments give clear errors instead of internal ones", {
   expect_error(print(x, digits = "a"), "'digits' must be a positive integer")
   expect_error(plot(x, contexts = list()), "'contexts' must be words")
   expect_error(simulate(x, seed = NA), "'seed' must be NULL or a single number")
-  expect_error(failure_rate(x, 0, 4, "a", failure.rate = "XX"), "\"BMP\" or \"RG\"")
+  expect_error(failure_rate(x, 0, 4, "a", type = "XX"), "\"BMP\" or \"RG\"")
   expect_error(dmm(c("a", "b"), "unif", list(diag(2), diag(2)), 1e9, 1, 10), "'order' is too large")
   expect_error(fit_dmm("a", 1, 1, c("a", "b")), "longer than the order")
   expect_error(fit_dmm(rep(c("a", "b"), 10), 1, 1e9, c("a", "b")), "'degree' must be smaller")
@@ -55,11 +55,19 @@ test_that("nsim given by name is never taken for the former positional output_fi
   expect_false(file.exists("out.txt"))
 })
 
-test_that("positions and model.size of fit_dmm() are checked", {
+test_that("positions and chain_size of fit_dmm() are checked", {
   s <- list(rep(c("a", "b", "b"), 20), rep(c("a", "b"), 15))
   expect_error(fit_dmm(s, 1, 1, c("a", "b"), positions = "x"), "\"absolute\" or \"relative\"")
   expect_error(fit_dmm(s, 1, 1, c("a", "b"), positions = NA), "\"absolute\" or \"relative\"")
-  expect_error(fit_dmm(s, 1, 1, c("a", "b"), model.size = Inf), "'model.size' must be a positive integer")
-  expect_error(fit_dmm(s, 1, 1, c("a", "b"), model.size = 10), "at least the length of each sequence")
-  expect_error(fit_dmm(s, 1, 1, c("a", "b"), model.size = 100, positions = "relative"), "not both")
+  expect_error(fit_dmm(s, 1, 1, c("a", "b"), chain_size = Inf), "'chain_size' must be a positive integer")
+  expect_error(fit_dmm(s, 1, 1, c("a", "b"), chain_size = 10), "at least the length of each sequence")
+  expect_error(fit_dmm(s, 1, 1, c("a", "b"), chain_size = 100, positions = "relative"), "not both")
+})
+
+test_that("choices are checked", {
+  x <- model_ab1(8)
+  s <- rep(c("a", "b", "b"), 20)
+  expect_error(fit_dmm(s, 1, 1, c("a", "b"), init_estim = "x"), "'init_estim' must be one of")
+  expect_error(fit_dmm(s, 1, 1, c("a", "b"), fit_method = 1), "'fit_method' must be one of")
+  expect_error(plot(x, what = NA), "'what' must be one of")
 })

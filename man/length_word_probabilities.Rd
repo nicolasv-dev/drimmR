@@ -33,8 +33,8 @@ returned: one for all the words, then one for each last state of the words (defa
 \code{FALSE}).}
 }
 \value{
-A list of two elements: a data frame with the columns \code{position}, \code{word} and
-  \code{probability}, and the list of \pkg{ggplot2} graphs if \code{plot = TRUE} (otherwise
+A list with the elements \code{values}, a data frame with the columns \code{position}, \code{word} and
+  \code{probability}, and \code{plot}, the list of \pkg{ggplot2} graphs if \code{plot = TRUE} (otherwise
   \code{NULL}).
 }
 \description{
@@ -61,7 +61,7 @@ The probability of the word \eqn{w_1 \ldots w_m} starting at position \eqn{p},
 }
 \examples{
 data(lambda, package = "drimmR")
-x <- fit_dmm(lambda[1:1000], 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+x <- fit_dmm(lambda[1:1000], 1, 1, c("a", "c", "g", "t"), init_estim = "freq")
 length_word_probabilities(2, lambda, c(1, 998), x, plot = TRUE)
 }
 \references{

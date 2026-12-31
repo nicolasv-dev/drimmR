@@ -37,7 +37,7 @@ Plots the transition probabilities, or the stationary laws of the states,
 }
 \examples{
 data(lambda, package = "drimmR")
-x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq")
+x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init_estim = "freq")
 plot(x)
 plot(x, what = "stationary")
 }

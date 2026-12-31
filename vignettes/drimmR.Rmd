@@ -311,7 +311,9 @@ Table: Functions of `drimmR` by task.
 
 Since version 1.2.1, all the functions follow the same naming style. The former names
 `fitdmm()`, `getTransitionMatrix()`, `getStationaryLaw()`, `getDistribution()`,
-`lengthWord_probabilities()` and `failureRate()` remain available as aliases.
+`lengthWord_probabilities()` and `failureRate()` remain available as aliases,
+and so do the former names of the arguments (`init.estim`, `fit.method`, `all.pos`,
+`failure.rate`).
 
 ## Estimation of drifting Markov models {#subsection_pack_estim}
 
@@ -334,13 +336,13 @@ The different **arguments** of this function are:
 -   `states`: Vector of states space of length s \> 1 (the states are
     sorted in alphabetical order in the estimated model)
 
--   `init.estim`: Method used to estimate the initial law, i.e., the law
+-   `init_estim`: Method used to estimate the initial law, i.e., the law
     of the word $X_0 \cdots X_{k-1}$: "stationary" (default, stationary law
     of $\Pi_{\frac{k-1}{n}}$ on the words of length `order`), "mle", "freq",
     "prod", "unif", or a numeric vector giving the initial law of the words
     of length `order`
 
--   `fit.method`: "sum" (default, least squares estimator over all the
+-   `fit_method`: "sum" (default, least squares estimator over all the
     sequences) or "mean" (mean of the estimators computed on each
     sequence)
 
@@ -351,7 +353,7 @@ sequence called `lambda`.
 ```{r}
 data(lambda, package = "drimmR")
 states <- c("a","c","g","t")
-dmm <- fit_dmm(lambda, 1, 1, states, init.estim="freq", fit.method="sum")
+dmm <- fit_dmm(lambda, 1, 1, states, init_estim="freq", fit_method="sum")
 dmm
 ```
 
@@ -396,7 +398,7 @@ where $\mu$ is the initial law of the model.
 ```{r}
 data(lambda, package = "drimmR")
 sequence <- c("a","g","g","t","c","g","a","t","a","a","a")
-dmm <-fit_dmm(lambda, 1, 1, c('a','c','g','t'), init.estim = "freq")
+dmm <-fit_dmm(lambda, 1, 1, c('a','c','g','t'), init_estim = "freq")
 
 logLik(dmm, sequence)
 
@@ -414,7 +416,7 @@ given position. The function has the following arguments :
 
 ```{r}
 data(lambda)
-dmm <- fit_dmm(lambda, 1, 1, c('a','c','g','t'),init.estim = "freq")
+dmm <- fit_dmm(lambda, 1, 1, c('a','c','g','t'),init_estim = "freq")
 t <- 10
 transition_matrix(dmm,pos=t)
 ```
@@ -426,19 +428,19 @@ position or for all positions along the list of sequence(s).
 
 -   `pos`: position along the sequence (integer)
 
--   `all.pos`: FALSE (default, evaluation at pos index) ; TRUE
+-   `all_pos`: FALSE (default, evaluation at pos index) ; TRUE
     (evaluation for all pos index)
 
--   `internal`: FALSE (default) ; TRUE (for internal use of fit_dmm
-    initial law)
+-   `words`: FALSE (default, law of the states) ; TRUE (law of the words
+    of length $k$, for a model of order $k > 1$)
 
 ```{r}
 data(lambda, package = "drimmR")
 sequence <- sample(lambda, 30, replace=TRUE )
-dmm <- fit_dmm(sequence, 1, 1, c('a','c','g','t'), init.estim = "freq")
+dmm <- fit_dmm(sequence, 1, 1, c('a','c','g','t'), init_estim = "freq")
 t <- 10
 stationary_law(dmm,pos=t)
-stationary_law(dmm,all.pos=TRUE)
+stationary_law(dmm,all_pos=TRUE)
 ```
 
 ### Analysis of a model {#subsection_pack_analysis}
@@ -462,14 +464,11 @@ position; it has the following **arguments**:
 
 -   `output_file`: A file containing the probability
 
--   `internal`: FALSE (default) ; TRUE (for internal use of word
-    applications)
-
 It returns the numerical value of the probability.\
 
 ```{r}
 data(lambda, package = "drimmR")
-dmm <- fit_dmm(lambda, 1, 1, c('a','c','g','t'), init.estim = "freq")
+dmm <- fit_dmm(lambda, 1, 1, c('a','c','g','t'), init_estim = "freq")
 word_probability("cgt",10,dmm,output_file=tempfile("drimmR"))
 ```
 
@@ -485,21 +484,18 @@ positions. It has the following **arguments**:
 
 -   `output_file`: A file containing the probabilities
 
--   `internal`: FALSE (default) ; TRUE (for internal use of word
-    applications)
-
 -   `plot`: display a figure plot of word probabilities along the
     positions if TRUE
 
-It returns a numerical vector of probabilities computed at the positions
-given in `pos`.\
+It returns a list with the elements `values` (a data frame of the probabilities at
+the positions given in `pos`) and `plot`.\
 
 ```{r}
 data(lambda, package = "drimmR")
-dmm <- fit_dmm(lambda, 1, 1, c('a','c','g','t'), init.estim = "freq", fit.method="sum")
+dmm <- fit_dmm(lambda, 1, 1, c('a','c','g','t'), init_estim = "freq", fit_method="sum")
 res <- word_probabilities("cgt", c(100, length(lambda)-3), dmm, output_file=tempfile("drimmR"), plot=TRUE)
-head(res[[1]], n=10)
-res[2]
+head(res$values, n=10)
+res$plot
 ```
 
 The function `words_probabilities` computes the probabilities of a word at
@@ -517,22 +513,22 @@ given positions; it has the following **arguments**:
 -   `plot`: display a figure plot of word probabilities along the
     positions if TRUE
 
-It returns a data frame of probabilities computed for each element of
-`words` at the positions given in `pos`.\
+It returns a list with the elements `values` (a data frame of the probabilities of
+each element of `words` at the positions given in `pos`) and `plot`.\
 
 ```
 data(lambda, package = "drimmR")
-dmm <- fit_dmm(lambda, 1, 1, c('a','c','g','t'), init.estim = "freq")
+dmm <- fit_dmm(lambda, 1, 1, c('a','c','g','t'), init_estim = "freq")
 res <- words_probabilities(c("atcgattc", "taggct", "ggatcgg"), c(100, length(lambda)-8), dmm, output_file=tempfile("drimmR"), plot=TRUE)
-head(res[[1]], n=10)
-res[2]
+head(res$values, n=10)
+res$plot
 ```
 
 1.  The function `length_word_probabilities` computes the probabilities of
     occurrence of the observed word of given size in a sequence at
     several positions. This function has the following **arguments**:
 
--   `n`: Integer, the given length of the word
+-   `m`: Integer, the given length of the word
 
 -   `sequence`: Vector of characters representing the sequence
 
@@ -546,13 +542,14 @@ res[2]
 -   `plot` display several figure plots of probabilities of appearance
     of words along the positions if TRUE
 
-It returns a data frame of probability by position\
+It returns a list with the elements `values` (a data frame of probabilities by
+position) and `plot`.\
 
 ```{r}
 data(lambda, package = "drimmR")
-dmm <- fit_dmm(lambda, 1, 1, c('a','c','g','t'), init.estim = "freq")
+dmm <- fit_dmm(lambda, 1, 1, c('a','c','g','t'), init_estim = "freq")
 res <- length_word_probabilities(2, lambda, c(100, length(lambda)-2), dmm, output_file=tempfile("drimmR"), plot=TRUE)
-res[2]
+res$plot
 ```
 
 ## Simulation of drifting Markov models {#subsection_pack_simul}
@@ -581,7 +578,7 @@ ones.
 
 ```{r}
 data(lambda, package = "drimmR")
-dmm <- fit_dmm(lambda, 1, 1, c('a','c','g','t'), init.estim = "freq")
+dmm <- fit_dmm(lambda, 1, 1, c('a','c','g','t'), init_estim = "freq")
 # simulate a sequence of length 20 000 from dmm
 sim <- simulate(dmm, output_file = tempfile("drimmR"), sequence_size = 20000, seed = 1)
 head(sim, 30)
@@ -621,11 +618,12 @@ the following **arguments**:
 The function `failure_rate` enables to select the type of evaluated
 failure rate with an additional argument :
 
--   `failure.rate`: Default="BMP", then the BMP-failure rate is
-    computed. If failure.rate= "RG", then the RG-failure rate is
+-   `type`: Default="BMP", then the BMP-failure rate is
+    computed. If `type = "RG"`, then the RG-failure rate is
     computed.
 
-These functions return a list: a matrix with the positions $l$ from `k1`
+These functions return a list with the elements `values` and `plot` (a graphic if
+`plot = TRUE`): `values` is a matrix with the positions $l$ from `k1`
 to `k2` and the values of the corresponding reliability measure given by
 the formulas of Section [2.2](#subsection_rel), the initial law
 $\boldsymbol{\alpha}$ being the initial law of the model (for instance
@@ -636,7 +634,7 @@ system starts in a working state), and the plot if `plot=TRUE`.
 
 ```{r}
 data(lambda, package = "drimmR")
-dmm <- fit_dmm(lambda, 1, 1, c("a","c","g","t"), init.estim ="freq", fit.method="sum")
+dmm <- fit_dmm(lambda, 1, 1, c("a","c","g","t"), init_estim ="freq", fit_method="sum")
 reliability(dmm, k1=1, k2=10, upstates=c("a","c"),output_file = tempfile("drimmR"), plot=TRUE)
 ```
 
@@ -644,7 +642,7 @@ reliability(dmm, k1=1, k2=10, upstates=c("a","c"),output_file = tempfile("drimmR
 
 ```{r}
 data(lambda, package = "drimmR")
-dmm <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init.estim = "freq", fit.method="sum")
+dmm <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init_estim = "freq", fit_method="sum")
 availability(dmm, k1=1, k2=10, upstates=c("a","c"), output_file = tempfile("drimmR"), plot=TRUE)
 ```
 
@@ -652,7 +650,7 @@ availability(dmm, k1=1, k2=10, upstates=c("a","c"), output_file = tempfile("drim
 
 ```{r}
 data(lambda, package = "drimmR")
-dmm <- fit_dmm(lambda, 1, 1, c("a","c","g","t"), init.estim="freq", fit.method="sum")
+dmm <- fit_dmm(lambda, 1, 1, c("a","c","g","t"), init_estim="freq", fit_method="sum")
 maintainability(dmm, k1=1, k2=10, upstates=c("a","c"), output_file = tempfile("drimmR"), plot=TRUE)
 ```
 
@@ -660,8 +658,8 @@ maintainability(dmm, k1=1, k2=10, upstates=c("a","c"), output_file = tempfile("d
 
 ```{r}
 data(lambda, package = "drimmR")
-dmm <- fit_dmm(lambda, 1, 1, c("a","c","g","t"), init.estim="freq", fit.method="sum")
-failure_rate(dmm, k1=1, k2=10, upstates=c("a","c"), failure.rate="BMP", output_file=tempfile("drimmR"), plot=TRUE)
+dmm <- fit_dmm(lambda, 1, 1, c("a","c","g","t"), init_estim="freq", fit_method="sum")
+failure_rate(dmm, k1=1, k2=10, upstates=c("a","c"), type="BMP", output_file=tempfile("drimmR"), plot=TRUE)
 ```
 
 # Concluding remarks {#concluding}

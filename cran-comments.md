@@ -9,6 +9,9 @@ drimmR 1.2.1 follows 1.2.0 (2026-12-01). Changes (see NEWS.md):
   different lengths;
 * arguments checked in all the functions, with clear error messages;
 * bug fix in `word_probability()` with several words;
+* bug fix in `fit_dmm()`: wrong estimates, depending on the locale, when the states mix
+  upper and lower case letters; states of several characters are supported;
+* bug fix in `failure_rate()` for large times;
 * help pages proofread;
 * the reliability functions are generic functions, whose methods are also declared to
   the generic functions of smmR with the same names (delayed S3 registration), hence

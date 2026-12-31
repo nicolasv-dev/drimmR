@@ -159,6 +159,6 @@ Claude (Anthropic, model Claude Opus 5.5, used through Claude Code) was used fro
 
 # Acknowledgements
 
-We acknowledge the project AStERiCs _Apprentissage Statistique à l'Echelle pour la Représentation et la Classification non-supervisées_ (RIN project funded by the Normandy Region), DAISI on Biomedical Data Classification (co-financed by the European Union with the European Regional Development Fund (ERDF) and by the Normandy Region), and the French Agence Nationale de la Recherche (ANR), under grant ANR-21-CE40-005 (project HSMM-INCA). We thank Geoffray Brelurut, Annthomy Gilles, Arnaud Lefebvre, Corentin Lothodé and Victor Mataigne for their contributions to the first versions of the package.
+We acknowledge the project AStERiCs _Apprentissage Statistique à l'Echelle pour la Représentation et la Classification non-supervisées_ (RIN project funded by the Normandy Region), DAISI on Biomedical Data Classification (co-financed by the European Union with the European Regional Development Fund (ERDF) and by the Normandy Region), and the French Agence Nationale de la Recherche (ANR), under grant ANR-21-CE40-0005 (project HSMM-INCA). We thank Geoffray Brelurut, Annthomy Gilles, Arnaud Lefebvre, Corentin Lothodé and Victor Mataigne for their contributions to the first versions of the package.
 
 # References

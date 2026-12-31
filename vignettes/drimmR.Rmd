@@ -61,10 +61,10 @@ implementing estimation and prediction methods: the `hsmm` `R` package
 **@bulla_hsmm_2010** and the `mhsmm` `R` package **@oconnell_hidden_2011**.
 
 Note that there is no `R` package developed for drifting Markov models
-(DMMs). Thus the purpose of this paper is to present an `R` package that
+(DMMs). Thus the purpose of this vignette is to present an `R` package that
 we have developed, called `drimmR`, which performs estimation and
 simulation for such models, as well as the estimation of associated
-reliability measures. The aim of this paper is to describe the different
+reliability measures. The aim of this vignette is to describe the different
 possibilities of this package. To summarize, the package `drimmR` that
 we present deals with different problems:
 
@@ -533,7 +533,7 @@ res$plot
 -   `sequence`: Vector of characters representing the sequence
 
 -   `pos`: Vector of integer positions of the word along the sequence.
-    It it is given by a `start` and `end` point
+    It is given by a `start` and `end` point
 
 -   `x`: An object of class `dmm`
 
@@ -664,7 +664,7 @@ failure_rate(dmm, k1=1, k2=10, upstates=c("a","c"), type="BMP", output_file=temp
 
 # Concluding remarks {#concluding}
 
-To conclude, in this paper we have presented `drimmR`, an `R` package
+To conclude, in this vignette we have presented `drimmR`, an `R` package
 for simulation, estimation and reliability and survival analysis of
 drifting Markov models. These are versatile stochastic models of Markov
 type capable of taking into account a time non-homogeneity of a known,

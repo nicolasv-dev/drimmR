@@ -34,7 +34,7 @@ variables:
         libfontconfig1-dev libharfbuzz-dev libfribidi-dev libfreetype6-dev
         libpng-dev libtiff5-dev libjpeg-dev tidy libv8-dev
     # Imports du paquet + Suggests utiles pour la vignette, le site et les tests.
-    - R -q -e 'install.packages(c("seqinr", "Rdpack", "testthat", "V8"),
+    - R -q -e 'install.packages(c("seqinr", "Rdpack", "testthat", "V8", "smmR"),
         Ncpus = 4, ask = FALSE)'
 
 build_site:
@@ -85,7 +85,7 @@ check_devel:
         libfontconfig1-dev libharfbuzz-dev libfribidi-dev libfreetype6-dev
         libpng-dev libtiff5-dev libjpeg-dev
     - R -q -e 'install.packages(c("seqinr", "Rdpack", "testthat", "ggplot2",
-        "knitr", "rmarkdown"), Ncpus = 4, ask = FALSE)'
+        "knitr", "rmarkdown", "smmR"), Ncpus = 4, ask = FALSE)'
   script:
     - R CMD build .
     - R CMD check --as-cran --no-manual drimmR_*.tar.gz

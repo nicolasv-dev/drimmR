@@ -1,6 +1,6 @@
 # Drift Markov Model
 
-[![PLMLab build status](https://plmlab.math.cnrs.fr/lmrs/statistique/drimmR/badges/master/pipeline.svg)](https://plmlab.math.cnrs.fr/lmrs/statistique/drimmR/-/pipelines) [![CRAN versions](https://www.r-pkg.org/badges/version/drimmR)](https://CRAN.R-project.org/package=drimmR) [![CRAN logs](https://cranlogs.r-pkg.org/badges/drimmR)](https://CRAN.R-project.org/package=drimmR) [![RDocumentation](https://api.rdocumentation.org/badges/version/drimmR)](https://www.rdocumentation.org/packages/drimmR)
+[![CRAN versions](https://www.r-pkg.org/badges/version/drimmR)](https://CRAN.R-project.org/package=drimmR) [![CRAN logs](https://cranlogs.r-pkg.org/badges/drimmR)](https://CRAN.R-project.org/package=drimmR) [![RDocumentation](https://api.rdocumentation.org/badges/version/drimmR)](https://www.rdocumentation.org/packages/drimmR)
 
 ## Description
 
@@ -17,7 +17,7 @@ of drifting Markov models. The implemented methods are described in:
 
 ## Contribute
 
-The reference repository is at [PLMLab](https://plmlab.math.cnrs.fr/lmrs/statistique/drimmR/). It is mirrored on [GitHub](https://github.com/nicolasv-dev/drimmR), where anyone can [open an issue](https://github.com/nicolasv-dev/drimmR/issues) to report a problem, ask a question or propose a change. See [CONTRIBUTING.md](CONTRIBUTING.md).
+The package is developed on [GitHub](https://github.com/nicolasv-dev/drimmR), where anyone can [open an issue](https://github.com/nicolasv-dev/drimmR/issues) to report a problem, ask a question or propose a change. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Install
 
@@ -27,13 +27,13 @@ The reference repository is at [PLMLab](https://plmlab.math.cnrs.fr/lmrs/statist
 install.packages('drimmR')
 ```
 
-* Install latest development version from `git`:
+* Install latest development version from GitHub:
 
 ```R
 if (!require("devtools")) {
   install.packages("devtools")
 }
-devtools::install_git("https://plmlab.math.cnrs.fr/lmrs/statistique/drimmR", dependencies = TRUE, build_vignettes = FALSE)
+devtools::install_github("nicolasv-dev/drimmR", dependencies = TRUE, build_vignettes = FALSE)
 ```
 
 ## Getting started

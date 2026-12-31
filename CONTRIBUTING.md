@@ -1,7 +1,6 @@
 # Contributing to drimmR
 
-Thank you for your interest in `drimmR`. The reference repository is on
-[PLMLab](https://plmlab.math.cnrs.fr/lmrs/statistique/drimmR); it is mirrored on
+Thank you for your interest in `drimmR`. The package is developed on
 [GitHub](https://github.com/nicolasv-dev/drimmR), where anyone can open an issue.
 
 ## Reporting a problem or asking a question
@@ -17,10 +16,9 @@ best-effort basis: we try to answer within a few weeks.
 ## Contributing code or documentation
 
 1. Please first open an issue to discuss the change you wish to make.
-2. Changes are proposed as pull requests on GitHub (or merge requests on PLMLab for
-   members of the project). They are reviewed and integrated in the PLMLab repository,
-   which is then mirrored on GitHub; please do not expect a pull request to be merged
-   directly on GitHub.
+2. Changes are proposed as pull requests on GitHub. They are reviewed and integrated by
+   the maintainer, who then updates the GitHub repository; please do not expect a pull
+   request to be merged directly on GitHub.
 3. Before proposing a change, please check that:
    * the unit tests pass and the package check is clean:
      `R CMD build .` then `R CMD check --as-cran drimmR_*.tar.gz`;

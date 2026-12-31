@@ -42,7 +42,6 @@ Description: Estimation, simulation and exact computation of reliability
     described in Vergne (2008) <doi:10.2202/1544-6115.1326> and Barbu and
     Vergne (2019) <doi:10.1007/s11009-018-9682-8>.
 URL: https://github.com/nicolasv-dev/drimmR,
-    https://plmlab.math.cnrs.fr/lmrs/statistique/drimmR,
     https://lmrs.pages.math.cnrs.fr/statistique/drimmR/
 BugReports: https://github.com/nicolasv-dev/drimmR/issues
 License: GPL-3

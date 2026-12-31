@@ -12,7 +12,8 @@ drimmR 1.2.1 follows 1.2.0 (2026-12-01). Changes (see NEWS.md):
 * help pages proofread;
 * the reliability functions are generic functions, whose methods are also declared to
   the generic functions of smmR with the same names (delayed S3 registration), hence
-  smmR in Suggests: both packages can be attached together.
+  smmR in Suggests: both packages can be attached together, in any order, with smmR
+  1.1.0 or later (not yet on CRAN).
 
 This version is described in an article to be submitted to The R Journal, which asks
 for the version described to be on CRAN.

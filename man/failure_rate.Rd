@@ -83,7 +83,7 @@ The BMP-failure rate, named after Barlow, Marshall and Proschan, is
 \note{
 The package \pkg{smmR} has a generic function \code{failureRate} for semi-Markov models. The
   method for the class \code{dmm} is declared to both generic functions: both packages can be
-  attached, in any order (with \pkg{smmR} 1.2.0 or later).
+  attached, in any order (with \pkg{smmR} 1.1.0 or later).
 }
 \examples{
 data(lambda, package = "drimmR")

@@ -58,7 +58,7 @@ Let \eqn{E} be the state space, split into the working states \eqn{U} (the
 \note{
 The package \pkg{smmR} has a generic function with the same name for semi-Markov models. The
   method for the class \code{dmm} is declared to both generic functions: both packages can be
-  attached, in any order (with \pkg{smmR} 1.2.0 or later).
+  attached, in any order (with \pkg{smmR} 1.1.0 or later).
 }
 \examples{
 data(lambda, package = "drimmR")

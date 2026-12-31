@@ -2,19 +2,25 @@
 % Please edit documentation in R/metrics.R
 \name{stationary_distributions}
 \alias{stationary_distributions}
+\alias{stationary_distributions.dmm}
 \title{Stationary Laws of a Drifting Markov Model over a Range of Positions}
 \usage{
-stationary_distributions(
+stationary_distributions(x, ...)
+
+\method{stationary_distributions}{dmm}(
   x,
   start = 1,
   end = NULL,
   step = 1,
   output_file = NULL,
-  plot = FALSE
+  plot = FALSE,
+  ...
 )
 }
 \arguments{
 \item{x}{An object of class \code{dmm}.}
+
+\item{...}{Not used: an unknown argument is an error.}
 
 \item{start}{First position (default 1).}
 

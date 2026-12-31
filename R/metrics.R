@@ -16,6 +16,7 @@
 #' @param output_file Optional name of a file where the table is written.
 #' @param plot If \code{TRUE}, the graph of the stationary laws against the position is also
 #'   returned (default \code{FALSE}).
+#' @param ... Not used: an unknown argument is an error.
 #' @author Alexandre Seiller
 #' @return A list with the elements \code{values}, a matrix with the column \code{position} and one column for
 #'   each state, and \code{plot}, the \pkg{ggplot2} graph if \code{plot = TRUE} (otherwise \code{NULL}).
@@ -30,7 +31,15 @@
 #' data(lambda, package = "drimmR")
 #' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init_estim = "freq")
 #' stationary_distributions(x, start = 1, end = 1000, step = 100, plot = TRUE)
-stationary_distributions <- function(x, start = 1, end = NULL, step = 1, output_file=NULL, plot=FALSE){
+stationary_distributions <- function(x, ...) {
+  UseMethod("stationary_distributions", x)
+}
+
+#' @rdname stationary_distributions
+#' @export
+stationary_distributions.dmm <- function(x, start = 1, end = NULL, step = 1, output_file=NULL, plot=FALSE, ...) {
+
+  .former_args(list(), ...)
 
   .check_dmm(x)
   .check_flag(plot, "plot")
@@ -94,7 +103,13 @@ stationary_distributions <- function(x, start = 1, end = NULL, step = 1, output_
 #' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init_estim = "freq")
 #' distributions(x, start = 1, end = 1000, step = 100, plot = TRUE)
 #' }
-distributions <- function(x, start = 1, end = NULL, step = 1, output_file=NULL, plot=FALSE, ...) {
+distributions <- function(x, ...) {
+  UseMethod("distributions", x)
+}
+
+#' @rdname distributions
+#' @export
+distributions.dmm <- function(x, start = 1, end = NULL, step = 1, output_file=NULL, plot=FALSE, ...) {
 
   .former_args(list(), ...)
 

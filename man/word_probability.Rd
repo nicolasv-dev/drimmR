@@ -2,9 +2,12 @@
 % Please edit documentation in R/word.R
 \name{word_probability}
 \alias{word_probability}
+\alias{word_probability.dmm}
 \title{Probability of a Word at a Position}
 \usage{
-word_probability(word, pos, x, output_file = NULL, ...)
+word_probability(word, pos, x, ...)
+
+\method{word_probability}{dmm}(word, pos, x, output_file = NULL, ...)
 }
 \arguments{
 \item{word}{A word, as a character string of states (for example \code{"acg"}), or a character
@@ -15,9 +18,9 @@ the model.}
 
 \item{x}{An object of class \code{dmm}.}
 
-\item{output_file}{Optional name of a file where the probabilities are written.}
-
 \item{...}{Not used (the former argument \code{ncpu} is ignored, with a warning).}
+
+\item{output_file}{Optional name of a file where the probabilities are written.}
 }
 \value{
 A named numeric vector: the probability of each word at the position \code{pos}.

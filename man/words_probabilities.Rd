@@ -2,9 +2,12 @@
 % Please edit documentation in R/word.R
 \name{words_probabilities}
 \alias{words_probabilities}
+\alias{words_probabilities.dmm}
 \title{Probabilities of Several Words over a Range of Positions}
 \usage{
-words_probabilities(words, pos, x, output_file = NULL, plot = FALSE)
+words_probabilities(words, pos, x, ...)
+
+\method{words_probabilities}{dmm}(words, pos, x, output_file = NULL, plot = FALSE, ...)
 }
 \arguments{
 \item{words}{A character vector of words, each one a character string of states.}
@@ -13,6 +16,8 @@ words_probabilities(words, pos, x, output_file = NULL, plot = FALSE)
 starting positions.}
 
 \item{x}{An object of class \code{dmm}.}
+
+\item{...}{Not used: an unknown argument is an error.}
 
 \item{output_file}{Optional name of a file where the table is written.}
 

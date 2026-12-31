@@ -2,19 +2,23 @@
 % Please edit documentation in R/word.R, R/zzz-aliases.R
 \name{length_word_probabilities}
 \alias{length_word_probabilities}
+\alias{length_word_probabilities.dmm}
 \alias{lengthWord_probabilities}
 \title{Probabilities of the Observed Words of a Given Length along a Sequence}
 \usage{
-length_word_probabilities(
+length_word_probabilities(m, sequence, pos, x, ...)
+
+\method{length_word_probabilities}{dmm}(
   m,
   sequence,
   pos,
   x,
   output_file = NULL,
-  plot = FALSE
+  plot = FALSE,
+  ...
 )
 
-lengthWord_probabilities(m, sequence, pos, x, output_file = NULL, plot = FALSE)
+lengthWord_probabilities(m, sequence, pos, x, ...)
 }
 \arguments{
 \item{m}{Length of the words (positive integer).}
@@ -25,6 +29,8 @@ lengthWord_probabilities(m, sequence, pos, x, output_file = NULL, plot = FALSE)
 \code{sequence} (1 for its first element).}
 
 \item{x}{An object of class \code{dmm}.}
+
+\item{...}{Not used: an unknown argument is an error.}
 
 \item{output_file}{Optional name of a file where the table is written.}
 

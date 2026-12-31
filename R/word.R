@@ -32,7 +32,13 @@
 #' data(lambda, package = "drimmR")
 #' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init_estim = "freq")
 #' word_probability("aggctga", 4, x)
-word_probability <-function(word, pos, x, output_file=NULL, ...){
+word_probability <- function(word, pos, x, ...) {
+  UseMethod("word_probability", x)
+}
+
+#' @rdname word_probability
+#' @export
+word_probability.dmm <- function(word, pos, x, output_file=NULL, ...) {
 
   .former_args(list(), ...)
 
@@ -73,6 +79,7 @@ word_probability <-function(word, pos, x, output_file=NULL, ...){
 #' @param output_file Optional name of a file where the table is written.
 #' @param plot If \code{TRUE}, the graph of the probabilities against the position is also
 #'   returned (default \code{FALSE}).
+#' @param ... Not used: an unknown argument is an error.
 #' @author Victor Mataigne, Alexandre Seiller
 #' @return A list with the elements \code{values}, a data frame with the columns \code{position} and
 #'   \code{probability}, and the \pkg{ggplot2} graph if \code{plot = TRUE} (otherwise \code{NULL}).
@@ -87,7 +94,15 @@ word_probability <-function(word, pos, x, output_file=NULL, ...){
 #' data(lambda, package = "drimmR")
 #' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init_estim = "freq")
 #' word_probabilities("aggctga", c(100, 300), x, plot = TRUE)
-word_probabilities <-function(word, pos, x,  output_file=NULL,plot=FALSE){
+word_probabilities <- function(word, pos, x, ...) {
+  UseMethod("word_probabilities", x)
+}
+
+#' @rdname word_probabilities
+#' @export
+word_probabilities.dmm <- function(word, pos, x,  output_file=NULL,plot=FALSE, ...) {
+
+  .former_args(list(), ...)
   proba <- c()
 
   .check_dmm(x)
@@ -143,6 +158,7 @@ word_probabilities <-function(word, pos, x,  output_file=NULL,plot=FALSE){
 #' @param output_file Optional name of a file where the table is written.
 #' @param plot If \code{TRUE}, the graphs of the probabilities against the position (one for each
 #'   word) are also returned (default \code{FALSE}).
+#' @param ... Not used: an unknown argument is an error.
 #' @author Victor Mataigne, Alexandre Seiller
 #' @return A list of two elements: a data frame with the column \code{position} and one column of
 #'   probabilities for each word, and \code{plot}, the list of \pkg{ggplot2} graphs if \code{plot = TRUE}
@@ -159,7 +175,15 @@ word_probabilities <-function(word, pos, x,  output_file=NULL,plot=FALSE){
 #' x <- fit_dmm(lambda, 1, 1, c("a", "c", "g", "t"), init_estim = "freq")
 #' words <- c("atcgattc", "taggct", "ggatcgg")
 #' words_probabilities(words, pos = c(100, 300), x, plot = TRUE)
-words_probabilities <- function(words, pos, x, output_file=NULL, plot=FALSE) {
+words_probabilities <- function(words, pos, x, ...) {
+  UseMethod("words_probabilities", x)
+}
+
+#' @rdname words_probabilities
+#' @export
+words_probabilities.dmm <- function(words, pos, x, output_file=NULL, plot=FALSE, ...) {
+
+  .former_args(list(), ...)
 
   .check_dmm(x)
   .check_words(words, x, "words")
@@ -227,6 +251,7 @@ words_probabilities <- function(words, pos, x, output_file=NULL, plot=FALSE) {
 #' @param plot If \code{TRUE}, the graphs of the probabilities against the position are also
 #'   returned: one for all the words, then one for each last state of the words (default
 #'   \code{FALSE}).
+#' @param ... Not used: an unknown argument is an error.
 #' @author Victor Mataigne, Alexandre Seiller
 #' @return A list with the elements \code{values}, a data frame with the columns \code{position}, \code{word} and
 #'   \code{probability}, and \code{plot}, the list of \pkg{ggplot2} graphs if \code{plot = TRUE} (otherwise
@@ -242,7 +267,15 @@ words_probabilities <- function(words, pos, x, output_file=NULL, plot=FALSE) {
 #' data(lambda, package = "drimmR")
 #' x <- fit_dmm(lambda[1:1000], 1, 1, c("a", "c", "g", "t"), init_estim = "freq")
 #' length_word_probabilities(2, lambda, c(1, 998), x, plot = TRUE)
-length_word_probabilities <- function(m, sequence, pos, x, output_file=NULL, plot=FALSE) {
+length_word_probabilities <- function(m, sequence, pos, x, ...) {
+  UseMethod("length_word_probabilities", x)
+}
+
+#' @rdname length_word_probabilities
+#' @export
+length_word_probabilities.dmm <- function(m, sequence, pos, x, output_file=NULL, plot=FALSE, ...) {
+
+  .former_args(list(), ...)
 
 
   .check_dmm(x)

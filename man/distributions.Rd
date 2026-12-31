@@ -2,9 +2,12 @@
 % Please edit documentation in R/metrics.R
 \name{distributions}
 \alias{distributions}
+\alias{distributions.dmm}
 \title{Distributions of a Drifting Markov Model over a Range of Positions}
 \usage{
-distributions(
+distributions(x, ...)
+
+\method{distributions}{dmm}(
   x,
   start = 1,
   end = NULL,
@@ -17,6 +20,8 @@ distributions(
 \arguments{
 \item{x}{An object of class \code{dmm}.}
 
+\item{...}{Not used (the former argument \code{ncpu} is ignored, with a warning).}
+
 \item{start}{First position (default 1).}
 
 \item{end}{Last position, at most the length \eqn{n} of the model (by default \eqn{n}).}
@@ -27,8 +32,6 @@ distributions(
 
 \item{plot}{If \code{TRUE}, the graph of the laws against the position is also returned
 (default \code{FALSE}).}
-
-\item{...}{Not used (the former argument \code{ncpu} is ignored, with a warning).}
 }
 \value{
 A list with the elements \code{values}, a matrix with the column \code{position} and one column for

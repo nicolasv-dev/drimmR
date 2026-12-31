@@ -122,8 +122,7 @@ Let \eqn{E = \{1, \ldots, s\}}{E = {1, ..., s}} be a finite state space. A seque
   The least squares estimator may give negative probabilities, mainly for high orders and
   degrees. They are set to 0 at the points of support and the rows are normalized; the
   transition matrices between the points of support are corrected in the same way when they
-  are used. Estimators under stochasticity constraints (least squares or maximum likelihood)
-  and with a logistic link are available in the package \pkg{gdrimmR}.
+  are used.
 
   The initial law is the law of the word \eqn{X_0 \ldots X_{k-1}} of the first \eqn{k} states.
   It is given by the user (numeric vector) or estimated by one of the following methods:
